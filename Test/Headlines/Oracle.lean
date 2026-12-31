@@ -179,6 +179,7 @@ import Hstar.Oracle.CutVerdict
 import Hstar.Oracle.Cuts
 import Hstar.Oracle.DataTerms
 import Hstar.Oracle.Deferred
+import Hstar.Oracle.DenseSections
 import Hstar.Oracle.DependentBinding
 import Hstar.Oracle.DependentFields
 import Hstar.Oracle.DependentFunctionLimit
@@ -251,6 +252,8 @@ import Hstar.Oracle.FeedbackSimulation
 import Hstar.Oracle.FeedbackSingle
 import Hstar.Oracle.FeedbackStrength
 import Hstar.Oracle.FeedbackZero
+import Hstar.Oracle.FiberAction
+import Hstar.Oracle.FiberRecursion
 import Hstar.Oracle.FiniteAdequacy
 import Hstar.Oracle.FiniteAlphabet
 import Hstar.Oracle.FiniteConversion
@@ -710,6 +713,9 @@ import Hstar.Oracle.ScottProjection
 import Hstar.Oracle.ScottRules
 import Hstar.Oracle.ScottSyntax
 import Hstar.Oracle.SearchEquations
+import Hstar.Oracle.SectionLimit
+import Hstar.Oracle.SectionTerms
+import Hstar.Oracle.SectionWitness
 import Hstar.Oracle.SeededClauseExact
 import Hstar.Oracle.SeededClauseGrid
 import Hstar.Oracle.SeededClauseGround
@@ -790,6 +796,7 @@ import Hstar.Oracle.SmallRelations
 import Hstar.Oracle.SourceEncoding
 import Hstar.Oracle.SourceTarget
 import Hstar.Oracle.SourceTranslation
+import Hstar.Oracle.SplitSource
 import Hstar.Oracle.StackOrder
 import Hstar.Oracle.StageArithmetic
 import Hstar.Oracle.StageData
@@ -9341,6 +9348,37 @@ info: 'Hstar.Forward.deferred_eventually' depends on axioms: [propext, Classical
 #guard_msgs in
 #print axioms Hstar.Forward.deferred_eventually
 
+/-! ## Hstar.Oracle.DenseSections -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.Infinite.dense : ∀ (A : Hstar.Observation.Completion.DataPrograms ℕ),
+  (Hstar.Observation.Completion.Dependent.Infinite.space A).Dense
+    (Hstar.Observation.Completion.Dependent.Infinite.Bounded A)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Infinite.dense
+/--
+info: 'Hstar.Observation.Completion.Dependent.Infinite.dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Infinite.dense
+/--
+info: @Hstar.Observation.Completion.Dependent.Source.Split.dense_unique : ∀ {b : Hstar.Observation.Completion}
+  {D : Hstar.Observation.Completion.Dependent.Source},
+  D.Split →
+    ∀ {P : Hstar.Observation.Completion → Prop},
+      D.Dense P → (∀ (x : Hstar.Observation.Completion), D.Has x → P x → (b.app x).UniqueFix) → (D.act b).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Source.Split.dense_unique
+/--
+info: 'Hstar.Observation.Completion.Dependent.Source.Split.dense_unique' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Source.Split.dense_unique
+
 /-! ## Hstar.Oracle.DependentBinding -/
 
 /--
@@ -13367,6 +13405,93 @@ info: 'Hstar.Observation.Completion.Reflection.Feedback.inward' depends on axiom
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Feedback.inward
+
+/-! ## Hstar.Oracle.FiberAction -/
+
+/--
+info: @Hstar.Observation.Completion.Dependent.Source.Split.comp : ∀ {D : Hstar.Observation.Completion.Dependent.Source},
+  D.Split →
+    ∀ (b c : Hstar.Observation.Completion),
+      (D.act b).comp (D.act c) = D.act (Hstar.Observation.Completion.Dependent.Source.product b c)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Source.Split.comp
+/--
+info: 'Hstar.Observation.Completion.Dependent.Source.Split.comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Source.Split.comp
+/--
+info: @Hstar.Observation.Completion.Dependent.Source.Split.idem_iff : ∀ {D : Hstar.Observation.Completion.Dependent.Source}
+  {b : Hstar.Observation.Completion},
+  D.Split →
+    ((D.act b).comp (D.act b) = D.act b ↔
+      ∀ (x : Hstar.Observation.Completion), D.Has x → (b.app x).comp (b.app x) = b.app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Source.Split.idem_iff
+/--
+info: 'Hstar.Observation.Completion.Dependent.Source.Split.idem_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Source.Split.idem_iff
+/--
+info: Hstar.Observation.Completion.Dependent.Source.act_le : ∀ (D : Hstar.Observation.Completion.Dependent.Source)
+  {b c : Hstar.Observation.Completion},
+  D.act b ≤ D.act c ↔ ∀ (x : Hstar.Observation.Completion), D.Has x → b.app x ≤ c.app x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Source.act_le
+/--
+info: 'Hstar.Observation.Completion.Dependent.Source.act_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Source.act_le
+
+/-! ## Hstar.Oracle.FiberRecursion -/
+
+/--
+info: @Hstar.Observation.Completion.Dependent.Source.Split.closure : ∀ {D : Hstar.Observation.Completion.Dependent.Source},
+  D.Split →
+    ∀ (b : Hstar.Observation.Completion),
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app (D.act b)).comp D.observe =
+        D.act ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).comp b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Source.Split.closure
+/--
+info: 'Hstar.Observation.Completion.Dependent.Source.Split.closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Source.Split.closure
+/--
+info: @Hstar.Observation.Completion.Dependent.Source.Split.loop : ∀ {D : Hstar.Observation.Completion.Dependent.Source},
+  D.Split →
+    ∀ (b : Hstar.Observation.Completion),
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app (D.act b) =
+        D.observe.app ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).comp b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Source.Split.loop
+/--
+info: 'Hstar.Observation.Completion.Dependent.Source.Split.loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Source.Split.loop
+/--
+info: @Hstar.Observation.Completion.Dependent.Source.Split.unique : ∀ {D : Hstar.Observation.Completion.Dependent.Source}
+  {b : Hstar.Observation.Completion},
+  D.Split → (∀ (x : Hstar.Observation.Completion), D.Has x → (b.app x).UniqueFix) → (D.act b).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Source.Split.unique
+/--
+info: 'Hstar.Observation.Completion.Dependent.Source.Split.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Source.Split.unique
 
 /-! ## Hstar.Oracle.FiniteAdequacy -/
 
@@ -34681,6 +34806,118 @@ info: 'Hstar.Observation.Completion.Reflection.Experiment.valid' depends on axio
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Experiment.valid
 
+/-! ## Hstar.Oracle.SectionLimit -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.Infinite.global_unique : ∀ (A : Hstar.Observation.Completion.DataPrograms ℕ)
+  (s : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Dependent.Infinite.Next A s →
+    ((Hstar.Observation.Completion.Dependent.Infinite.space A).act
+        (Hstar.Observation.Completion.Dependent.Infinite.family A s)).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Infinite.global_unique
+/--
+info: 'Hstar.Observation.Completion.Dependent.Infinite.global_unique' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Infinite.global_unique
+/--
+info: Hstar.Observation.Completion.Dependent.Infinite.local_failure : ∀ (A : Hstar.Observation.Completion.DataPrograms ℕ)
+  (s : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Dependent.Infinite.Next A s →
+    ¬((Hstar.Observation.Completion.Dependent.Infinite.family A s).app
+          (Hstar.Observation.Completion.Dependent.Infinite.full A)).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Infinite.local_failure
+/--
+info: 'Hstar.Observation.Completion.Dependent.Infinite.local_failure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Infinite.local_failure
+
+/-! ## Hstar.Oracle.SectionTerms -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.Infinite.finite : ∃ r b x,
+  (Hstar.Observation.Completion.DataTerms.value r).comp (Hstar.Observation.Completion.DataTerms.value r) =
+      Hstar.Observation.Completion.DataTerms.value r ∧
+    (Hstar.Observation.Completion.DataTerms.value r).app (Hstar.Observation.Completion.DataTerms.value x) =
+        Hstar.Observation.Completion.DataTerms.value x ∧
+      (Hstar.Observation.Completion.DataTerms.value
+            (Hstar.Observation.Completion.Dependent.Infinite.sectionTerm r b)).UniqueFix ∧
+        ¬(Hstar.Observation.Completion.DataTerms.value (b.app x)).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Infinite.finite
+/--
+info: 'Hstar.Observation.Completion.Dependent.Infinite.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Infinite.finite
+/--
+info: Hstar.Observation.Completion.Dependent.Infinite.witness : ∀ (A : Hstar.Observation.Completion.DataPrograms ℕ)
+  {a : Hstar.Observation.Completion.DataTerms},
+  a.Spells A →
+    ∀ (t : Hstar.Term),
+      Hstar.Observation.Completion.Dependent.Infinite.Next A (Hstar.Observation.Completion.DataTerms.value t) →
+        have r := Hstar.Observation.Completion.Dependent.Infinite.reader a;
+        have b := Hstar.Observation.Completion.Dependent.Infinite.path a t;
+        have x := r.app (Hstar.Term.k.app Hstar.Term.identity);
+        (Hstar.Observation.Completion.DataTerms.value r).comp (Hstar.Observation.Completion.DataTerms.value r) =
+            Hstar.Observation.Completion.DataTerms.value r ∧
+          (Hstar.Observation.Completion.DataTerms.value r).app (Hstar.Observation.Completion.DataTerms.value x) =
+              Hstar.Observation.Completion.DataTerms.value x ∧
+            (Hstar.Observation.Completion.DataTerms.value
+                  (Hstar.Observation.Completion.Dependent.Infinite.sectionTerm r b)).UniqueFix ∧
+              ¬(Hstar.Observation.Completion.DataTerms.value (b.app x)).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Infinite.witness
+/--
+info: 'Hstar.Observation.Completion.Dependent.Infinite.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Infinite.witness
+
+/-! ## Hstar.Oracle.SectionWitness -/
+
+/--
+info: @Hstar.Observation.Completion.Dependent.Source.Split.exact_unique : ∀
+  {D : Hstar.Observation.Completion.Dependent.Source} {b : Hstar.Observation.Completion},
+  D.Split →
+    (∀ (x : Hstar.Observation.Completion), D.Has x → D.Visible x) →
+      ((D.act b).UniqueFix ↔ ∀ (x : Hstar.Observation.Completion), D.Has x → (b.app x).UniqueFix)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Source.Split.exact_unique
+/--
+info: 'Hstar.Observation.Completion.Dependent.Source.Split.exact_unique' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Source.Split.exact_unique
+/--
+info: @Hstar.Observation.Completion.Dependent.Source.Split.extend : ∀ {D : Hstar.Observation.Completion.Dependent.Source}
+  {b x : Hstar.Observation.Completion},
+  D.Split →
+    D.Visible x →
+      D.Has x → ∀ {z : Hstar.Observation.Completion}, z ≤ (b.app x).app z → ∃ u, u.app x = z ∧ u ≤ (D.act b).app u
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Source.Split.extend
+/--
+info: 'Hstar.Observation.Completion.Dependent.Source.Split.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Source.Split.extend
+
 /-! ## Hstar.Oracle.SeededClauseExact -/
 
 /--
@@ -38301,6 +38538,40 @@ info: 'Hstar.Power.Source.Proof.compile' depends on axioms: [propext, Classical.
 -/
 #guard_msgs in
 #print axioms Hstar.Power.Source.Proof.compile
+
+/-! ## Hstar.Oracle.SplitSource -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.Source.finite_conditions : ∀ (p a : Hstar.Observation.Completion)
+  (k : p ≤ (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b)).comp p),
+  (Hstar.Observation.Completion.Dependent.Source.fromOrder p a k).Split ↔
+    have r :=
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app p).comp
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+              (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+          a);
+    r.comp r = r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Source.finite_conditions
+/--
+info: 'Hstar.Observation.Completion.Dependent.Source.finite_conditions' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Source.finite_conditions
+/--
+info: Hstar.Observation.Completion.Dependent.Source.split_iff : ∀ (D : Hstar.Observation.Completion.Dependent.Source),
+  D.Split ↔ D.observe.comp D.observe = D.observe
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Source.split_iff
+/--
+info: 'Hstar.Observation.Completion.Dependent.Source.split_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Source.split_iff
 
 /-! ## Hstar.Oracle.StackOrder -/
 
