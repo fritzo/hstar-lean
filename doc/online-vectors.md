@@ -110,3 +110,66 @@ therefore rules out one comparison testing whether an arbitrary program
 returns the greatest element on **all** causal operators. This uses
 [the binary reading obstruction](binary-search.md). A membership
 equation for a type does not license removing the next universal binder.
+
+## Which second stages commute?
+
+Reversing the direction of the question suggests a stricter law.
+The following is a mathematical argument and a finite experiment.
+The Lean development above checks the first-stage theorem.
+
+Work on length-preserving functions on words. Write `P` for projection
+as above and `E` for the operation that replaces all bits except the
+last with false, leaving the empty word unchanged. This is one fixed
+experiment. It forgets history and keeps the current bit. Then
+
+```text
+P (f ∘ g) = f ∘ P g    for every g
+```
+
+should be equivalent to **one equation** `P (f ∘ E) = f`.
+Indeed `P E` is identity, so taking `g = E` gives necessity. For
+sufficiency, number positions starting at one. At position `i`, the
+answer of `P (f ∘ E)` is the last bit that `f` returns on `i-1`
+false bits followed by the current bit. Equality to `f` thus forces
+each output of `f` to depend only on position and the bit at that
+position. Such a function commutes in the displayed sense, since
+both sides at `i` apply the same bit function to the last output
+of `g` on the prefix of length `i`. This allows the bit function
+to vary with time. Ordinary elementwise map uses the same one throughout.
+
+Run `python3 scripts/vector_composition.py` for all 1,048,576 ordered
+pairs of operations through length two. Both universal tests agree
+exactly with the predictions. Of 1,024 operations, 64 qualify as
+first stages, and 16 qualify as second stages. Testing only the eraser
+finds exactly those 16. The next proof target is a finite implementation
+of this eraser and a checked converse on typed programs.
+
+## Recognizing elementwise map
+
+Causality plus commuting with removal of the first cell characterizes
+ordinary map, with no dependence on position. The first output follows
+from causality on the singleton. The remaining outputs follow from
+commutation. Here is a standalone Lean example, checked with
+`lake env lean`. The next step would be to express the tail premise
+using the [finite list observer](observed-lists.md).
+
+```lean
+import Hstar.Oracle.MealyCanonical
+
+open Hstar.Observation.Completion.ScottData.LeanVec.Mealy
+
+example {f : Word → Word} (h : Causal f) :
+    (∀ b l, (f (b :: l)).tail = f l) ↔ ∃ p : Bool → Bool, f = List.map p := by
+  constructor
+  · intro t
+    refine ⟨fun b => (f [b]).headD false, ?_⟩
+    funext l
+    induction l with
+    | nil => exact List.eq_nil_of_length_eq_zero (h.1 [])
+    | cons b l ih =>
+      have e := t b l
+      rw [first h b l, List.tail_cons] at e
+      rw [first h b l, e, ih, List.map_cons]
+  rintro ⟨p,rfl⟩ b l
+  rfl
+```
