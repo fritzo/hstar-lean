@@ -14,18 +14,18 @@ sends a small input to a small image whenever each output is small.
 namespace Hstar.Membership.Hierarchy
 open Relations
 universe u
-variable {α : Type u} {e : Rel α} {ok : Rel α → Prop} {s U : α}
+variable {α : Type u} {e : Rel α} {ok : Rel α → Prop} {s : α → Prop} {U : α}
 
-def Preserves (e : Rel α) (s a b : α) := ∀ u, e u s → e a u → e b u
-def Bounded (e : Rel α) (s a b : α) := ∀ u, e u s → e a u → (∀ y, e y b → e y u) → e b u
+def Preserves (e : Rel α) (s : α → Prop) (a b : α) := ∀ u, s u → e a u → e b u
+def Bounded (e : Rel α) (s : α → Prop) (a b : α) := ∀ u, s u → e a u → (∀ y, e y b → e y u) → e b u
 def Mixed (e : Rel α) (a b : α) :=
   ∀ z, e z b ↔ ∀ w, e w z → ∃ x, e x a ∧ e w x
 def ImageOf (e p : Rel α) (a b : α) :=
   ∀ y, e y b ↔ ∃ x, e x a ∧ p x y
 
-structure Scales (e : Rel α) (ok : Rel α → Prop) (s : α) : Prop extends Basis e ok where
-  trans : ∀ u, e u s → ∀ a, e a u → ∀ x, e x a → e x u
-  infinite : ∃ a, InductiveSet e a ∧ ∀ u, e u s → e a u
+structure Scales (e : Rel α) (ok : Rel α → Prop) (s : α → Prop) : Prop extends Basis e ok where
+  trans : ∀ u, s u → ∀ a, e a u → ∀ x, e x a → e x u
+  infinite : ∃ a, InductiveSet e a ∧ ∀ u, s u → e a u
   mix : ∀ a, ∃ b, Mixed e a b ∧ Preserves e s a b
   select : ∀ {p}, ok p → ∃ q, ok q ∧ Selects e p q ∧
     ∀ a, ∃ b, ImageOf e q a b ∧ Bounded e s a b
@@ -45,7 +45,7 @@ theorem ambient : SelectionLaws e ok := by
   obtain ⟨b,i,_⟩ := m x
   exact ⟨b,i⟩
 
-theorem cover (i : e U s) : Cover e ok U := by
+theorem cover (i : s U) : Cover e ok U := by
   obtain ⟨a,j,k⟩ := d.infinite
   refine ⟨d.trans U i,⟨a,k U i,j⟩,?_,?_⟩
   · intro x l
@@ -76,7 +76,7 @@ theorem Cover.bounded (h : Cover e ok U) (g : Universe e ok) {p : Rel α}
   obtain ⟨z,w,o⟩ := n _ r _ (l _ t) v
   exact k x z y o v ▸ w
 
-theorem scales_iff : Scales e ok s ↔ SelectionLaws e ok ∧ ∀ u, e u s → passes e u := by
+theorem scales_iff : Scales e ok s ↔ SelectionLaws e ok ∧ ∀ u, s u → passes e u := by
   refine ⟨fun d => ⟨d.ambient,fun u i => (cover_iff d.ambient u).mp (d.cover i)⟩,?_⟩
   rintro ⟨h,g⟩
   obtain ⟨a,j,k⟩ := common_small h
@@ -93,7 +93,7 @@ theorem scales_iff : Scales e ok s ↔ SelectionLaws e ok ∧ ∀ u, e u s → p
   exact ⟨b,m,fun u i => ((cover_iff h u).mpr (g _ i)).bounded h.universeOf r t.single m⟩
 
 /-- Mixing preserves exactly the levels of the original family. -/
-theorem Scales.mix_iff (d : Scales e ok s) (i : e U s) {a b} (m : Mixed e a b) :
+theorem Scales.mix_iff (d : Scales e ok s) (i : s U) {a b} (m : Mixed e a b) :
     e b U ↔ e a U := by
   refine ⟨fun j => (d.cover i).down d.ambient.universeOf j
     (fun x k => (m _).mpr fun _ l => ⟨_,k,l⟩),fun j => ?_⟩

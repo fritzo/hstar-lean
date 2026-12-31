@@ -176,3 +176,34 @@ are 612, 616, 624, 637 and 714. The original staged theory costs
 presentation in either direction, `transfer` handles the nested
 requests, `conservative` still eliminates the shortcuts and `eight`
 certifies the eight-level instance.
+
+## One assertion for all finite depths, with a stronger hypothesis
+
+The [cofinal version](../Hstar/Oracle/AppliedCofinal.lean) replaces the
+finite family of levels by one named table. For a table `c`, an object
+`u` is marked when `c u u = BOT`. Every set must belong to some marked
+level. The same transitivity, shared inductive set, mixing and selection
+conditions apply. No numerical depth occurs anywhere in the assertion.
+The result has 620 distinct applications, compared with 850 for the
+direct membership sentence. The proof of a proper class below adds
+16 distinct applications to the pair of premise and conclusion.
+
+There is a reason to use application here. No set contains every marked
+level. Given any proposed bound, take a marked level containing the
+bound. Membership in the opposite direction would violate Foundation.
+Yet a single object can **act** as the characteristic table of all
+universes. The ambient table algebra [names the defining formula](../Hstar/Oracle/CofinalUniverse.lean).
+`Cofinal.proper_class` makes this a Horn deduction.
+
+The exact source extension is the [sentence](../Hstar/Oracle/CofinalUniverse.lean)
+“every set belongs to a universe” using the closure test above.
+`Cofinal.translate` handles this extension. `Cofinal.replay` recovers
+every deduction from every finite scale theory, even with further
+rules appended. `Cofinal.finite` handles the original nested source
+proofs directly. `Cofinal.conservative` eliminates the same shortcuts.
+
+**Soundness is conditional here.** `Cofinal.sound` takes the truth of
+the cofinality sentence in an ambient Mathlib universe as an explicit
+hypothesis. The eight-level result does not supply it. Recovering every
+finite depth from one assertion is different from establishing that
+assertion in the intended model.
