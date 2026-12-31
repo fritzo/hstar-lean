@@ -802,6 +802,10 @@ import Hstar.Oracle.SmallRelations
 import Hstar.Oracle.SourceEncoding
 import Hstar.Oracle.SourceTarget
 import Hstar.Oracle.SourceTranslation
+import Hstar.Oracle.SparseAdjoint
+import Hstar.Oracle.SparseBound
+import Hstar.Oracle.SparseDensity
+import Hstar.Oracle.SparseSeeds
 import Hstar.Oracle.SplitSource
 import Hstar.Oracle.StackOrder
 import Hstar.Oracle.StageArithmetic
@@ -38824,6 +38828,230 @@ info: 'Hstar.Power.Source.Proof.compile' depends on axioms: [propext, Classical.
 -/
 #guard_msgs in
 #print axioms Hstar.Power.Source.Proof.compile
+
+/-! ## Hstar.Oracle.SparseAdjoint -/
+
+/--
+info: @Hstar.Observation.Completion.Dependent.Sparse.Adj.closure : ∀ {f g : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Sparse.Adj f g →
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app (g.comp f) = g.comp f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Sparse.Adj.closure
+/--
+info: 'Hstar.Observation.Completion.Dependent.Sparse.Adj.closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Sparse.Adj.closure
+/--
+info: @Hstar.Observation.Completion.Dependent.Sparse.Adj.dual : ∀ {f g h k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Sparse.Adj f g →
+    Hstar.Observation.Completion.Dependent.Sparse.Adj h k → (f ≤ h ↔ k ≤ g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Sparse.Adj.dual
+/--
+info: 'Hstar.Observation.Completion.Dependent.Sparse.Adj.dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Sparse.Adj.dual
+/--
+info: @Hstar.Observation.Completion.Dependent.Sparse.Adj.other : ∀ {f g : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Sparse.Adj f g →
+    ∀ (x y : Hstar.Observation.Completion), x.comp g ≤ y ↔ x ≤ y.comp f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Sparse.Adj.other
+/--
+info: 'Hstar.Observation.Completion.Dependent.Sparse.Adj.other' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Sparse.Adj.other
+/--
+info: @Hstar.Observation.Completion.Dependent.Sparse.adj_iff : ∀ {f g : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Sparse.Adj f g ↔
+    Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ≤ g.comp f ∧
+      f.comp g ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Sparse.adj_iff
+/--
+info: 'Hstar.Observation.Completion.Dependent.Sparse.adj_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Sparse.adj_iff
+/--
+info: Hstar.Observation.Completion.Dependent.Sparse.composition : Hstar.Observation.Completion.Dependent.Sparse.Adj
+  Hstar.Observation.Completion.Dependent.Choice.L
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Sparse.composition
+/--
+info: 'Hstar.Observation.Completion.Dependent.Sparse.composition' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Sparse.composition
+
+/-! ## Hstar.Oracle.SparseBound -/
+
+/--
+info: @Hstar.Observation.Completion.Dependent.Sparse.Names.pi : ∀ {x p : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Sparse.Names x p →
+    ∀ (f g : Hstar.Observation.Completion), f ≤ p ⊔ g ↔ ∀ y ≤ x, f.app y ≤ g.app y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Sparse.Names.pi
+/--
+info: 'Hstar.Observation.Completion.Dependent.Sparse.Names.pi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Sparse.Names.pi
+/--
+info: @Hstar.Observation.Completion.Dependent.Sparse.adj_names : ∀ {f g : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Sparse.Adj f g ↔
+    ∀ (x p : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.Dependent.Sparse.Names x p →
+        Hstar.Observation.Completion.Dependent.Sparse.Names (g.app x) (p.comp f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Sparse.adj_names
+/--
+info: 'Hstar.Observation.Completion.Dependent.Sparse.adj_names' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Sparse.adj_names
+/--
+info: @Hstar.Observation.Completion.Dependent.Sparse.evaluation : ∀ {x p : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Sparse.Adj
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).app
+        x)
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.j)).app p).comp
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k))) ↔
+    Hstar.Observation.Completion.Dependent.Sparse.Names x p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Sparse.evaluation
+/--
+info: 'Hstar.Observation.Completion.Dependent.Sparse.evaluation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Sparse.evaluation
+/--
+info: @Hstar.Observation.Completion.Dependent.Sparse.names_iff : ∀ {x p : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Sparse.Names x p ↔
+    p.app x = Hstar.Observation.Completion.embed ⊥ ∧
+      Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ≤
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app x ⊔ p ∧
+        (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div).comp p = p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Sparse.names_iff
+/--
+info: 'Hstar.Observation.Completion.Dependent.Sparse.names_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Sparse.names_iff
+
+/-! ## Hstar.Oracle.SparseDensity -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.Sparse.table : ∀
+  (r : Hstar.Observation.Completion → Hstar.Observation.Completion → Prop) (t : Finset Hstar.Observation.Completion)
+  (w : Finset (Hstar.Observation.Completion × Hstar.Observation.Completion)),
+  (∀ z ∈ w, z.1 ∈ t ∧ r z.1 z.2) →
+    r = Hstar.Observation.Completion.Dependent.Sparse.Adj ∨ r = Hstar.Observation.Completion.Dependent.Sparse.Names →
+      w.card ≤ t.card
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Sparse.table
+/--
+info: 'Hstar.Observation.Completion.Dependent.Sparse.table' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Sparse.table
+/--
+info: @Hstar.Observation.Completion.Dependent.Sparse.two_percent : ∀ {n m : ℕ}, m ≤ n → 50 < n → 50 * m < n * n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Sparse.two_percent
+/--
+info: 'Hstar.Observation.Completion.Dependent.Sparse.two_percent' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Sparse.two_percent
+
+/-! ## Hstar.Oracle.SparseSeeds -/
+
+/--
+info: @Hstar.Observation.Completion.Dependent.Sparse.Adj.name_left : ∀ {f g : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Sparse.Adj f g →
+    Hstar.Observation.Completion.Dependent.Sparse.Names f
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).comp
+        ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.rawSemi).comp
+          (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+                (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+            g)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Sparse.Adj.name_left
+/--
+info: 'Hstar.Observation.Completion.Dependent.Sparse.Adj.name_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Sparse.Adj.name_left
+/--
+info: @Hstar.Observation.Completion.Dependent.Sparse.Adj.name_right : ∀ {f g : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Sparse.Adj f g →
+    Hstar.Observation.Completion.Dependent.Sparse.Names g
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).comp
+        ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.rawSemi).comp
+          ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b)).app f)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Sparse.Adj.name_right
+/--
+info: 'Hstar.Observation.Completion.Dependent.Sparse.Adj.name_right' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Sparse.Adj.name_right
+/--
+info: @Hstar.Observation.Completion.Dependent.Sparse.Names.arrow : ∀ {x y p q : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Sparse.Names x p →
+    Hstar.Observation.Completion.Dependent.Sparse.Names y q →
+      Hstar.Observation.Completion.Dependent.Sparse.Names
+        (p ⊔ (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app y)
+        (q.comp
+          (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+                (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).app
+            x))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Sparse.Names.arrow
+/--
+info: 'Hstar.Observation.Completion.Dependent.Sparse.Names.arrow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Sparse.Names.arrow
+/--
+info: @Hstar.Observation.Completion.Dependent.Sparse.Names.double : ∀ {x p : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Sparse.Names x p →
+    Hstar.Observation.Completion.Dependent.Sparse.Names p
+      ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div).comp
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+              (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).app
+          x))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Sparse.Names.double
+/--
+info: 'Hstar.Observation.Completion.Dependent.Sparse.Names.double' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Sparse.Names.double
 
 /-! ## Hstar.Oracle.SplitSource -/
 
