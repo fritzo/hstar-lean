@@ -45,6 +45,12 @@ import Hstar.Oracle.AppliedStageModel
 import Hstar.Oracle.AppliedStages
 import Hstar.Oracle.AppliedTheory
 import Hstar.Oracle.AppliedUniverse
+import Hstar.Oracle.ArgumentAdjoint
+import Hstar.Oracle.ArgumentBound
+import Hstar.Oracle.ArgumentDelay
+import Hstar.Oracle.ArgumentEnvironment
+import Hstar.Oracle.ArgumentSpine
+import Hstar.Oracle.ArgumentTree
 import Hstar.Oracle.ArrowData
 import Hstar.Oracle.AuditEquations
 import Hstar.Oracle.AuditFeedback
@@ -3203,6 +3209,214 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.tran
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.translate
+
+/-! ## Hstar.Oracle.ArgumentAdjoint -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.Domain.decode : ∀ (x : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Dependent.Domain.extract.app
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).app
+        x) =
+    x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.decode
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.decode
+/--
+info: @Hstar.Observation.Completion.Dependent.Domain.evaluation : ∀ {h x : Hstar.Observation.Completion},
+  h ≤
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).app
+        x ↔
+    h.comp (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)) ≤
+        Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ∧
+      Hstar.Observation.Completion.Dependent.Domain.extract.app h ≤ x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.evaluation
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.evaluation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.evaluation
+/--
+info: @Hstar.Observation.Completion.Dependent.Domain.extract_le : ∀ {h x : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Domain.extract.app h ≤ x ↔
+    ∀ (r s : Hstar.Observation.Completion),
+      r.comp s ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) → r.app (h.app s) ≤ x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.extract_le
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.extract_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.extract_le
+/--
+info: @Hstar.Observation.Completion.Dependent.Domain.fits : ∀ {h : Hstar.Observation.Completion},
+  h.comp (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)) ≤
+      Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ↔
+    h ≤
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).app
+        (Hstar.Observation.Completion.embed TOP)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.fits
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.fits
+
+/-! ## Hstar.Oracle.ArgumentBound -/
+
+/--
+info: @Hstar.Observation.Behavior.Argument.first_bound : ∀ {f h : Hstar.Observation.Behavior}
+  {x : Hstar.Observation.Completion},
+  Hstar.Observation.Behavior.Argument.Force h x →
+    ∀ (ys ts : List Hstar.Observation.Behavior),
+      ts.length = ys.length →
+        (∀ (q : Hstar.Observation.Behavior),
+            (q.app (f.app q)).applyList (Hstar.Observation.Behavior.Argument.feed ts q) ≤ (h.app q).applyList ys) →
+          ∀ (p : Hstar.Observation.Behavior), Hstar.Observation.Completion.embed (f.app p) ≤ x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.Argument.first_bound
+/--
+info: 'Hstar.Observation.Behavior.Argument.first_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.Argument.first_bound
+/--
+info: @Hstar.Observation.Behavior.Argument.head_cases : ∀ {h : Hstar.Observation.Behavior} {x : Hstar.Observation.Completion},
+  Hstar.Observation.Behavior.Argument.Fits h →
+    Hstar.Observation.Behavior.Argument.Force h x →
+      ∀ (ys ts : List Hstar.Observation.Behavior),
+        (∀ (q : Hstar.Observation.Behavior),
+            q.applyList (Hstar.Observation.Behavior.Argument.feed ts q) ≤ (h.app q).applyList ys) →
+          ∃ t us,
+            ts = t :: us ∧
+              (∀ (p : Hstar.Observation.Behavior), Hstar.Observation.Completion.embed (t.app p) ≤ x) ∧
+                ∀ (p y : Hstar.Observation.Behavior),
+                  y.applyList (Hstar.Observation.Behavior.Argument.feed us p) ≤ y.applyList ys
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.Argument.head_cases
+/--
+info: 'Hstar.Observation.Behavior.Argument.head_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.Argument.head_cases
+
+/-! ## Hstar.Oracle.ArgumentDelay -/
+
+/--
+info: Hstar.Observation.Behavior.Argument.postponed : ∀ (n : ℕ) (y : Hstar.Observation.Behavior)
+  (xs : List Hstar.Observation.Behavior),
+  (Hstar.Observation.Behavior.Argument.postpone xs.length n y).applyList xs =
+    Hstar.Observation.Behavior.Argument.delay n (y.applyList xs)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.Argument.postponed
+/--
+info: 'Hstar.Observation.Behavior.Argument.postponed' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.Argument.postponed
+/--
+info: @Hstar.Observation.Behavior.Argument.probe_all : ∀ {f : Hstar.Observation.Behavior} (m : ℕ)
+  {z : Hstar.Observation.Completion},
+  (∀ (j : ℕ), Hstar.Observation.Completion.embed (f.app (Hstar.Observation.Behavior.Argument.probe m j)) ≤ z) →
+    ∀ (p : Hstar.Observation.Behavior), Hstar.Observation.Completion.embed (f.app p) ≤ z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.Argument.probe_all
+/--
+info: 'Hstar.Observation.Behavior.Argument.probe_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.Argument.probe_all
+
+/-! ## Hstar.Oracle.ArgumentEnvironment -/
+
+/--
+info: @Hstar.Observation.Behavior.Argument.head_le : ∀ {h : Hstar.Observation.Behavior} {x : Hstar.Observation.Completion},
+  Hstar.Observation.Behavior.Argument.Fits h →
+    Hstar.Observation.Behavior.Argument.Force h x →
+      ∀ (ys ts : List Hstar.Observation.Behavior),
+        (∀ (q : Hstar.Observation.Behavior),
+            q.applyList (Hstar.Observation.Behavior.Argument.feed ts q) ≤ (h.app q).applyList ys) →
+          ∀ (p : Hstar.Observation.Behavior),
+            Hstar.Observation.Completion.embed (p.applyList (Hstar.Observation.Behavior.Argument.feed ts p)) ≤
+              (Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.Argument.read ys)).app
+                ((Hstar.Observation.Completion.embed p).app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.Argument.head_le
+/--
+info: 'Hstar.Observation.Behavior.Argument.head_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.Argument.head_le
+
+/-! ## Hstar.Oracle.ArgumentSpine -/
+
+/--
+info: Hstar.Observation.Behavior.Argument.no_change : ∀ (ys ts : List Hstar.Observation.Behavior),
+  (∀ (y : Hstar.Observation.Behavior),
+      (Hstar.Observation.Behavior.raise.app y).applyList
+          (Hstar.Observation.Behavior.Argument.feed ts (Hstar.Observation.Behavior.raise.app y)) ≤
+        y.applyList ys) →
+    ts.length = ys.length + 1
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.Argument.no_change
+/--
+info: 'Hstar.Observation.Behavior.Argument.no_change' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.Argument.no_change
+/--
+info: Hstar.Observation.Behavior.Argument.tail_bound : ∀ (ys ts : List Hstar.Observation.Behavior),
+  ts.length = ys.length →
+    (∀ (y : Hstar.Observation.Behavior),
+        y.applyList (Hstar.Observation.Behavior.Argument.feed ts (Hstar.Observation.Behavior.raise.app y)) ≤
+          y.applyList ys) →
+      ∀ (y p : Hstar.Observation.Behavior), y.applyList (Hstar.Observation.Behavior.Argument.feed ts p) ≤ y.applyList ys
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.Argument.tail_bound
+/--
+info: 'Hstar.Observation.Behavior.Argument.tail_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.Argument.tail_bound
+
+/-! ## Hstar.Oracle.ArgumentTree -/
+
+/--
+info: @Hstar.Observation.Behavior.Argument.tree : ∀ {h : Hstar.Observation.Behavior} {x : Hstar.Observation.Completion},
+  Hstar.Observation.Behavior.Argument.Fits h →
+    Hstar.Observation.Behavior.Argument.Force h x →
+      ∀ (b : Hstar.Bohm 0),
+        Hstar.Bohm.denote Fin.elim0 b ≤ h →
+          ∀ (p : Hstar.Observation.Behavior),
+            Hstar.Observation.Completion.embed ((Hstar.Bohm.denote Fin.elim0 b).app p) ≤
+              (Hstar.Observation.Completion.embed p).app x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.Argument.tree
+/--
+info: 'Hstar.Observation.Behavior.Argument.tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.Argument.tree
 
 /-! ## Hstar.Oracle.ArrowData -/
 
