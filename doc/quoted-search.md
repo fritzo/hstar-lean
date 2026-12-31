@@ -82,6 +82,10 @@ identify resource-bounded acceptance with unbounded logical provability.
 No special oracle, assumed kernel correctness axiom or extra relation
 is used in either implication.
 
+[Compiling a finite controller](uniform-kernel.md) discharges the
+condition for every binary tape program and explains the remaining
+interface to the external kernel.
+
 ## Choosing which syntax to keep
 
 [Contextual observations](kernel-context.md) bound what can safely
