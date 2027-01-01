@@ -312,6 +312,79 @@ info: 'Hstar.Observation.Completion.Projection.Cast.vectors_of' depends on axiom
 /-! ## Hstar.Projection.Certificates -/
 
 /--
+info: @Hstar.Observation.Completion.Projection.Unified.StateChange.fixed : ∀ {d e r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.TraceTest.intertwines d e r →
+    ∀ (f : Hstar.Observation.Completion),
+      (Hstar.Observation.Completion.TraceTest.node d (f.comp r)).app
+          ((Hstar.Observation.Completion.TraceTest.record e f).comp r) =
+        (Hstar.Observation.Completion.TraceTest.record e f).comp r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Unified.StateChange.fixed
+/--
+info: 'Hstar.Observation.Completion.Projection.Unified.StateChange.fixed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Unified.StateChange.fixed
+/--
+info: @Hstar.Observation.Completion.Projection.Unified.StateChange.lower : ∀ {d e r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.TraceTest.intertwines d e r →
+    ∀ (f : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.TraceTest.record d (f.comp r) ≤
+        (Hstar.Observation.Completion.TraceTest.record e f).comp r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Unified.StateChange.lower
+/--
+info: 'Hstar.Observation.Completion.Projection.Unified.StateChange.lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Unified.StateChange.lower
+/--
+info: Hstar.Observation.Completion.Projection.Unified.StateChange.tails : ∀ (d f : Hstar.Observation.Completion) (n : ℕ)
+  (z : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.Projection.Unified.StateChange.expand d f n (Hstar.Observation.Completion.embed ⊥)).app
+      z ≠
+    (Hstar.Observation.Completion.Projection.Unified.StateChange.expand d f n
+          (Hstar.Observation.Completion.embed TOP)).app
+      z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Unified.StateChange.tails
+/--
+info: 'Hstar.Observation.Completion.Projection.Unified.StateChange.tails' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Unified.StateChange.tails
+/--
+info: @Hstar.Observation.Completion.Projection.Unified.StateChange.via_unique : ∀ {d e r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.TraceTest.intertwines d e r →
+    (∀ (f : Hstar.Observation.Completion), (Hstar.Observation.Completion.TraceTest.node d (f.comp r)).UniqueFix) →
+      ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.TraceTest.machine).app d).comp
+          (((Hstar.Observation.Completion.DataTerms.value Hstar.Term.c).app
+                (Hstar.Observation.Completion.DataTerms.value Hstar.Term.b)).app
+            r) =
+        (((Hstar.Observation.Completion.DataTerms.value Hstar.Term.c).app
+                  (Hstar.Observation.Completion.DataTerms.value Hstar.Term.b)).app
+              r).comp
+          ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.TraceTest.machine).app e)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Unified.StateChange.via_unique
+/--
+info: 'Hstar.Observation.Completion.Projection.Unified.StateChange.via_unique' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Unified.StateChange.via_unique
+/--
 info: Hstar.Observation.Completion.Projection.Unified.alternative_ok : Hstar.Observation.Completion.Reflection.Work.Certified
   Hstar.Observation.Completion.Projection.Unified.alternative
 -/
@@ -1446,6 +1519,23 @@ info: 'Hstar.Observation.Completion.Projection.inductionStep' depends on axioms:
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.inductionStep
 /--
+info: Hstar.Observation.Completion.Projection.output_eq : ∀ (d z : Hstar.Observation.Completion),
+  ((Hstar.Observation.Completion.DataTerms.value Hstar.Term.b).app
+          (Hstar.Observation.Completion.TraceTest.test d z)).comp
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Term.b) =
+    (((Hstar.Observation.Completion.DataTerms.value Hstar.Term.c).app
+              (Hstar.Observation.Completion.DataTerms.value Hstar.Term.b)).app
+          (Hstar.Observation.Completion.TraceTest.test d z)).comp
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.relabelOp)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.output_eq
+/--
+info: 'Hstar.Observation.Completion.Projection.output_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.output_eq
+/--
 info: Hstar.Observation.Completion.Projection.relabel_law : ∀ (d z h : Hstar.Observation.Completion),
   (Hstar.Observation.Completion.TraceTest.test d z).comp
       ((Hstar.Observation.Completion.DataTerms.value Hstar.Term.b).app h) =
@@ -1464,6 +1554,21 @@ info: 'Hstar.Observation.Completion.Projection.relabel_law' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.relabel_law
+/--
+info: Hstar.Observation.Completion.Projection.transpose_eq : ∀ (d z f : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.TraceTest.test d z).comp
+      ((Hstar.Observation.Completion.DataTerms.value Hstar.Term.c).app f) =
+    ((Hstar.Observation.Completion.DataTerms.value Hstar.Term.c).app
+          (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.evaluateTrace)).app
+      ((Hstar.Observation.Completion.TraceTest.test d z).app f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.transpose_eq
+/--
+info: 'Hstar.Observation.Completion.Projection.transpose_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.transpose_eq
 
 /-! ## Hstar.Projection.ListTransfer -/
 
@@ -2533,6 +2638,72 @@ info: 'Hstar.Observation.Completion.Projection.CIC.transfer' depends on axioms: 
 
 /-! ## Hstar.Projection.Translation -/
 
+/--
+info: Hstar.Observation.Completion.Projection.Compact.agrees : Hstar.Observation.Completion.Projection.Valid
+    (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.Compact.rootTwo.project) ↔
+  Hstar.Observation.Completion.Projection.Valid
+    (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.irrational.project)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Compact.agrees
+/--
+info: 'Hstar.Observation.Completion.Projection.Compact.agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Compact.agrees
+/--
+info: Hstar.Observation.Completion.Projection.Compact.read_product : ∀ (m n : ℕ),
+  ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.Compact.product).app
+          (Hstar.Observation.Completion.Cut.numeral m)).app
+      (Hstar.Observation.Completion.Cut.numeral n) =
+    Hstar.Observation.Completion.Cut.numeral (m * n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Compact.read_product
+/--
+info: 'Hstar.Observation.Completion.Projection.Compact.read_product' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Compact.read_product
+/--
+info: Hstar.Observation.Completion.Projection.Compact.read_twice : ∀ (n : ℕ),
+  (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.Compact.twice).app
+      (Hstar.Observation.Completion.Cut.numeral n) =
+    Hstar.Observation.Completion.Cut.numeral (2 * n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Compact.read_twice
+/--
+info: 'Hstar.Observation.Completion.Projection.Compact.read_twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Compact.read_twice
+/--
+info: Hstar.Observation.Completion.Projection.Compact.same_eq : Hstar.Observation.Completion.DataTerms.value
+    Hstar.Observation.Completion.Projection.Compact.same =
+  Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.sameNat
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Compact.same_eq
+/--
+info: 'Hstar.Observation.Completion.Projection.Compact.same_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Compact.same_eq
+/--
+info: Hstar.Observation.Completion.Projection.Compact.square_eq : Hstar.Observation.Completion.DataTerms.value
+    Hstar.Observation.Completion.Projection.Compact.sq =
+  Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.square
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Compact.square_eq
+/--
+info: 'Hstar.Observation.Completion.Projection.Compact.square_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Compact.square_eq
 /--
 info: Hstar.Observation.Completion.Projection.Domain.exact : ∀ (t : Hstar.Observation.Completion.Projection.Domain)
   (f g : Hstar.Observation.Completion),

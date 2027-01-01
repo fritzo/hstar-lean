@@ -300,6 +300,159 @@ def Z2SEQ (p q : Completion) : Prop := Z2FORM p ∧ Z2FORM q ∧ ∀ e, Holds p 
 def Z2PROOF (z : Completion) : Prop := ∃ p q, z = SUBS(comp PAIR p, q) ∧ Z2SEQ p q
 def Z2VALID (p : Completion) : Prop := Z2FORM p ∧ ∀ e, Holds p e
 
+/-! ## A shorter equality tag
+
+Applying composition to a pair preserves both fields. It differs from
+every old constructor even on arbitrary, possibly ill-formed fields.
+The new decoder is separate so the five-tag theory stays unchanged.
+-/
+namespace ShortEquality
+
+def code (x y : Completion) := app B (pair x y)
+
+theorem at_selector (x y s t : Completion) :
+    app (app (code x y) s) t = app (app (app s t) x) y := by
+  change app (comp (pair x y) s) t = _
+  rw [Completion.comp_apply,Horn.pair_at]
+
+theorem injective {u v : Completion} (h : code x y = code u v) : x = u ∧ y = v := by
+  have get (a b : Completion) : app (code a b) I = pair a b := by
+    apply ext_app
+    intro t
+    rw [at_selector,Completion.identity_apply,Horn.pair_at]
+  exact pair_eq.mp (by rw [← get,← get,h])
+
+private theorem apart : BOT ≠ TOP := fun h => Behavior.bot_ne_top (embedding.injective h)
+
+theorem ne_const (x y t : Completion) : code x y ≠ app K t := by
+  intro h
+  have k (s : Completion) := congrArg (fun g => app (app g s) I) h
+  have l := k BOT
+  have r := k TOP
+  simp only [at_selector,bot_apply,top_apply,k_apply] at l r
+  exact apart (l.trans r.symm)
+
+theorem ne_pair (x y a b : Completion) : code x y ≠ pair a b := by
+  intro h
+  have k (s : Completion) := congrArg (fun g => app (app g (app K (app K I))) s) h
+  have l := k BOT
+  have r := k TOP
+  simp only [at_selector,Horn.pair_at,k_apply,Completion.identity_apply] at l r
+  exact apart (l.symm.trans r)
+
+theorem ne_left (x y a : Completion) : code x y ≠ app INL a := by
+  intro h
+  have k (s : Completion) := congrArg (fun g => app (app g I) s) h
+  have l := k BOT
+  have r := k TOP
+  simp only [at_selector,inl_apply,Completion.identity_apply,bot_apply,top_apply] at l r
+  exact apart (l.trans r.symm)
+
+theorem ne_right (x y a : Completion) : code x y ≠ app INR a := by
+  rw [inr_eq_k_box]
+  exact ne_const _ _ _
+
+theorem disjoint (x y : Completion) (P : Prop) : ¬ DecodesExt (code x y) P := by
+  intro d
+  generalize h : code x y = v at d
+  cases d with
+  | atom | reject => exact ne_const _ _ _ h
+  | meet => exact ne_pair _ _ _ _ h
+  | zero => exact ne_right _ _ _ h
+  | neg => exact ne_left _ _ _ h
+
+inductive Reads : Completion → Prop → Prop where
+  | atom (x y : Completion) : Reads (app K (pair x y)) (x = y)
+  | meet {a b : Completion} {P Q : Prop} :
+      Reads a P → Reads b Q → Reads (pair a b) (P ∧ Q)
+  | reject {f : Completion} {P : Completion → Prop} :
+      (∀ x, Reads (app f x) (P x)) → Reads (app K (app K f)) (∀ x, ¬ P x)
+  | zero (x : Completion) : Reads (app INR x) (x = BOT)
+  | neg {a : Completion} {P : Prop} : Reads a P → Reads (app INL a) (¬ P)
+  | short (x y : Completion) : Reads (code x y) (x = y)
+
+theorem include_old (d : DecodesExt a P) : Reads a P := by
+  induction d with
+  | atom x y => exact .atom x y
+  | meet _ _ i j => exact .meet i j
+  | reject _ i => exact .reject i
+  | zero x => exact .zero x
+  | neg _ i => exact .neg i
+
+theorem Reads.unique (d : Reads a P) (u : Reads a Q) : P = Q := by
+  induction d generalizing Q with
+  | atom x y =>
+    generalize h : app K (pair x y) = v at u
+    cases u with
+    | atom => obtain ⟨rfl,rfl⟩ := pair_eq.mp (const_inj h); rfl
+    | meet => exact (const_ne_pair _ _ _ h).elim
+    | reject => exact (const_ne_pair _ _ _ (const_inj h).symm).elim
+    | zero => exact (inr_ne_atom _ _ _ h.symm).elim
+    | neg => exact (inl_ne_const _ _ h.symm).elim
+    | short => exact (ne_const _ _ _ h.symm).elim
+  | @meet a b _ _ _ _ i j =>
+    generalize h : pair a b = v at u
+    cases u with
+    | atom | reject => exact (const_ne_pair _ _ _ h.symm).elim
+    | zero => exact (inr_ne_pair _ _ _ h.symm).elim
+    | neg => exact (inl_ne_pair _ _ _ h.symm).elim
+    | short => exact (ne_pair _ _ _ _ h.symm).elim
+    | meet m n =>
+      obtain ⟨rfl,rfl⟩ := pair_eq.mp h
+      rw [i m,j n]
+  | @reject f _ _ i =>
+    generalize h : app K (app K f) = v at u
+    cases u with
+    | atom => exact (const_ne_pair _ _ _ (const_inj h)).elim
+    | meet => exact (const_ne_pair _ _ _ h).elim
+    | zero => exact (inr_ne_reject _ _ h.symm).elim
+    | neg => exact (inl_ne_const _ _ h.symm).elim
+    | short => exact (ne_const _ _ _ h.symm).elim
+    | reject m =>
+      obtain rfl := const_inj (const_inj h)
+      exact congrArg (fun t : Completion → Prop => ∀ x, ¬ t x) (funext fun x => i x (m x))
+  | zero x =>
+    generalize h : app INR x = v at u
+    cases u with
+    | atom => exact (inr_ne_atom _ _ _ h).elim
+    | meet => exact (inr_ne_pair _ _ _ h).elim
+    | reject => exact (inr_ne_reject _ _ h).elim
+    | neg => exact (inl_ne_inr _ _ h.symm).elim
+    | short => exact (ne_right _ _ _ h.symm).elim
+    | zero => obtain rfl := inr_inj h; rfl
+  | @neg a _ _ i =>
+    generalize h : app INL a = v at u
+    cases u with
+    | atom | reject => exact (inl_ne_const _ _ h).elim
+    | meet => exact (inl_ne_pair _ _ _ h).elim
+    | zero => exact (inl_ne_inr _ _ h).elim
+    | short => exact (ne_left _ _ _ h.symm).elim
+    | neg m => obtain rfl := inl_inj h; rw [i m]
+  | short x y =>
+    generalize h : code x y = v at u
+    cases u with
+    | atom | reject => exact (ne_const _ _ _ h).elim
+    | meet => exact (ne_pair _ _ _ _ h).elim
+    | zero => exact (ne_right _ _ _ h).elim
+    | neg => exact (ne_left _ _ _ h).elim
+    | short => obtain ⟨rfl,rfl⟩ := injective h; rfl
+
+def TrueAt (p e : Completion) := ∃ P, Reads (app p e) P ∧ P
+
+theorem conservative (h : Z2FORM p) : TrueAt p e ↔ Holds p e := by
+  obtain ⟨P,d⟩ := h e
+  exact ⟨fun ⟨_,u,k⟩ => ⟨P,d,u.unique (include_old d) ▸ k⟩,
+    fun ⟨_,u,k⟩ => ⟨_,include_old u,k⟩⟩
+
+theorem meaning (f g e : Completion) :
+    TrueAt (comp B (SUBS(comp PAIR f, g))) e ↔ app f e = app g e := by
+  have d : Reads (app (comp B (SUBS(comp PAIR f, g))) e) (app f e = app g e) := by
+    rw [Completion.comp_apply,Completion.subs_apply,Completion.comp_apply]
+    exact .short _ _
+  exact ⟨fun ⟨_,u,k⟩ => u.unique d ▸ k,fun k => ⟨_,d,k⟩⟩
+
+end ShortEquality
+
 /-! ## Conservative extension of `CompletedWorkZ2` -/
 
 theorem flat_form_to_ext {p : Completion} (h : CompletedWorkZ2.Z2FORM p) : Z2FORM p :=

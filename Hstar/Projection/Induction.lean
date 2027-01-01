@@ -64,31 +64,49 @@ theorem relabel_law (d z h : Completion) :
   rw [comp_apply,comp_apply,machine_at,test_at,test_at]
   exact (relabel_at d z h f).symm
 
-theorem transpose_law (d z f g : Completion)
-    (h : test d z •ₐ f = test d z •ₐ g) :
-    test d z ○ (value C •ₐ f) = test d z ○ (value C •ₐ g) := by
+def relabelOp := (machine ▹ (C ▹ second)) ◆ pre first
+
+theorem output_eq (d z : Completion) :
+    (value B •ₐ test d z) ○ value B =
+      (value C •ₐ value B •ₐ test d z) ○ value relabelOp := by
+  apply ext_app
+  intro h
+  rw [comp_apply,comp_apply,relabelOp,value_comp,comp_apply,pre,value_app,value_app,
+    value_app,value_app]
+  simpa only [value,tran_apply] using! relabel_law d z h
+
+/-- Map evaluation at each argument over a recorded trace. -/
+def evaluateTrace := relabelOp ◆ (C ▹ I)
+
+theorem transpose_eq (d z f : Completion) :
+    test d z ○ (value C •ₐ f) = value C •ₐ value evaluateTrace •ₐ (test d z •ₐ f) := by
   apply ext_app
   intro x
-  rw [comp_apply,comp_apply,test_eq]
-  intro l
-  rw [show value C = embed (Algebra.denote C) from rfl,tran_apply,tran_apply,test_eq.mp h l]
+  let h := value C •ₐ value I •ₐ x
+  have k : (value C •ₐ f) •ₐ x = (value B •ₐ h) •ₐ f := by
+    apply ext_app
+    intro y
+    simp only [h,value,tran_apply,blue,identity_apply]
+  rw [comp_apply,k,← comp_apply,relabel_law,comp_apply]
+  simp only [evaluateTrace,relabelOp,pre,value_comp,value_app]
+  simp only [value,tran_apply,comp_apply,h]
+  rfl
 
 /-- Pack the two transitions together. Arbitrary programs may fill the pair slot. -/
 def changeState := two fun p r =>
   ⟨[.eq (post r ◆ (first ▹ p)) (pre r ◆ (second ▹ p))],
     .eq ((machine ▹ (first ▹ p)) ◆ pre r) (pre r ◆ (machine ▹ (second ▹ p)))⟩
 
-def transposeArgs := two fun p q =>
-  let o := observe (first ▹ p) (second ▹ p)
-  ⟨[.eq (o ▹ (first ▹ q)) (o ▹ (second ▹ q))],
-    .eq (o ◆ (C ▹ (first ▹ q))) (o ◆ (C ▹ (second ▹ q)))⟩
+def sameState := two fun d r =>
+  ⟨[.eq (post r ◆ d) (pre r ◆ d)],
+    .eq ((machine ▹ d) ◆ pre r) (pre r ◆ (machine ▹ d))⟩
 
-/-- Unconditional three-variable equation, available for abstraction. -/
-def changeOutput : Family := fun σ =>
-  let o := observe (σ 0) (σ 1)
-  ⟨[],.eq (o ◆ post (σ 2)) (relabel (σ 2) ◆ o)⟩
+/-- Abstract the relabeling function once for both applications of this law. -/
+def changeOutput := two fun d z =>
+  let o := observe d z
+  ⟨[],.eq (post o ◆ B) (pre o ◆ relabelOp)⟩
 
-def rows : Bundle := [changeState,transposeArgs,changeOutput]
+def rows : Bundle := [changeState,sameState,changeOutput]
 
 theorem rows_sound : Certified rows := by
   apply certified_cons
@@ -99,13 +117,12 @@ theorem rows_sound : Certified rows := by
       (r := value (σ 1)) a
   apply certified_cons
   · intro σ h
-    have a := h
-    simp only [transposeArgs,two,List.Forall,Claim.True,value_comp,value_app,observe_value] at a ⊢
-    exact transpose_law _ _ _ _ a
+    simp only [sameState,two,List.Forall,Claim.True,pre,post,value_comp,value_app] at h ⊢
+    exact natural (d := value (σ 0)) (e := value (σ 0)) (r := value (σ 1)) h
   apply certified_cons _ Work.nil
   intro σ _
-  simp only [changeOutput,Claim.True,relabel,post,value_comp,value_app,observe_value]
-  exact relabel_law _ _ _
+  simp only [changeOutput,two,Claim.True,pre,post,value_comp,value_app,observe_value]
+  exact output_eq _ _
 
 def theory := Direct.equations ++ bridges ++ rows
 
@@ -186,7 +203,7 @@ def right (x y : Term) : Eqn (second ▹ pack x y) y := by
 def traceCongr (i : Eqn a b) (j : Eqn x y) : Eqn (observe a x) (observe b y) :=
   ((i.arg machine).arg C).ap j
 
-def transportStep (p : Eqn (post r ◆ d) (pre r ◆ e)) :
+def packedStep (p : Eqn (post r ◆ d) (pre r ◆ e)) :
     Eqn ((machine ▹ d) ◆ pre r) (pre r ◆ (machine ▹ e)) := by
   have i := left d e
   have j := right d e
@@ -197,21 +214,46 @@ def transportStep (p : Eqn (post r ◆ d) (pre r ◆ e)) :
     rfl ?_
   exact ((Deduction.refl _).comp i).trans (p.trans ((Deduction.refl _).comp j.symm))
 
+def selfStep (p : Eqn (post r ◆ d) (pre r ◆ d)) :
+    Eqn ((machine ▹ d) ◆ pre r) (pre r ◆ (machine ▹ d)) := by
+  have m : sameState ∈ theory := List.mem_append_right _ (.tail _ (.head _))
+  exact .fire m (fun | 0 => d | _ => r) rfl p
+
+def transportStep (p : Eqn (post r ◆ d) (pre r ◆ e)) :
+    Eqn ((machine ▹ d) ◆ pre r) (pre r ◆ (machine ▹ e)) :=
+  if h : d = e then by subst e; exact selfStep p else packedStep p
+
+def outputStep (d z : Term) :
+    Eqn (post (observe d z) ◆ B) (pre (observe d z) ◆ relabelOp) := by
+  have m : changeOutput ∈ theory := List.mem_append_right _ (.tail _ (.tail _ (.head _)))
+  exact .fact m (fun | 0 => d | _ => z) rfl
+
+def evaluateStep (d z f : Term) :
+    Eqn (observe d z ◆ (C ▹ f)) (C ▹ evaluateTrace ▹ (observe d z ▹ f)) := by
+  have k := (((outputStep d z).comp (.refl (C ▹ I))).arg C).call f
+  refine Deduction.trans (compute ?_) (k.trans (compute ?_))
+  · apply Audit.open_base.ext
+    intro x
+    simp only [post,Audit.compose,Audit.act,Algebra.c_apply,Algebra.b_apply]
+    apply congrArg
+    apply Audit.open_base.ext
+    intro y
+    simp only [Algebra.b_apply,Algebra.c_apply,Algebra.identity_apply]
+  apply Audit.open_base.ext
+  intro x
+  simp only [evaluateTrace,pre,Audit.compose,Audit.act,Algebra.c_apply,Algebra.b_apply]
+
 def transposeStep (p : Eqn (observe d z ▹ f) (observe d z ▹ g)) :
-    Eqn (observe d z ◆ (C ▹ f)) (observe d z ◆ (C ▹ g)) := by
-  have i := left f g
-  have j := right f g
-  have o := traceCongr (left d z) (right d z)
-  have m : transposeArgs ∈ theory := List.mem_append_right _ (.tail _ (.head _))
-  refine (o.symm.comp (i.symm.arg C)).trans (Deduction.trans ?_ (o.comp (j.arg C)))
-  refine Deduction.fire m (fun | 0 => pack d z | _ => pack f g)
-    rfl ?_
-  exact (o.ap i).trans (p.trans (o.symm.ap j.symm))
+    Eqn (observe d z ◆ (C ▹ f)) (observe d z ◆ (C ▹ g)) :=
+  (evaluateStep d z f).trans ((p.arg _).trans (evaluateStep d z g).symm)
 
 def relabelStep (d z h : Term) :
     Eqn (observe d z ◆ post h) (relabel h ◆ observe d z) := by
-  have m : changeOutput ∈ theory := List.mem_append_right _ (.tail _ (.tail _ (.head _)))
-  exact .fact m (fun | 0 => d | 1 => z | _ => h) rfl
+  refine Deduction.trans (compute ?_) (((outputStep d z).call h).trans (compute ?_))
+  · simp only [post,Audit.compose,Audit.act]
+    rfl
+  simp only [pre,relabelOp,relabel,Audit.compose,Audit.act,Algebra.c_apply]
+  rfl
 
 def fusionStep (p : Eqn (post r ◆ d) (pre r ◆ e)) (z : Term) :
     Eqn (observe d z ▹ r) (machine ▹ e ▹ I ▹ (r ▹ z)) := by
@@ -295,15 +337,12 @@ def watch (d z : E) := c .c ⋆ (c machine ⋆ d) ⋆ z
 def traces : List Clause :=
   let d := c first ⋆ v 0
   let e := c second ⋆ v 0
-  let f := c first ⋆ v 1
-  let g := c second ⋆ v 1
   let u := c .c ⋆ c .b ⋆ v 1
-  let o := watch d e
   let t := watch (v 0) (v 1)
   [⟨[.eq ((c .b ⋆ v 1) ◇ d) (u ◇ e)],.eq ((c machine ⋆ d) ◇ u) (u ◇ (c machine ⋆ e))⟩,
-   ⟨[.eq (o ⋆ f) (o ⋆ g)],.eq (o ◇ (c .c ⋆ f)) (o ◇ (c .c ⋆ g))⟩,
-   ⟨[],.eq (t ◇ (c .b ⋆ v 2))
-     ((c machine ⋆ (c .c ⋆ c second) ⋆ (v 2 ◇ c first)) ◇ t)⟩]
+   ⟨[.eq ((c .b ⋆ v 1) ◇ v 0) (u ◇ v 0)],
+     .eq ((c machine ⋆ v 0) ◇ u) (u ◇ (c machine ⋆ v 0))⟩,
+   ⟨[],.eq ((c .b ⋆ t) ◇ c .b) ((c .c ⋆ c .b ⋆ t) ◇ c relabelOp)⟩]
 
 def closed := (List.ofFn Audit.Short.law).map (fun p => equation (UnaryHorn.closedPair p))
 def rules := closed ++ UnaryHorn.computation.map equation ++ literals ++ traces
@@ -344,7 +383,7 @@ theorem trace_sound (σ : ℕ → Completion) : traces.Forall (Clause.holds σ) 
   have w (d z : E) : read σ (watch d z) = test (read σ d) (read σ z) := by
     exact (test_machine _ _).symm
   simp only [traces,Clause.holds,List.Forall,Literal.holds,dot,w,read]
-  exact ⟨natural,transpose_law _ _ _ _,fun _ => relabel_law _ _ _⟩
+  exact ⟨natural,natural,fun _ => output_eq _ _⟩
 
 theorem sound (σ : ℕ → Completion) : rules.Forall (Clause.holds σ) := by
   rw [rules,List.forall_append,List.forall_append,List.forall_append]

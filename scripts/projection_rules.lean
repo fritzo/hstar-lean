@@ -2,7 +2,7 @@ import Hstar.Projection.Handoff
 
 /-! Print the linked inventory in prefix order. The delta uses the existing
 five-tag vocabulary. Pass --local for conditional trace rules, --delta for
-only the additional rules, or --definitions for the two finite terms. -/
+only the additional rules, or --definitions for MACHINE. LEVELS is an abstract parameter. -/
 
 open Hstar Hstar.Observation.Completion
 open Reflection Projection Schema Unified
@@ -107,7 +107,8 @@ example : [9,10,13,18,19].map (fun i => Representation.draft[i]?) =
 example : Representation.draft[21]? =
     some ⟨[],.proof (.const (Formal.push Flat.Spell.top Handoff.levelsTerm))⟩ := rfl
 example : Representation.draft[28]? = Schema.traces[0]? := rfl
-example : Representation.draft[29]? = Schema.traces[1]? := rfl
+example : Representation.draft[29]?.map Clause.family = some sameState := rfl
+example : Representation.draft[30]?.map Clause.family = some changeOutput := rfl
 
 def line (direct : Bool) (i : Nat) (r : Clause) : IO String := do
   match i with
@@ -118,7 +119,6 @@ def line (direct : Bool) (i : Nat) (r : Clause) : IO String := do
   | 20 => return "Z2FORM x |- " ++ splitKey "APP ZREQUEST x"
   | 22 => return "Z2VALID LEVELS"
   | 29 => if !direct then return closedLaw state
-  | 30 => if !direct then return closedLaw swap
   | _ => pure ()
   let h ← r.premises.mapM lit
   return (if h.isEmpty then "" else String.intercalate ", " h ++ " |- ") ++ (← lit r.conclusion)
@@ -148,7 +148,6 @@ def main (args : List String) : IO Unit := do
   if args == ["--definitions"] then
     let .app f x := TraceTest.machine | throw (IO.userError "expected an application")
     IO.println s!"EQUAL MACHINE {((term f).apply (term x)).text}"
-    IO.println s!"EQUAL LEVELS {(term Handoff.levelsTerm).text}"
     return
   unless args.all (["--local","--delta"].contains ·) do
     throw (IO.userError "expected --definitions or [--local] [--delta]")
@@ -164,7 +163,7 @@ def main (args : List String) : IO Unit := do
           let width := ps.foldl (fun n t => max n t.length) q.length
           IO.println (String.ofList (List.replicate width '-'))
           IO.println q
-        | [_] => IO.println (if i == 31 then "ABSTRACT " ++ s else s)
+        | [_] => IO.println s
         | _ => throw (IO.userError "malformed rule")
     else IO.println s!"{i}. [{origin i}] {s}"
   for (r,i) in Representation.draft.zipIdx 1 do

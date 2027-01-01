@@ -107,8 +107,7 @@ def logicalReport : IO Unit := do
   IO.println "terms named machine expanded (leaves/distinct applications)"
   IO.println s!"machine {cost [TraceTest.machine]}"
   IO.println s!"state {cost (terms state.certificate)}"
-  IO.println s!"swap {cost (terms swap.certificate)}"
-  IO.println s!"both {cost (terms state.certificate ++ terms swap.certificate)}"
+  IO.println s!"evaluate {cost [evaluateTrace]}"
   let base := terms (Reflection.FirstOrder.Key.query premise)
   let goal := Reflection.FirstOrder.Key.term (assertion law)
   IO.println s!"unlinked {cost base}"
@@ -212,7 +211,11 @@ def previous : Term → Term
 def benchmarks : List (String × Term) :=
   let f := Term.inl
   let g := Term.inr
-  [("map",mapList f),("bot-map",Streams.botMap f),("add",addition),("mul",multiply),
+  [("machine",TraceTest.machine),("same",sameNat),("same-pair",Compact.same),
+   ("square",square),("square-w",Compact.sq),("mul-iterate",Compact.product),
+   ("double",multiply ▹ Projection.two),("double-w",Compact.twice),
+   ("sqrt2-compact",Compact.rootTwo.project),
+   ("map",mapList f),("bot-map",Streams.botMap f),("add",addition),("mul",multiply),
    ("lists",(maps f g).project),("vectors",(Streams.botMapQuery f g).project),
    ("get-map",(Streams.botMapQuery f .identity).project),("scott-get",(vectors f).project),
    ("sums",sums.project),("sqrt2",irrational.project),("mordell",mordell.query.project),
@@ -248,6 +251,7 @@ def main (args : List String) : IO Unit := do
   traceReport "lists" mapEq (mapComp f g).valid
   traceReport "vectors" vec vecProof
   traceReport "scott-get" getEq (getMap f).valid
+  traceReport "add-zero" ⟨.bind Projection.next .k .result,.c ▹ addition ▹ .k,.identity⟩ addZero.valid
   traceReport "sums" (add.compare add.flip) addComm.valid
   logicalReport
   representationReport

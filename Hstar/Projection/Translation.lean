@@ -2,6 +2,7 @@ module
 
 public import Hstar.Projection.Programs
 import Hstar.Oracle.CompletedOrder
+import Hstar.Oracle.CompletedLimits
 
 /-! # Projection of universally quantified program equations
 
@@ -365,5 +366,73 @@ theorem vector_result (p : Realizer a b f) (hb : Function.Injective b)
 theorem sum_result (x y : ℕ) : x + y = y + x :=
   let p := binaryNat (· + ·) addition read_add
   p.conclude p.flip (fun _ _ => num_inj) sums_replay (x,y)
+
+/-! ## Local alternatives for the arithmetic cost comparison
+
+These equations leave the named actions in the membership interpretation
+unchanged. Doubling by addition is justified only on numeral inputs.
+-/
+namespace Compact
+
+def same := fold (Term.pair ▹ K ▹ (K ▹ F)) (post (C ▹ (C ▹ I ▹ F)))
+def sq := Term.w ▹ multiply
+def twice := Term.w ▹ addition
+def doubled := twice ◆ sq ◆ R
+def rootTwo : Query := ⟨overNumbers,pre doubled ◆ same ◆ sq,K ▹ (K ▹ F)⟩
+
+theorem same_eq : value same = value sameNat := by
+  have t : value (Term.pair ▹ K ▹ (K ▹ F)) = value (DataTerms.cases K (K ▹ F)) := by
+    apply ext_app
+    intro x
+    rw [value_app,value_app]
+    change pair _ _ •ₐ x = _
+    rw [Horn.pair_at]
+    simp only [DataTerms.cases,value_comp,value_app,comp_apply,vc,vi]
+  unfold same sameNat fold
+  rw [value_app,value_app,value_comp,value_comp,value_app,t,value_app Term.pair]
+
+theorem square_eq : value sq = value square := by
+  apply ext_app
+  intro x
+  rw [sq,square,value_app,value_app,value_app,vs,vi]
+  exact copy_apply _ _
+
+theorem read_twice (n : ℕ) :
+    value twice •ₐ numeral n = numeral (2*n) := by
+  rw [twice,value_app,show value Term.w = embed (Algebra.denote Term.w) by rfl,
+    copy_apply,read_add,two_mul]
+
+theorem read_doubled (n : ℕ) :
+    value doubled •ₐ numeral n = numeral (2*((n+1)*(n+1))) := by
+  rw [doubled,value_comp,value_comp,comp_apply,comp_apply,succ_at,square_eq,
+    read_square,read_twice]
+
+theorem agrees : Valid (value rootTwo.project) ↔ Valid (value irrational.project) := by
+  rw [rootTwo,irrational,on_numbers,on_numbers]
+  refine forall_congr' fun m => forall_congr' fun n => ?_
+  simp only [pre,value_comp,value_app,comp_apply,vc,vb,square_eq,same_eq,read_double,read_doubled]
+
+/-- Hold the multiplier fixed and iterate addition of it, starting at zero. -/
+def product := C ▹ (Term.leastFixedPoint ◆ post (Term.pair ▹ K) ◆ Term.b ◆ addition)
+
+theorem read_product (m n : ℕ) : value product •ₐ numeral m •ₐ numeral n = numeral (m*n) := by
+  let step := comp (value Term.pair •ₐ value K) (value Term.b •ₐ (value addition •ₐ numeral n))
+  let t := value Term.leastFixedPoint •ₐ step
+  have u (x : Completion) :
+      t •ₐ x = x •ₐ value K •ₐ (value Term.b •ₐ (value addition •ₐ numeral n) •ₐ t) := by
+    conv_lhs => rw [show t = step •ₐ t from UniqueFix.unfold step]
+    unfold step
+    rw [comp_apply]
+    exact Horn.pair_at ..
+  simp only [product,post,value_comp,value_app,vc,comp_apply]
+  change t •ₐ numeral m = _
+  induction m with
+  | zero =>
+    rw [u,show numeral 0 = value K from rfl,vk,Nat.zero_mul]
+    rfl
+  | succ m ih =>
+    rw [u,select_succ,vb,ih,read_add,Nat.succ_mul,Nat.add_comm]
+
+end Compact
 
 end Hstar.Observation.Completion.Projection

@@ -7,8 +7,8 @@ import Hstar.Oracle.CompletedLimits
 
 /-! # Two presentations of trace induction
 
-The second version replaces the two conditional rules with closed
-sequents about independent variables. Logical specialization may still
+The second version replaces the general transition rule with a closed
+sequent about independent variables. Logical specialization may still
 construct tuples, so this transformation alone gives no speed guarantee.
 -/
 
@@ -31,21 +31,9 @@ def state : Law :=
   ⟨[.eq ((c .b ⋆ v 2) ◇ v 0) (a ◇ v 1)],
     .eq ((c machine ⋆ v 0) ◇ a) (a ◇ (c machine ⋆ v 1))⟩
 
-def swap : Law :=
-  let o := Schema.watch (v 0) (v 1)
-  ⟨[.eq (o ⋆ v 2) (o ⋆ v 3)],.eq (o ◇ (c .c ⋆ v 2)) (o ◇ (c .c ⋆ v 3))⟩
-
 theorem state_valid : state.valid := fun σ => natural (d := σ 0) (e := σ 1) (r := σ 2)
 
-theorem swap_valid : swap.valid := by
-  intro σ
-  have i : value .c •ₐ (value machine •ₐ σ 0) •ₐ σ 1 = test (σ 0) (σ 1) :=
-    (test_machine ..).symm
-  simp only [swap,Schema.watch,List.Forall,Signed.Native.Atom.meaning,Signed.Native.Atom.parts,
-    Signed.Native.Atom.signed,dot,Signed.Native.interpret,i]
-  exact transpose_law _ _ _ _
-
-def certificates : Bundle := [assume state.certificate,assume swap.certificate,changeOutput]
+def certificates : Bundle := [assume state.certificate,sameState,changeOutput]
 
 def closedTraces (p : FirstOrder.Form 0) := FirstOrder.Key.compact true p ++ (bridges ++ certificates) ++
   exchange.map Schema.Clause.family
@@ -60,8 +48,7 @@ theorem closedTraces_ok {p : FirstOrder.Form 0} (k : Certified (FirstOrder.Key.c
   apply Certified.append k
   apply Certified.append bridges_sound
   apply certified_cons (fun _ _ => state.exact_meaning.mpr state_valid)
-  apply certified_cons (fun _ _ => swap.exact_meaning.mpr swap_valid)
-  exact rows_sound.sub fun _ m => .tail _ (.tail _ m)
+  exact rows_sound.sub fun _ m => .tail _ m
 
 theorem alternative_ok : Certified alternative :=
   closedTraces_ok (certified.sub fun _ m => List.mem_append_left _ (List.mem_append_left _ m))
@@ -86,44 +73,32 @@ theorem linked_eq_of {s : Bundle} (d : core true ⊆ s) (x y : Term) : reading.L
 theorem linked_eq (x y : Term) : reading.Linked alternative (.eq x y) :=
   linked_eq_of alt_core x y
 
-theorem trace_evidence (u : FirstOrder.Form 0) (r : Family) (m : r ∈ rows) (σ : ℕ → Term) :
-    reading.Evidence (closedTraces u) (r σ) := by
-  have k : certificates ⊆ (closedTraces u) :=
-    fun _ j => List.mem_append_left _ (List.mem_append_right _ (List.mem_append_right _ j))
-  rcases List.mem_cons.mp m with rfl | m
-  · refine ⟨?_,linked_eq_of (trace_core u) _ _,fun p j => ?_⟩
-    · have h : Proves (closedTraces u) state.certificate :=
-        .fire (k (.head _)) (fun _ => .k) (fun _ i => nomatch i)
-      exact state.instantiate (trace_core u) h
-        (fun | 0 => first ▹ σ 0 | 1 => second ▹ σ 0 | _ => σ 1)
-    obtain rfl := List.mem_singleton.mp j
-    exact linked_eq_of (trace_core u) _ _
-  rcases List.mem_cons.mp m with rfl | m
-  · refine ⟨?_,linked_eq_of (trace_core u) _ _,fun p j => ?_⟩
-    · have h : Proves (closedTraces u) swap.certificate :=
-        .fire (k (.tail _ (.head _))) (fun _ => .k) (fun _ i => nomatch i)
-      exact swap.instantiate (trace_core u) h
-        (fun | 0 => first ▹ σ 0 | 1 => second ▹ σ 0 | 2 => first ▹ σ 1 | _ => second ▹ σ 1)
-    obtain rfl := List.mem_singleton.mp j
-    exact linked_eq_of (trace_core u) _ _
-  obtain rfl := List.mem_singleton.mp m
-  refine ⟨?_,linked_eq_of (trace_core u) _ _,fun _ j => nomatch j⟩
-  exact (linked_eq_of (trace_core u) _ _ _ (List.Subset.refl _) _ (.inl rfl)).mp
-    (.fire (k (.tail _ (.tail _ (.head _)))) σ (fun _ i => nomatch i))
+theorem state_evidence (u : FirstOrder.Form 0) (σ : ℕ → Term) :
+    reading.Evidence (closedTraces u) (changeState σ) := by
+  refine ⟨?_,linked_eq_of (trace_core u) _ _,fun p j => ?_⟩
+  · have h : Proves (closedTraces u) state.certificate :=
+      .fire (List.mem_append_left _ (List.mem_append_right _
+        (List.mem_append_right _ (.head _)))) (fun _ => .k) (fun _ i => nomatch i)
+    exact state.instantiate (trace_core u) h
+      (fun | 0 => first ▹ σ 0 | 1 => second ▹ σ 0 | _ => σ 1)
+  obtain rfl := List.mem_singleton.mp j
+  exact linked_eq_of (trace_core u) _ _
 
 theorem migrateTraces (u : FirstOrder.Form 0) {p : Claim}
     (d : Proves (FirstOrder.Key.compact true u ++ (bridges ++ rows) ++
       exchange.map Schema.Clause.family) p) : Proves (closedTraces u) p := by
-  have k : Handles (Proves (closedTraces u)) rows :=
-    fun r m σ _ _ dir => Reading.apply_rule (trace_core u) (List.Subset.refl _) (trace_evidence u r m σ) dir
+  have k : Handles (Proves (closedTraces u)) rows := by
+    intro r m
+    rcases List.mem_cons.mp m with rfl | m
+    · exact fun σ _ _ dir => Reading.apply_rule (trace_core u) (List.Subset.refl _) (state_evidence u σ) dir
+    have i : [sameState,changeOutput] ⊆ closedTraces u :=
+      fun _ j => List.mem_append_left _ (List.mem_append_right _ (List.mem_append_right _ (.tail _ j)))
+    exact native i r m
   refine replay (((native ?_).append ((native ?_).append k)).append (native ?_)) d
   · exact fun _ m => List.mem_append_left _ (List.mem_append_left _ m)
   · exact fun _ m => List.mem_append_left _ (List.mem_append_right _ (List.mem_append_left _ m))
   exact fun _ m => List.mem_append_right _ m
 
-
-theorem evidence (r : Family) (m : r ∈ rows) (σ : ℕ → Term) :
-    reading.Evidence alternative (r σ) := trace_evidence premise r m σ
 
 theorem migrate {p : Claim} (d : Proves bundle p) : Proves alternative p :=
   migrateTraces premise d
@@ -193,5 +168,58 @@ theorem machine_order (d e : Completion) : M •ₐ d ≤ M •ₐ e ↔ d ≤ e
   rw [← recover d,← recover e]
   exact app_mono le_rfl (app_mono (app_mono le_rfl
     (app_mono (app_mono h le_rfl) le_rfl)) le_rfl)
+
+/-! ## Testing fixed-point induction for different transitions
+
+The least-fixed-point inequality needs only an unfolding. For the
+reverse direction a uniqueness-based proof needs uniqueness of the
+specific trace step. No uniqueness assumption enters the certified rows.
+-/
+namespace StateChange
+variable {d e r : Completion}
+
+theorem fixed (h : intertwines d e r) (f : Completion) :
+    app (node d (comp f r)) (comp (record e f) r) = comp (record e f) r := by
+  apply ext_app
+  intro x
+  rw [node_at,comp_apply,comp_apply,TraceTest.unfold]
+  apply congrArg (pair _)
+  apply ext_app
+  intro a
+  rw [comp_apply,comp_apply,tran_apply,inter_iff.mp h,TraceTest.next]
+
+theorem lower (h : intertwines d e r) (f : Completion) :
+    record d (comp f r) ≤ comp (record e f) r :=
+  Y_le (fixed h f).le
+
+theorem via_unique (h : intertwines d e r)
+    (u : ∀ f, UniqueFix (node d (comp f r))) :
+    comp (app M d) (app (app (value .c) (value .b)) r) =
+      comp (app (app (value .c) (value .b)) r) (app M e) := by
+  apply ext_app
+  intro f
+  rw [comp_apply,comp_apply,show value .c = embed (Algebra.denote Term.c) by rfl,
+    tran_apply,tran_apply,machine_at,machine_at]
+  exact ((u f).solve (fixed h f)).symm
+
+/-- Even a fixed transition and output cannot erase an arbitrary
+continuation in finitely many unfoldings. Each tail exposes one more step. -/
+def expand (d f : Completion) : ℕ → Completion → Completion
+  | 0, t => t
+  | n + 1, t => app (node d f) (expand d f n t)
+
+theorem tails (d f : Completion) (n : ℕ) (z : Completion) :
+    app (expand d f n BOT) z ≠ app (expand d f n TOP) z := by
+  induction n generalizing z with
+  | zero =>
+    rw [expand,expand,bot_apply,top_apply]
+    exact fun i => Behavior.bot_ne_top (embedding.injective i)
+  | succ n ih =>
+    intro k
+    have i := congrArg (fun t => app (app (value second) t) BOT) k
+    simp only [expand,node_at,second_value,Shallow.Basis.tl_pair,comp_apply] at i
+    exact ih _ i
+
+end StateChange
 
 end Hstar.Observation.Completion.Projection.Unified

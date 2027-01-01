@@ -13,6 +13,7 @@ import Hstar.Pomagma.CompletedFiniteClosure
 import Hstar.Pomagma.CompletedHuffmanGame
 import Hstar.Pomagma.CompletedHybridOracle
 import Hstar.Pomagma.CompletedMaximum
+import Hstar.Pomagma.CompletedWorkZ2Ext
 import Hstar.Pomagma.Family
 import Hstar.Pomagma.GenericTypes
 import Hstar.Pomagma.IntersectionLowering
@@ -1082,6 +1083,73 @@ info: 'Hstar.Pomagma.Completed.finiteClosure_maximum' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms Hstar.Pomagma.Completed.finiteClosure_maximum
+
+/-! ## Hstar.Pomagma.CompletedWorkZ2Ext -/
+
+/--
+info: @Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.Reads.unique : ∀ {a : Hstar.Observation.Completion} {P Q : Prop},
+  Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.Reads a P →
+    Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.Reads a Q → P = Q
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.Reads.unique
+/--
+info: 'Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.Reads.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.Reads.unique
+/--
+info: @Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.conservative : ∀ {p e : Hstar.Observation.Completion},
+  Hstar.Pomagma.CompletedWorkZ2Ext.Z2FORM p →
+    (Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.TrueAt p e ↔ Hstar.Pomagma.CompletedWorkZ2Ext.Holds p e)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.conservative
+/--
+info: 'Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.conservative' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.conservative
+/--
+info: Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.disjoint : ∀ (x y : Hstar.Observation.Completion) (P : Prop),
+  ¬Hstar.Pomagma.CompletedWorkZ2Ext.DecodesExt (Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.code x y) P
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.disjoint
+/--
+info: 'Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.disjoint
+/--
+info: @Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.injective : ∀ {x y u v : Hstar.Observation.Completion},
+  Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.code x y = Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.code u v →
+    x = u ∧ y = v
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.injective
+/--
+info: 'Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.injective
+/--
+info: Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.meaning : ∀ (f g e : Hstar.Observation.Completion),
+  Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.TrueAt
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b)).comp
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app
+              ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.pair)).comp f)).app
+          g))
+      e ↔
+    f.app e = g.app e
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.meaning
+/--
+info: 'Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.meaning' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.meaning
 
 /-! ## Hstar.Pomagma.Family -/
 
