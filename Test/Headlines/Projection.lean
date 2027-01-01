@@ -1,5 +1,6 @@
 module
 
+import Hstar.Projection.Arithmetic
 import Hstar.Projection.Casts
 import Hstar.Projection.Certificates
 import Hstar.Projection.Coherence
@@ -23,6 +24,101 @@ headline theorem's exact statement and axioms.
 section
 local notation "TOP" => Top.top
 
+
+/-! ## Hstar.Projection.Arithmetic -/
+
+/--
+info: Hstar.Observation.Completion.Projection.Arithmetic.cases_proved : ∀
+  p ∈
+    List.take 3
+      (Hstar.Observation.Completion.Projection.Descent.splitLaw.family
+          Hstar.Observation.Completion.Projection.Descent.inputs).inputs,
+  Hstar.Observation.Completion.Reflection.Work.Proves
+    (Hstar.Observation.Completion.Projection.Arithmetic.theory Hstar.Observation.Completion.Projection.Arithmetic.basic)
+    p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Arithmetic.cases_proved
+/--
+info: 'Hstar.Observation.Completion.Projection.Arithmetic.cases_proved' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Arithmetic.cases_proved
+/--
+info: Hstar.Observation.Completion.Projection.Arithmetic.elementary_irrational : Hstar.Observation.Completion.Projection.Arithmetic.Projects
+  Hstar.Observation.Completion.Projection.Arithmetic.elementary Hstar.Observation.Completion.Projection.irrational
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Arithmetic.elementary_irrational
+/--
+info: 'Hstar.Observation.Completion.Projection.Arithmetic.elementary_irrational' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Arithmetic.elementary_irrational
+/--
+info: Hstar.Observation.Completion.Projection.Arithmetic.elementary_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  (Hstar.Observation.Completion.Projection.Arithmetic.theory
+    Hstar.Observation.Completion.Projection.Arithmetic.elementary)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Arithmetic.elementary_ok
+/--
+info: 'Hstar.Observation.Completion.Projection.Arithmetic.elementary_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Arithmetic.elementary_ok
+/--
+info: Hstar.Observation.Completion.Projection.Arithmetic.number_iff : ∀ (x : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Projection.Arithmetic.Number Hstar.Observation.Completion.Reflection.FirstOrder.concrete
+      x ↔
+    ∃ i, x = Hstar.Observation.Completion.Cut.numeral i
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Arithmetic.number_iff
+/--
+info: 'Hstar.Observation.Completion.Projection.Arithmetic.number_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Arithmetic.number_iff
+/--
+info: Hstar.Observation.Completion.Projection.Arithmetic.split_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Projection.Arithmetic.splitBundle
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Arithmetic.split_ok
+/--
+info: 'Hstar.Observation.Completion.Projection.Arithmetic.split_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Arithmetic.split_ok
+/--
+info: Hstar.Observation.Completion.Projection.Arithmetic.split_replay : Hstar.Observation.Completion.Reflection.Work.Proves
+    Hstar.Observation.Completion.Projection.Arithmetic.splitBundle
+    (Hstar.Observation.Completion.Reflection.Work.truth Hstar.Observation.Completion.Projection.irrational.project) ∧
+  Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.Projection.Arithmetic.splitBundle
+    (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+      (Hstar.Observation.Completion.Projection.irrational.inputs.close
+        Hstar.Observation.Completion.Projection.irrational.lhs)
+      (Hstar.Observation.Completion.Projection.irrational.inputs.close
+        Hstar.Observation.Completion.Projection.irrational.rhs))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Arithmetic.split_replay
+/--
+info: 'Hstar.Observation.Completion.Projection.Arithmetic.split_replay' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Arithmetic.split_replay
 
 /-! ## Hstar.Projection.Casts -/
 

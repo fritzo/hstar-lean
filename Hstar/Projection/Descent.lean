@@ -156,9 +156,9 @@ theorem local_valid : Valid (value irrational.project) := by
   apply (on_numbers (inputs 0) (inputs 1)).mpr
   exact apply_split (value ∘ inputs) parity
 
-theorem unchanged (a b t : Term) :
-    Proves bundle (.eq (pre b ◆ (K ▹ (K ▹ t)) ◆ a) (K ▹ (K ▹ t))) := by
-  apply equations core_in
+theorem unchangedIn {s : Bundle} (inc : core true ⊆ s) (a b t : Term) :
+    Proves s (.eq (pre b ◆ (K ▹ (K ▹ t)) ◆ a) (K ▹ (K ▹ t))) := by
+  apply equations inc
   apply Delta.red.beta
   apply Audit.open_base.ext
   intro x
@@ -166,22 +166,21 @@ theorem unchanged (a b t : Term) :
   intro y
   simp only [pre,Audit.compose,Audit.act,Algebra.c_apply,Algebra.b_apply,Algebra.k_apply]
 
-theorem reduce (certificate : Proves bundle splitLaw.certificate)
-    (localSteps : ∀ p ∈ (splitLaw.family inputs).inputs.take 3, Proves bundle p) :
-    Proves bundle (truth irrational.project) := by
-  apply (native_eq _ _).mpr
-  have h : reading.Evidence bundle (splitLaw.family inputs) := by
-    refine ⟨splitLaw.instantiate core_in certificate inputs,linked_eq_of core_in _ _,?_⟩
+theorem reduceIn {s : Bundle} (inc : core true ⊆ s) (certificate : Proves s splitLaw.certificate)
+    (localSteps : ∀ p ∈ (splitLaw.family inputs).inputs.take 3, Proves s p) :
+    Proves s (.eq (irrational.inputs.close irrational.lhs) (irrational.inputs.close irrational.rhs)) := by
+  have h : reading.Evidence s (splitLaw.family inputs) := by
+    refine ⟨splitLaw.instantiate inc certificate inputs,linked_eq_of inc _ _,?_⟩
     intro p i
     rcases List.mem_cons.mp i with rfl | i
-    · exact linked_eq_of core_in _ _
+    · exact linked_eq_of inc _ _
     rcases List.mem_cons.mp i with rfl | i
-    · exact linked_eq_of core_in _ _
+    · exact linked_eq_of inc _ _
     rcases List.mem_cons.mp i with rfl | i
-    · exact linked_eq_of core_in _ _
+    · exact linked_eq_of inc _ _
     obtain rfl := List.mem_singleton.mp i
-    exact linked_eq_of core_in _ _
-  exact Reading.apply_rule core_in (List.Subset.refl _) h .forward (by
+    exact linked_eq_of inc _ _
+  exact Reading.apply_rule inc (List.Subset.refl _) h .forward (by
     intro p i
     rcases List.mem_cons.mp i with rfl | i
     · exact localSteps _ (.head _)
@@ -190,6 +189,16 @@ theorem reduce (certificate : Proves bundle splitLaw.certificate)
     rcases List.mem_cons.mp i with rfl | i
     · exact localSteps _ (.tail _ (.tail _ (.head _)))
     obtain rfl := List.mem_singleton.mp i
-    exact .ap (.refl numbers) (.ap (.refl (.b ▹ numbers)) (unchanged twice odd (K ▹ I))))
+    exact .ap (.refl numbers) (.ap (.refl (.b ▹ numbers)) (unchangedIn inc twice odd (K ▹ I))))
+
+theorem unchanged (a b t : Term) :
+    Proves bundle (.eq (pre b ◆ (K ▹ (K ▹ t)) ◆ a) (K ▹ (K ▹ t))) := by
+  exact unchangedIn core_in a b t
+
+theorem reduce (certificate : Proves bundle splitLaw.certificate)
+    (localSteps : ∀ p ∈ (splitLaw.family inputs).inputs.take 3, Proves bundle p) :
+    Proves bundle (truth irrational.project) := by
+  apply (native_eq _ _).mpr
+  exact reduceIn core_in certificate localSteps
 
 end Hstar.Observation.Completion.Projection.Descent
