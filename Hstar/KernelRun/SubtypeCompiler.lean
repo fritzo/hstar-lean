@@ -1,6 +1,7 @@
 module
 
 public import Hstar.KernelRun.Membership
+public import Hstar.KernelRun.GuardedEquality
 public import Hstar.KernelRun.LeanEquality
 
 /-! # Short programs for Boolean subtypes with checked refutations
@@ -151,6 +152,169 @@ theorem correct {P : Bool → Prop} {g : Subtype P → Bool} {t f : Bool}
     Reduces (unary (bits t f) ▹ Cases.bool.lit x.val) (Cases.bool.lit (g x)) := by
   rw [show g = _ from h]
   exact computes (bits t f) x.val
+
+/-! ## All four Boolean functions with one optional argument -/
+
+namespace Optional
+
+open GuardedEquality JointSearch
+open GuardedEquality.Mask (key spec)
+open Observation (Behavior)
+local notation "BOT" => Term.bottom
+local notation "val" => (Algebra.denote (D := Behavior))
+variable {l : List Native.Law} {p n : Claim}
+local notation "Der" => Proves (Native.base l)
+open Observation.Completion.DataTerms (value)
+local notation "B" => Cases.bool
+
+/-- True is always admitted. A single test controls the false branch. -/
+def tests (z : Term) := Cases.bool.tab (fun b => if b then BOT else z)
+
+def wrap (z f : Term) := Exclusion.restrict B (tests z) ▹ f
+
+variable (i : Native.base JointSearch.laws ⊆ Native.base l) (j : Certified (Native.base l))
+
+private theorem status (z : Term) (b : Bool) :
+    val (tests z ▹ Cases.bool.lit b) ≠ ⊥ ↔ b = false ∧ val z ≠ ⊥ := by
+  unfold tests Cases.tab
+  rw [Algebra.reduces_sound (Cases.bool.run (fun b => if b then BOT else z) b)]
+  cases b <;> simp [Behavior.denote_bottom]
+
+include i j in
+theorem equality (z : Term) (f g : Bool → Bool) :
+    let u := wrap z (unary f)
+    let v := wrap z (unary g)
+    let same := f true = g true ∧ (f false = g false ∨ val z ≠ ⊥)
+    (Der (.eq u v) ↔ same) ∧ (value u = value v ↔ same) := by
+  have h := Domain.equality B (core i) j (fun _ => B) _ _ (status z)
+    f g _ _ (fun b _ => computes f b) (fun b _ => computes g b)
+  have k : Agrees (fun b => b = false ∧ val z ≠ ⊥) f g ↔
+      f true = g true ∧ (f false = g false ∨ val z ≠ ⊥) := by
+    simp only [Agrees,Bool.forall_bool]
+    grind
+  exact ⟨h.1.trans k,h.2.trans k⟩
+
+variable (safe : Proves (Native.base l) p → ¬ Proves (Native.base l) n)
+
+private def inspect := Expr.close
+  (Expr.app (.app (.var none) (.const BOT)) (.const BOT)).abstract
+
+private theorem inspect_run (x : Term) :
+    Reduces (inspect ▹ x) (x ▹ BOT ▹ BOT) := Expr.abstract_apply _ Empty.elim x
+
+include i j safe
+
+theorem recover (x : Bool) :
+    Der (.eq (Mask.fill (key l p n) (Cases.bool.lit x)) (Cases.bool.lit x)) ↔ Der p := by
+  have hd := Exclusion.head (core i)
+  have basic := Head.basic hd
+  have zero : Reduces (inspect ▹ Cases.bool.lit x) BOT := by
+    refine (inspect_run _).trans ?_
+    cases x
+    · exact .head (.app_left (.k ..) _) (identity_apply _)
+    exact .single (.k ..)
+  have top : Der (.eq (inspect ▹ .top) .top) :=
+    .trans (Spine.reduce basic (inspect_run _))
+      (.trans (.ap (Head.top hd _) (.refl _)) (Head.top hd _))
+  have sep : Der (.nle .top BOT) :=
+    .fire (c := Spine.separate) (basic (.tail _ (.tail _ (.tail _ (.head _)))))
+      (fun _ => BOT) (fun _ k => nomatch k)
+  exact Mask.recover i j safe (Spine.reduce basic zero) (.nle sep top.symm (.refl _))
+
+omit i j safe in
+private theorem read (z : Term) (b : Bool) :
+    Reduces (tests z ▹ Cases.bool.lit b) (if b then BOT else z) :=
+  Cases.bool.run (fun x => if x then BOT else z) b
+
+theorem resolves : Resolves B (tests (key l p n)) (fun b => b = true ∨ Der p)
+    (fun b => b = false ∧ Der n) := by
+  have k := spec i j safe
+  constructor
+  · intro b h
+    refine (read _ b).trans ?_
+    cases b
+    · exact k.1 (h.resolve_left Bool.false_ne_true)
+    exact .refl
+  exact fun b => (status _ b).trans (and_congr_right fun _ => k.2.1)
+
+theorem calls (f : Bool → Bool) (b : Bool) :
+    Der (.eq (wrap (key l p n) (unary f) ▹ Cases.bool.lit b) (Cases.bool.lit (f b))) ↔
+      b = true ∨ Der p := by
+  have basic := Head.basic (Exclusion.head (core i))
+  have h := Spine.reduce basic (computes f b)
+  refine ⟨?_,fun m => .trans ((resolves i j safe).call i b m _) h⟩
+  intro u
+  cases b with
+  | true => exact .inl rfl
+  | false =>
+    right
+    apply (recover i j safe (f false)).mp
+    have d := Spine.reduce basic
+      (Exclusion.apply B (tests (key l p n)) (unary f) false)
+    have e : Reduces (tests (key l p n) ▹ Cases.bool.lit false) (key l p n) :=
+      read _ false
+    exact .trans (.symm (.ap (.ap (.refl .j) (.ap (.refl .div) (Spine.reduce basic e))) h))
+      (.trans (.symm d) u)
+
+omit i j safe in
+private def context (x : Bool) :=
+  let row := fun b : Bool => if b then Expr.const (α := Option Empty) (Cases.bool.lit x)
+    else .var none
+  (Polynomial.substExpr row Cases.bool.tree).abstract.close
+
+omit j safe in
+private theorem normal (z : Term) (f : Bool → Bool) :
+    Der (.eq (wrap z (unary f)) (context (f true) ▹ Mask.fill z (Cases.bool.lit (f false)))) := by
+  have basic := Head.basic (Exclusion.head (core i))
+  refine .trans (Spine.reduce basic (Exclusion.tabulate B (tests z) (unary f))) ?_
+  unfold context Expr.close
+  refine .trans ?_ (.symm (Spine.reduce basic (Expr.abstract_apply ..)))
+  rw [Cases.plug]
+  apply (Cases.bool.tab_proved basic _ _).mpr
+  intro b
+  refine .trans (.ap (.ap (.refl .j) (.ap (.refl .div) (Spine.reduce basic (read z b))))
+    (Spine.reduce basic (computes f b))) ?_
+  cases b
+  · exact .refl _
+  exact reset i (z := BOT) .refl _
+
+/-- Both directions of non-inclusion require a proved distinguishing
+input. Semantic inequivalence on an unrefuted input does not suffice. -/
+theorem signed (f g : Bool → Bool) :
+    Der (.nle (wrap (key l p n) (unary f)) (wrap (key l p n) (unary g))) ↔
+      f true ≠ g true ∨ f false ≠ g false ∧ Der p := by
+  have basic := Head.basic (Exclusion.head (core i))
+  constructor
+  · intro h
+    by_cases e : f true = g true
+    · right
+      have d : f false ≠ g false := by
+        intro u
+        exact h.sound j (Eq.le ((equality i j _ f g).2.mpr ⟨e,.inl u⟩))
+      have u := normal i (key l p n) f
+      rw [e] at u
+      exact ⟨d,((Mask.contextual i j safe _ _ _).mp
+        (.nle h u (normal i (key l p n) g))).1⟩
+    exact .inl e
+  intro h
+  obtain ⟨b,d,k⟩ : ∃ b, f b ≠ g b ∧ (b = true ∨ Der p) :=
+    h.elim (fun d => ⟨true,d,.inl rfl⟩) (fun d => ⟨false,d.1,.inr d.2⟩)
+  exact Spine.lift basic (z := Cases.bool.lit b)
+    (.nle ((Cases.bool.signed basic j _ _).mpr d)
+      (.symm ((calls i j safe f b).mpr k)) (.symm ((calls i j safe g b).mpr k)))
+
+/-- Function equality coincides with agreement off the refuted branch,
+both semantically and in the target calculus. -/
+theorem equal (f g : Bool → Bool) :
+    let u := wrap (key l p n) (unary f)
+    let v := wrap (key l p n) (unary g)
+    let same := f true = g true ∧ (f false = g false ∨ Der n)
+    (Der (.eq u v) ↔ same) ∧ (value u = value v ↔ same) := by
+  have h := equality i j (key l p n) f g
+  rw [(spec i j safe).2.1] at h
+  exact h
+
+end Optional
 
 open Lean
 

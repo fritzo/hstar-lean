@@ -7,6 +7,7 @@ import Hstar.KernelRun.Domain
 import Hstar.KernelRun.Erasure
 import Hstar.KernelRun.Exclusion
 import Hstar.KernelRun.FiniteSearch
+import Hstar.KernelRun.GuardedEquality
 import Hstar.KernelRun.Index
 import Hstar.KernelRun.JointSearch
 import Hstar.KernelRun.Laws
@@ -808,6 +809,180 @@ info: 'Hstar.KernelRun.FiniteSearch.round' depends on axioms: [propext, Classica
 -/
 #guard_msgs in
 #print axioms Hstar.KernelRun.FiniteSearch.round
+
+/-! ## Hstar.KernelRun.GuardedEquality -/
+
+/--
+info: @Hstar.KernelRun.GuardedEquality.Mask.contextual : ∀ {p n : Hstar.Observation.Completion.Reflection.Work.Claim}
+  {l : List Hstar.KernelRun.Native.Law},
+  Hstar.KernelRun.Native.base Hstar.KernelRun.JointSearch.laws ⊆ Hstar.KernelRun.Native.base l →
+    Hstar.Observation.Completion.Reflection.Work.Certified (Hstar.KernelRun.Native.base l) →
+      (Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) p →
+          ¬Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) n) →
+        ∀ (c x y : Hstar.Term),
+          Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+              (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                (c.app (Hstar.KernelRun.GuardedEquality.Mask.fill (Hstar.KernelRun.GuardedEquality.Mask.key l p n) x))
+                (c.app
+                  (Hstar.KernelRun.GuardedEquality.Mask.fill (Hstar.KernelRun.GuardedEquality.Mask.key l p n) y))) ↔
+            Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) p ∧
+              Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+                (Hstar.Observation.Completion.Reflection.Work.Claim.nle (c.app x) (c.app y))
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.GuardedEquality.Mask.contextual
+/--
+info: 'Hstar.KernelRun.GuardedEquality.Mask.contextual' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.GuardedEquality.Mask.contextual
+/--
+info: @Hstar.KernelRun.GuardedEquality.Mask.recover : ∀ {p n : Hstar.Observation.Completion.Reflection.Work.Claim}
+  {l : List Hstar.KernelRun.Native.Law},
+  Hstar.KernelRun.Native.base Hstar.KernelRun.JointSearch.laws ⊆ Hstar.KernelRun.Native.base l →
+    Hstar.Observation.Completion.Reflection.Work.Certified (Hstar.KernelRun.Native.base l) →
+      (Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) p →
+          ¬Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) n) →
+        ∀ {x c : Hstar.Term},
+          Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+              (Hstar.Observation.Completion.Reflection.Work.Claim.eq (c.app x) Hstar.Term.bottom) →
+            Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+                (Hstar.Observation.Completion.Reflection.Work.Claim.nle (c.app Hstar.Term.top) Hstar.Term.bottom) →
+              (Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+                  (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+                    (Hstar.KernelRun.GuardedEquality.Mask.fill (Hstar.KernelRun.GuardedEquality.Mask.key l p n) x) x) ↔
+                Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) p)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.GuardedEquality.Mask.recover
+/--
+info: 'Hstar.KernelRun.GuardedEquality.Mask.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.GuardedEquality.Mask.recover
+/--
+info: Hstar.KernelRun.GuardedEquality.conservative_iff : ∀ (p n : Hstar.Observation.Completion.Reflection.Work.Claim)
+  {l : List Hstar.KernelRun.Native.Law},
+  Hstar.KernelQuote.Head.rules ⊆ Hstar.KernelRun.Native.base l →
+    Hstar.Observation.Completion.Reflection.Work.Certified (Hstar.KernelRun.Native.base l) →
+      (Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) p →
+          ¬Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) n) →
+        have z := Hstar.KernelRun.GuardedEquality.pair l p n;
+        (Hstar.Algebra.denote z = ⊥ ↔
+            ¬Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) n) ∧
+          (Hstar.Observation.Completion.Reflection.Work.Signed.Conservative (Hstar.KernelRun.Native.base l)
+              [Hstar.Observation.Completion.Reflection.Work.assume
+                  (Hstar.Observation.Completion.Reflection.Work.Claim.eq z Hstar.Term.bottom)] ↔
+            Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) p)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.GuardedEquality.conservative_iff
+/--
+info: 'Hstar.KernelRun.GuardedEquality.conservative_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.GuardedEquality.conservative_iff
+/--
+info: @Hstar.KernelRun.GuardedEquality.gap : ∀ {l : List Hstar.KernelRun.Native.Law},
+  Hstar.KernelQuote.Head.rules ⊆ Hstar.KernelRun.Native.base l →
+    Hstar.Observation.Completion.Reflection.Work.Certified (Hstar.KernelRun.Native.base l) →
+      have z :=
+        Hstar.KernelRun.GuardedEquality.pair l
+          (Hstar.Observation.Completion.Reflection.Work.Claim.nle Hstar.Term.bottom Hstar.Term.bottom)
+          (Hstar.Observation.Completion.Reflection.Work.Claim.nle Hstar.Term.bottom Hstar.Term.bottom);
+      Hstar.Algebra.denote z = ⊥ ∧
+        ¬Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+              (Hstar.Observation.Completion.Reflection.Work.Claim.le z Hstar.Term.bottom) ∧
+          ¬Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+                (Hstar.Observation.Completion.Reflection.Work.Claim.nle z Hstar.Term.bottom) ∧
+            ¬Hstar.Observation.Completion.Reflection.Work.Signed.Conservative (Hstar.KernelRun.Native.base l)
+                [Hstar.Observation.Completion.Reflection.Work.assume
+                    (Hstar.Observation.Completion.Reflection.Work.Claim.eq z Hstar.Term.bottom)]
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.GuardedEquality.gap
+/--
+info: 'Hstar.KernelRun.GuardedEquality.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.GuardedEquality.gap
+/--
+info: @Hstar.KernelRun.GuardedEquality.pair_iff : ∀ {l : List Hstar.KernelRun.Native.Law} {α : Type},
+  Hstar.KernelQuote.Head.rules ⊆ Hstar.KernelRun.Native.base l →
+    Hstar.Observation.Completion.Reflection.Work.Certified (Hstar.KernelRun.Native.base l) →
+      ∀ (c : Hstar.KernelQuote.Codec α) (P N : α → Prop),
+        (∃ u,
+            ∀ (x : α),
+              (Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+                    (Hstar.Observation.Completion.Reflection.Work.Claim.eq (u.app (c.term x)) Hstar.Term.bottom) ↔
+                  P x) ∧
+                (Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+                    (Hstar.Observation.Completion.Reflection.Work.Claim.nle (u.app (c.term x)) Hstar.Term.bottom) ↔
+                  N x)) ↔
+          Hstar.KernelQuote.EnumerableOn c.term P ∧ Hstar.KernelQuote.EnumerableOn c.term N ∧ ∀ (x : α), P x → ¬N x
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.GuardedEquality.pair_iff
+/--
+info: 'Hstar.KernelRun.GuardedEquality.pair_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.GuardedEquality.pair_iff
+/--
+info: @Hstar.KernelRun.GuardedEquality.replay : ∀ {l : List Hstar.KernelRun.Native.Law},
+  Hstar.KernelQuote.Head.rules ⊆ Hstar.KernelRun.Native.base l →
+    Hstar.Observation.Completion.Reflection.Work.Certified (Hstar.KernelRun.Native.base l) →
+      ∀ (sig : Hstar.KernelQuote.Signature) (env : Lean.Kernel.Environment) (fuel depth : USize),
+        Hstar.KernelRun.Executable (Hstar.KernelRun.Wire.driver sig env fuel depth) →
+          ∃ u,
+            ∀ (x y : Hstar.KernelQuote.Program),
+              have yes := ∃ w, Hstar.KernelQuote.Accepted sig env fuel depth x w;
+              have no := ∃ w, Hstar.KernelQuote.Accepted sig env fuel depth y w;
+              have z := u.app ((Hstar.KernelQuote.program.pair Hstar.KernelQuote.program).term (x, y));
+              (yes → ¬no) →
+                (Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+                      (Hstar.Observation.Completion.Reflection.Work.Claim.eq z Hstar.Term.bottom) ↔
+                    yes) ∧
+                  (Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+                      (Hstar.Observation.Completion.Reflection.Work.Claim.nle z Hstar.Term.bottom) ↔
+                    no)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.GuardedEquality.replay
+/--
+info: 'Hstar.KernelRun.GuardedEquality.replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.GuardedEquality.replay
+/--
+info: Hstar.KernelRun.GuardedEquality.represents : ∀ (p n : Hstar.Observation.Completion.Reflection.Work.Claim)
+  (a : List Hstar.KernelRun.Native.Atom) {l : List Hstar.KernelRun.Native.Law},
+  (Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) p →
+      ¬Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) n) →
+    (∀ (z : Hstar.Term),
+        Hstar.Algebra.denote z ≠ ⊥ →
+          ∀ r ∈ a,
+            ∀ (σ : ℕ → Hstar.Term),
+              ¬Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+                  (Hstar.KernelRun.GuardedEquality.seen r z σ)) →
+      have z := Hstar.KernelRun.GuardedEquality.compile l p n a;
+      (Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) p →
+          Hstar.Reduces z Hstar.Term.bottom) ∧
+        (Hstar.Algebra.denote z ≠ ⊥ ↔
+            Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) n) ∧
+          ∀ r ∈ a,
+            ∀ (σ : ℕ → Hstar.Term),
+              Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+                  (Hstar.KernelRun.GuardedEquality.seen r z σ) →
+                Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) p
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.GuardedEquality.represents
+/--
+info: 'Hstar.KernelRun.GuardedEquality.represents' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.GuardedEquality.represents
 
 /-! ## Hstar.KernelRun.Index -/
 
@@ -1729,6 +1904,83 @@ info: 'Hstar.KernelRun.Native.self' depends on axioms: [propext, Classical.choic
 
 /-! ## Hstar.KernelRun.SubtypeCompiler -/
 
+/--
+info: @Hstar.KernelRun.SubtypeCompiler.Optional.calls : ∀ {l : List Hstar.KernelRun.Native.Law}
+  {p n : Hstar.Observation.Completion.Reflection.Work.Claim},
+  Hstar.KernelRun.Native.base Hstar.KernelRun.JointSearch.laws ⊆ Hstar.KernelRun.Native.base l →
+    Hstar.Observation.Completion.Reflection.Work.Certified (Hstar.KernelRun.Native.base l) →
+      (Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) p →
+          ¬Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) n) →
+        ∀ (f : Bool → Bool) (b : Bool),
+          Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+              (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+                ((Hstar.KernelRun.SubtypeCompiler.Optional.wrap (Hstar.KernelRun.GuardedEquality.Mask.key l p n)
+                      (Hstar.KernelRun.SubtypeCompiler.unary f)).app
+                  (Hstar.KernelQuote.Cases.bool.lit b))
+                (Hstar.KernelQuote.Cases.bool.lit (f b))) ↔
+            b = true ∨ Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) p
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.SubtypeCompiler.Optional.calls
+/--
+info: 'Hstar.KernelRun.SubtypeCompiler.Optional.calls' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.SubtypeCompiler.Optional.calls
+/--
+info: @Hstar.KernelRun.SubtypeCompiler.Optional.equal : ∀ {l : List Hstar.KernelRun.Native.Law}
+  {p n : Hstar.Observation.Completion.Reflection.Work.Claim},
+  Hstar.KernelRun.Native.base Hstar.KernelRun.JointSearch.laws ⊆ Hstar.KernelRun.Native.base l →
+    Hstar.Observation.Completion.Reflection.Work.Certified (Hstar.KernelRun.Native.base l) →
+      (Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) p →
+          ¬Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) n) →
+        ∀ (f g : Bool → Bool),
+          have u :=
+            Hstar.KernelRun.SubtypeCompiler.Optional.wrap (Hstar.KernelRun.GuardedEquality.Mask.key l p n)
+              (Hstar.KernelRun.SubtypeCompiler.unary f);
+          have v :=
+            Hstar.KernelRun.SubtypeCompiler.Optional.wrap (Hstar.KernelRun.GuardedEquality.Mask.key l p n)
+              (Hstar.KernelRun.SubtypeCompiler.unary g);
+          have same :=
+            f true = g true ∧
+              (f false = g false ∨
+                Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) n);
+          (Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+                (Hstar.Observation.Completion.Reflection.Work.Claim.eq u v) ↔
+              same) ∧
+            (Hstar.Observation.Completion.DataTerms.value u = Hstar.Observation.Completion.DataTerms.value v ↔ same)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.SubtypeCompiler.Optional.equal
+/--
+info: 'Hstar.KernelRun.SubtypeCompiler.Optional.equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.SubtypeCompiler.Optional.equal
+/--
+info: @Hstar.KernelRun.SubtypeCompiler.Optional.signed : ∀ {l : List Hstar.KernelRun.Native.Law}
+  {p n : Hstar.Observation.Completion.Reflection.Work.Claim},
+  Hstar.KernelRun.Native.base Hstar.KernelRun.JointSearch.laws ⊆ Hstar.KernelRun.Native.base l →
+    Hstar.Observation.Completion.Reflection.Work.Certified (Hstar.KernelRun.Native.base l) →
+      (Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) p →
+          ¬Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) n) →
+        ∀ (f g : Bool → Bool),
+          Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+              (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                (Hstar.KernelRun.SubtypeCompiler.Optional.wrap (Hstar.KernelRun.GuardedEquality.Mask.key l p n)
+                  (Hstar.KernelRun.SubtypeCompiler.unary f))
+                (Hstar.KernelRun.SubtypeCompiler.Optional.wrap (Hstar.KernelRun.GuardedEquality.Mask.key l p n)
+                  (Hstar.KernelRun.SubtypeCompiler.unary g))) ↔
+            f true ≠ g true ∨
+              f false ≠ g false ∧ Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l) p
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.SubtypeCompiler.Optional.signed
+/--
+info: 'Hstar.KernelRun.SubtypeCompiler.Optional.signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.SubtypeCompiler.Optional.signed
 /--
 info: @Hstar.KernelRun.SubtypeCompiler.correct : ∀ {P : Bool → Prop} {g : Subtype P → Bool} {t f : Bool},
   Hstar.KernelRun.SubtypeCompiler.Represents P g t f →

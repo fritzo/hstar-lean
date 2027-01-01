@@ -227,6 +227,25 @@ with a bogus proof of membership in the true-only subtype. This is
 a checked example for those expression forms. It does not justify a
 global congruence for arbitrary Lean expressions.
 
+[SubtypeCompiler.extract](../Hstar/KernelRun/SubtypeCompiler.lean) also
+tries a closed function from a Boolean subtype to Booleans. For each
+input it computes the answer under a hypothetical membership proof or
+uses a supplied refutation. The kernel checks one certificate relating
+the original function to both answers. On this path `compare` constructs
+and rechecks a Lean equality when the tables coincide. A symbolic branch
+can prevent extraction until it is refuted. `lower` then falls back to
+the existing nameless quotation when possible.
+
+At fixed evidence, `exact` proves that syntax and provable equality of
+the short programs identify exactly those tables agreeing off the
+refuted inputs. Later refutations can change identity `I` to constant
+true `K K`. Apply `update` to the old result (`update_run`) without
+equating those two programs globally. These short programs can reveal
+differences on inputs with unknown membership. If a client needs signed
+evidence, use the [shared restriction](kernel-literals.md#preserving-an-unresolved-question).
+The kernel validates individual certificates. We have no proof that the
+expression recognizer succeeds on every representable function.
+
 ## How binding works
 
 The [translator](../Hstar/KernelQuote/Expression.lean) uses higher-order
@@ -274,7 +293,7 @@ can keep only the selected answers.
 ```sh
 lake build Hstar.KernelRun.Uniform Hstar.KernelRun.Accelerate Hstar.Diffusion.LeafEdit
 lake build Hstar.KernelRun.LeanEquality Hstar.KernelRun.Trials Hstar.KernelQuote.Boolean
-lake build Hstar.KernelRun.Exclusion
+lake build Hstar.KernelRun.SubtypeCompiler
 lake env lean scripts/kernel_quote.lean
 ```
 

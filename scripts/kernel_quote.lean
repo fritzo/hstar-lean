@@ -304,41 +304,43 @@ example (x : Bool) : needed (fun p q => parity p = parity q) x ∧
     cases x <;> decide
   exact fun h => Bool.false_ne_true (h.2 (fun _ => false) (fun _ => true) rfl)
 
-/-- Exclude false precisely when the ten rules prove the supplied claim. -/
-def domainTest (p : Claim) : Hstar.Term := Cases.bool.tab fun b =>
-  if b then .bottom else Hstar.ExprQuotient.matchTerm (Native.evidence p) ▹
-    Native.theorems Exclusion.laws
+open Hstar.Observation.Completion.DataTerms (value)
+open SubtypeCompiler.Optional (wrap)
+open GuardedEquality.Mask (key)
 
-def restrictBy (p : Claim) := Exclusion.restrict Cases.bool (domainTest p)
+local notation "L" => JointSearch.laws
+local notation "D" => Proves (Native.base L)
 
-open Hstar.Observation.Completion.DataTerms (value value_app)
+/-- The programs retain their ordinary short implementations. Only the
+shared wrapper depends on the evidence for the optional false input. -/
+theorem self (p n : Claim) (safe : D p → ¬ D n) :
+    let z := key L p n
+    let f := wrap z I
+    let g := wrap z (K ▹ K)
+    (D (.eq f g) ↔ D n) ∧ (value f = value g ↔ D n) ∧
+    (D (.nle f g) ↔ D p) ∧ (D (.nle g f) ↔ D p) ∧
+    (D (.eq (f ▹ (K ▹ I)) (K ▹ I)) ↔ D p) := by
+  have i : Native.base L ⊆ Native.base L := List.Subset.refl _
+  have j := JointSearch.certified
+  have eq := SubtypeCompiler.Optional.equal i j safe id (fun _ => true)
+  have sep := SubtypeCompiler.Optional.signed i j safe id (fun _ => true)
+  have rev := SubtypeCompiler.Optional.signed i j safe (fun _ => true) id
+  have act := SubtypeCompiler.Optional.calls i j safe id false
+  simp only [id_eq,ne_eq,Bool.false_eq_true,Bool.true_eq_false,not_true_eq_false,
+    not_false_eq_true,false_or,true_and] at eq sep rev act
+  exact ⟨eq.1,eq.2,sep,rev,act⟩
 
-theorem self (p : Claim) :
-    let s := Native.base Exclusion.laws
-    (Proves s (.eq (restrictBy p ▹ I) (restrictBy p ▹ (K ▹ K))) ↔ Proves s p) ∧
-    (value (restrictBy p ▹ I) = value (restrictBy p ▹ (K ▹ K)) ↔ Proves s p) := by
-  let s := Native.base Exclusion.laws
-  have inc : s ⊆ s := List.Subset.refl _
-  have hd := Exclusion.head inc
-  have j := Exclusion.certified
-  let D := fun (_ : ℕ) b => b = true ∨ ¬ Proves s p
-  have bounds : Bounds Cases.bool D s (fun _ => restrictBy p) := by
-    apply Exclusion.bounds Cases.bool D inc j (t := fun _ => domainTest p) (fun _ => .refl)
-    intro n b
-    rw [← Head.nonzero,Claim.True,domainTest,value_app,Cases.branch]
-    cases b
-    · simpa only [D,Bool.false_eq_true,ite_false,false_or,not_not,Claim.True] using
-        ((Head.nonzero _).trans ((Head.exact hd j _).symm.trans
-          (Native.self Exclusion.laws hd j p)))
-    simp [D]
-  have agree : (fun b (_ : D 0 b) => b) = (fun _ _ => true) ↔ Proves s p := by
-    constructor
-    · intro h
-      exact by_contra fun no => Bool.false_ne_true (congrFun (congrFun h false) (.inr no))
-    exact fun a => funext fun _ => funext fun h => h.resolve_right (not_not.mpr a)
-  have eq := Bounds.literals Cases.bool D (Head.basic hd) j bounds (fun _ => Cases.bool)
-    0 I (K ▹ K) (fun x _ => x) (fun _ _ => true) (fun _ _ => identity_apply _)
-    (fun _ _ => .single (.k ..))
-  exact ⟨eq.1.trans agree,eq.2.trans agree⟩
+/-- An explicit unresolved instance. Both source requests are impossible.
+The two behaviors differ, but neither direction of separation is provable. -/
+example :
+    let missing := Claim.nle .bottom .bottom
+    let z := key L missing missing
+    let f := wrap z I
+    let g := wrap z (K ▹ K)
+    value f ≠ value g ∧ ¬ D (.eq f g) ∧ ¬ D (.nle f g) ∧ ¬ D (.nle g f) ∧
+      ¬ D (.eq (f ▹ (K ▹ I)) (K ▹ I)) := by
+  have no : ¬ D (.nle .bottom .bottom) := fun d => d.sound JointSearch.certified le_rfl
+  obtain ⟨eq,sem,l,r,c⟩ := self (.nle .bottom .bottom) _ (fun _ => no)
+  exact ⟨no ∘ sem.mp,no ∘ eq.mp,no ∘ l.mp,no ∘ r.mp,no ∘ c.mp⟩
 
 end Example

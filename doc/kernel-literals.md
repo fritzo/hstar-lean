@@ -149,11 +149,111 @@ a true restricted equation missed by each sound finite native theory
 (`missed`). The machine can depend on the theory and compiler. This
 does not exhibit an untranslatable Lean proof.
 
-The [checked example](../scripts/kernel_quote.lean) `Example.self`
-instead excludes false exactly when the ten rules prove a supplied claim.
-The same theory proves the restricted functions equal exactly when it
-proves the claim. Equality of behavior has the same criterion. This
-example uses the general theorem database, with no efficiency claim.
+### Proving a call from evidence
+
+A compiler can wait for evidence of membership and leave other calls
+unproved. Write `M` for existence of a membership proof at the disputed
+input and `N` for existence of a refutation. These two searches may both
+run forever. This avoids the decision procedure in `calls_iff`, which
+needed a call proof at **every** unrefuted input.
+
+On the source side, [refute and assemble](../Hstar/KernelRun/Membership.lean)
+convert between an equality on a subtype and refutations at precisely
+the arguments where the ambient functions differ. Only assembly needs
+decidable equality of the two answers. These are Lean proof transformations.
+A fixed signature, fuel and depth budget for replay need not be closed
+under them. `Domain.equality` separately shows that a test finding the
+specified refutations gives exactly this agreement relation, for both
+program equality and provable equality, assuming literal answers on
+unrefuted inputs.
+
+Two alternatives extend the ten rules above by one law each.
+
+* **Independent searches.** Let `p` search for membership and `q` for
+  exclusion at one point. For strict `p`, meaning `p BOT = BOT`, the
+  equation `p (DIV q) = BOT` expresses disjointness. Indeed every
+  nonbottom program applied to `TOP` is nonbottom. Even `K BOT` is
+  bottom in this model. [Membership.restore](../Hstar/KernelRun/Membership.lean)
+  uses the equation and `NLESS p BOT` to derive `J (DIV q) = I`.
+  One table equation covers all inputs. Proving it can require real
+  consistency strength. Installing it preserves all existing-language
+  deductions exactly when it was already derivable
+  ([conservative_assume](../Hstar/Oracle/WorkConservation.lean)).
+* **Joint search.** [JointSearch.answers](../Hstar/KernelRun/JointSearch.lean)
+  runs both searches in [finite rounds](../Hstar/KernelRun/FiniteSearch.lean).
+  On disjoint evidence it reduces to the literal program `BOT` for
+  membership and identity `I` for exclusion. Without a witness it
+  diverges. The only addition is the ground equation `J (DIV BOT) = I`.
+  A membership proof now supplies the finite reduction needed for a call.
+  Disjointness is a hypothesis of correctness outside the searched
+  theory. `resolves_iff` shows it is necessary and sufficient. `self`
+  discharges it for opposite claims in the eleven rules themselves.
+
+### Preserving an unresolved question
+
+A true call equation can remain unprovable. We can deliberately preserve
+that gap, even under the full deduction relation of a fixed theory.
+
+[GuardedEquality.pair_iff](../Hstar/KernelRun/GuardedEquality.lean) fixes
+a sound finite native theory containing the nine computation rules.
+For data with the project's tree quotation, one closed program can
+represent two predicates exactly by **provable** equality to `BOT` and
+**provable** non-inclusion in `BOT` if and only if the predicates are
+disjoint and semidecidable on the quoted inputs. This works for the
+original input, without a second copy of the source proof. It also
+applies to pairs of disjoint replay requests, conditional on agreement
+with the fixed kernel driver (`replay`).
+
+The program constructs its own syntax. Alongside the refutation search,
+it looks for a deduction of its own equality to `BOT`. If this deduction
+won, the test would return identity and the deduction would be false.
+Soundness rules that out. A membership proof can still win and reduce
+the test to `BOT`. With neither proof, the test denotes bottom yet the
+rules cannot prove it. `gap` instantiates both requests with the impossible
+claim `NLESS BOT BOT`, producing a specific true equation whose addition
+strictly strengthens the given theory. Changing the theory changes which
+deductions the program needs to watch.
+
+**What survives application?** In the eleven rules, use the shared
+operation `fill z x = J (DIV z) x`, where `z` is a test. Watch a single
+pattern of deductions, allowing arbitrary programs `c`, `x` and `y`.
+[Mask.contextual](../Hstar/KernelRun/GuardedEquality.lean) proves
+
+```text
+provable NLESS (c (fill z x)) (c (fill z y))
+    iff M and provable NLESS (c x) (c y).
+```
+
+A winning deduction of this form would make both arguments `TOP`,
+so the same soundness argument applies even when the context duplicates
+its argument. There is no requirement to decide membership or to install
+the disjointness equation.
+
+For [all four Boolean functions](../Hstar/KernelRun/SubtypeCompiler.lean),
+always admit true and make false optional. Compare projection and constant
+true in the [checked example](../scripts/kernel_quote.lean) `Example.self`.
+The answers below are about their **restricted** implementations.
+
+| Evidence at false | Same behavior | Equality proved | Either direction of `NLESS` proved | Original answer at false proved |
+| --- | --- | --- | --- | --- |
+| Membership | No | No | Both | Yes |
+| Exclusion | Yes | Yes | Neither | No |
+| Neither | No | No | Neither | No |
+
+More generally, equality needs refutations at every differing input.
+Signed separation needs a membership witness at some differing input.
+A call returning its literal answer needs membership at that point.
+`Optional.equal`, `Optional.signed` and `Optional.calls` prove both
+directions. This does not establish that every source proof of inequality
+must supply a witness, or that arbitrary Lean functions reduce to tables.
+
+**Cost.** These are existence and proof results. A search round bounds
+both witness depth and machine steps. The number of trees through depth
+zero is one. Each successor squares the count and adds one, reaching
+210,066,388,901 at depth six. The compiled program can share subterms
+and skip work on success. The raw search space still makes direct
+replay a poor strategy. The [checked short compiler](kernel-quotation.md#which-questions-survive-a-merge)
+can use supplied evidence instead.
 
 ## When do the calls suffice?
 

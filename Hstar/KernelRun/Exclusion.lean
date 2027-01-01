@@ -52,7 +52,7 @@ include k
 
 theorem head : Head.rules ⊆ s := fun _ m => k (.tail _ m)
 
-private theorem excluded (j : Certified s) (x y : Term) (h : val x ≠ ⊥) :
+theorem excluded (j : Certified s) (x y : Term) (h : val x ≠ ⊥) :
     Proves s (.eq (.j ▹ (.div ▹ x) ▹ y) .top) := by
   have m : erase.family ∈ s := k (.head _)
   exact .fire m (Spine.args x y y) fun _ i => by cases i with
@@ -70,6 +70,12 @@ def restrict (t : Term) := A.restrict.comp (.s ▹ (Term.j.comp (Term.div.comp t
 
 private theorem run (t f : Term) :
     Reduces (restrict A t ▹ f) (A.restrict ▹ mask t f) := Hstar.b_apply ..
+
+theorem tabulate (t f : Term) :
+    Reduces (restrict A t ▹ f)
+      (A.tab fun x => .j ▹ (.div ▹ (t ▹ A.lit x)) ▹ (f ▹ A.lit x)) :=
+  (run ..).trans ((A.restrict_run _).trans
+    (A.map Reduces (fun _ => .refl) (fun u v => Reduces.app u v) (fun _ => mask_run ..)))
 
 theorem apply (t f : Term) (x : α) :
     Reduces (restrict A t ▹ f ▹ A.lit x)

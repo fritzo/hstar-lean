@@ -30,28 +30,28 @@ variable (b : Block) (p q : Term)
 
 /-- The enumerator and the bounded evaluator grow together. Membership
 has priority if both sides report a proof in the same round. -/
-def schedule : Expr (Option Empty) :=
-  let r : Expr (Option (Option (Option (Option Empty)))) := .var (some (some none))
-  let e : Expr (Option (Option (Option (Option Empty)))) := .var (some none)
-  let u : Expr (Option (Option (Option (Option Empty)))) := .var none
+def schedule : Expr (Option (Option Empty)) :=
+  let r : Expr (Option (Option (Option (Option (Option Empty))))) := .var (some (some none))
+  let e : Expr (Option (Option (Option (Option (Option Empty))))) := .var (some none)
+  let u : Expr (Option (Option (Option (Option (Option Empty))))) := .var none
   let found := fun g => e ⋆ (.const .b ⋆ u ⋆ g)
   let next := .const .pair ⋆ (.const grow ⋆ e) ⋆ (.const (tick b) ⋆ u)
   let other := found (.var (some (some (some none))))
-  (found (.const p) ⋆ .const BOT ⋆ (other ⋆ .const I ⋆ (r ⋆ next))).abstract.abstract.abstract
+  (found (.var (some (some (some (some none))))) ⋆ .const BOT ⋆ (other ⋆ .const I ⋆ (r ⋆ next))).abstract.abstract.abstract
 
-def loop := Term.s ▹ (.k ▹ (.c ▹ I)) ▹ (schedule b p).eval (Expr.extend Empty.elim q)
+def loop := Term.s ▹ (.k ▹ (.c ▹ I)) ▹ (schedule b).eval (Expr.extend (Expr.extend Empty.elim p) q)
 
 def state (n : ℕ) := Term.pair ▹ forest n ▹ fuel b n
 
 def test := Term.leastFixedPoint ▹ loop b p q ▹ state b 0
 
-/-- A reusable program accepting the second initializer at run time. -/
+/-- A reusable program accepting both initializers at run time. -/
 def engine := Expr.close
   (Expr.app (.app (.const .leastFixedPoint)
-    (.app (.const (Term.s ▹ (.k ▹ (.c ▹ I)))) (schedule b p))) (.const (state b 0))).abstract
+    (.app (.const (Term.s ▹ (.k ▹ (.c ▹ I)))) (schedule b))) (.const (state b 0))).abstract.abstract
 
-theorem engine_run : Reduces (engine b p ▹ q) (test b p q) :=
-  Expr.abstract_apply _ Empty.elim q
+theorem engine_run : Reduces (engine b ▹ p ▹ q) (test b p q) :=
+  Expr.abstract_apply_two ..
 
 private theorem step (r : Term) (n : ℕ) :
     Reduces (loop b p q ▹ r ▹ state b n)
@@ -139,22 +139,30 @@ theorem silent (b : Block) (h : ¬ ∃ k, Found b x k ∨ Found b y k) :
     rw [app_value,app_value,app_value,hf] at eq
     exact eq.trans (ih _)
 
+/-- All possible outcomes, including when both searches have solutions.
+In the last case we assert semantic divergence only. -/
+theorem outcome (b : Block) {z : Term} (red : Reduces z (test b p q))
+    {P N : Prop} (m : (∃ w, b.Accepts (x w)) ↔ P) (n : (∃ w, b.Accepts (y w)) ↔ N) :
+    (Reduces z BOT ∧ P) ∨ (val z ≠ ⊥ ∧ N) ∨ (val z = ⊥ ∧ ¬ P ∧ ¬ N) := by
+  by_cases h : ∃ k, Found b x k ∨ Found b y k
+  · rcases first l r b h with ⟨d,a⟩|⟨d,a⟩
+    · exact .inl ⟨red.trans d,m.mp a⟩
+    refine .inr (.inl ⟨?_,n.mp a⟩)
+    rw [Algebra.reduces_sound (red.trans d)]
+    exact Behavior.identity_ne_bot
+  refine .inr (.inr ⟨(Algebra.reduces_sound red).trans (silent l r b h),?_⟩)
+  rwa [exists_or,eventually,eventually,m,n,not_or] at h
+
 /-- Disjointness identifies the winner with the intended side. The positive
 case supplies an actual reduction to the finite term BOT. -/
 theorem answers (b : Block) (safe : (∃ w, b.Accepts (x w)) → ¬ ∃ w, b.Accepts (y w)) :
     ((∃ w, b.Accepts (x w)) → Reduces (test b p q) BOT) ∧
     (val (test b p q) ≠ ⊥ ↔ ∃ w, b.Accepts (y w)) := by
-  by_cases h : ∃ k, Found b x k ∨ Found b y k
-  · rcases first l r b h with ⟨d,a⟩|⟨d,a⟩
-    · have z : val (test b p q) = ⊥ := (Algebra.reduces_sound d).trans Behavior.denote_bottom
-      exact ⟨fun _ => d,iff_of_false (fun k => k z) (safe a)⟩
-    have yes : val (test b p q) ≠ ⊥ := by
-      rw [Algebra.reduces_sound d]
-      exact Behavior.identity_ne_bot
-    exact ⟨fun m => (safe m a).elim,iff_of_true yes a⟩
-  rw [silent l r b h]
-  rw [exists_or,(eventually b x),(eventually b y),not_or] at h
-  exact ⟨fun m => (h.1 m).elim,iff_of_false (fun k => k rfl) h.2⟩
+  rcases outcome l r b .refl Iff.rfl Iff.rfl with ⟨d,a⟩|⟨h,a⟩|⟨h,u,v⟩
+  · have z : val (test b p q) = ⊥ := (Algebra.reduces_sound d).trans Behavior.denote_bottom
+    exact ⟨fun _ => d,iff_of_false (fun k => k z) (safe a)⟩
+  · exact ⟨fun m => (safe m a).elim,iff_of_true h a⟩
+  exact ⟨fun m => (u m).elim,iff_of_false (fun k => k h) v⟩
 
 omit l r
 
@@ -197,18 +205,21 @@ theorem Resolves.disjoint (h : Resolves A z M N) (a : α) (m : M a) : ¬ N a :=
 theorem core (i : Native.base laws ⊆ s) : Native.base Exclusion.laws ⊆ s :=
   fun _ k => i (.tail _ k)
 
+theorem reset (i : Native.base laws ⊆ s) (h : Reduces z BOT) (x : Term) :
+    Proves s (.eq (.j ▹ (.div ▹ z) ▹ x) x) := by
+  have j := Head.basic (Exclusion.head (core i))
+  have eq : Proves s (.eq (.j ▹ (.div ▹ BOT)) I) :=
+    .fire (c := neutral.family) (i (.head _)) (fun _ => I) (fun _ k => nomatch k)
+  have v := Proves.trans (.ap (.refl .j) (.ap (.refl .div) (Spine.reduce j h))) eq
+  exact .trans (.ap v (.refl _)) (Spine.reduce j (Hstar.identity_apply _))
+
 /-- An admitted call has a finite derivation. No consistency equation is
 used, and the rule set is independent of the source checker. -/
 theorem Resolves.call (h : Resolves A z M N) (i : Native.base laws ⊆ s)
     (a : α) (m : M a) (f : Term) :
-    Proves s (.eq (Exclusion.restrict A z ▹ f ▹ A.lit a) (f ▹ A.lit a)) := by
-  have j := Head.basic (Exclusion.head (core i))
-  have eq : Proves s (.eq (.j ▹ (.div ▹ BOT)) I) :=
-    .fire (c := neutral.family) (i (.head _)) (fun _ => I) (fun _ k => nomatch k)
-  have u := Spine.reduce j (h.positive a m)
-  have v := Proves.trans (.ap (.refl .j) (.ap (.refl .div) u)) eq
-  exact .trans (Spine.reduce j (Exclusion.apply ..))
-    (.trans (.ap v (.refl _)) (Spine.reduce j (Hstar.identity_apply _)))
+    Proves s (.eq (Exclusion.restrict A z ▹ f ▹ A.lit a) (f ▹ A.lit a)) :=
+  .trans (Spine.reduce (Head.basic (Exclusion.head (core i))) (Exclusion.apply ..))
+    (reset i (h.positive a m) _)
 
 /-- A witness at one input is sufficient for signed separation. -/
 theorem Resolves.separate (h : Resolves A z M N) (i : Native.base laws ⊆ s)

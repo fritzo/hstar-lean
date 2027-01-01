@@ -29,7 +29,7 @@ identifies terms that give the same answers in every such context.
 | Fidelity | What must survive? | Where we stand |
 | --- | --- | --- |
 | Syntactic | Recover a canonical statement and proof for kernel replay. | [Nameless quotation](kernel-quotation.md) erases binder names, visibility and metadata. For checked declarations we can also [replay after substitution](kernel-quotation.md#when-can-a-definition-disappear) of local bindings and selected definitions. |
-| Logical | Preserve and reflect what the source theory proves. | At fixed type, retaining all predicates permits exactly provable equality. [The conditional construction](kernel-quotation.md#when-can-application-be-literal) realizes a chosen enumerable equality by program equality and application. Instantiating it for Lean remains open. |
+| Logical | Preserve and reflect what the source theory proves. | At fixed type, retaining all predicates permits exactly provable equality. [One comparison](kernel-literals.md#preserving-an-unresolved-question) can preserve both sides of a proof search, including gaps. [Literal application](kernel-quotation.md#when-can-application-be-literal) across the kernel remains open. |
 | Observational | Preserve the answers that clients of the representation can obtain. | [Contextual order](quoted-search.md#contexts-and-finite-questions) handles positive tests under closed application. For signed rules, [mutual local derivability](self-checking-rules.md#how-far-may-we-identify-rules) exactly preserves all deductions under future extensions. |
 
 The logical bound follows from asking “is this equal to the original
@@ -96,17 +96,18 @@ before growing again. Compare the first budget at which common goals
 appear, intermediate classes, merges, time and memory. [Proof width](narrow-proofs.md)
 and syntax size guide experiments. Full saturation tests their value.
 
-**Current limit.** For [finite tables](kernel-literals.md#which-inputs-can-disappear),
-we know which answers are needed to recover an equality class and which
-can safely be exposed. They coincide for equality stable under arbitrary
-pointwise processing. Searching for proofs that individual inputs can
-be erased then suffices to compile equality. [Proving every valid call](kernel-literals.md#which-proofs-can-the-compiler-supply)
-as well forces decidable membership, even with arbitrary behavior on
-excluded inputs. This concerns a uniform compiler across varying domains.
+**Current limit.** For [finite tables](kernel-literals.md#which-inputs-can-disappear)
+stable under pointwise processing, we can compile equality by searching
+for refutations. Proving every semantically valid call would force
+decidability. Requiring evidence for calls changes the problem. On a
+[Boolean subtype](kernel-literals.md#preserving-an-unresolved-question)
+with one optional input, we can preserve equality, signed separation and
+calls exactly, even when membership remains unresolved. The general
+construction searches for proofs about its own output. It is expensive
+and tied to the target rule list.
 
-**Next question.** Can the compiler prove calls when the source supplies
-evidence of membership? Try a single finite subtype with independent
-searches for membership and exclusion. Let both searches remain silent
-on unresolved inputs. Seek one reusable certificate that the searches
-cannot both succeed, and use it to export a call equation without
-keeping the membership proof in the data literal.
+**Next question.** How much of the proof search can we remove while
+preserving the gaps? Start with one shared restriction and the short
+[compiler outputs](kernel-quotation.md#which-questions-survive-a-merge).
+Treat ordinary equations as candidates for acceleration. Check which
+ones follow from the core and which silently decide an open question.
