@@ -2,6 +2,7 @@ module
 
 import Hstar.Projection.Arithmetic
 import Hstar.Projection.Binder
+import Hstar.Projection.Calculus
 import Hstar.Projection.Casts
 import Hstar.Projection.Certificates
 import Hstar.Projection.Coherence
@@ -13,10 +14,12 @@ import Hstar.Projection.Induction
 import Hstar.Projection.Logic
 import Hstar.Projection.Polynomial
 import Hstar.Projection.Programs
+import Hstar.Projection.Quotient
 import Hstar.Projection.Recursor
 import Hstar.Projection.Replays
 import Hstar.Projection.Representation
 import Hstar.Projection.Streams
+import Hstar.Projection.Transfer
 import Hstar.Projection.Translation
 import Hstar.Projection.Validity
 
@@ -182,6 +185,23 @@ info: 'Hstar.Observation.Completion.Projection.CIC.Model.eta' depends on axioms:
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.CIC.Model.eta
+
+/-! ## Hstar.Projection.Calculus -/
+
+/--
+info: @Hstar.Observation.Completion.Projection.CIC.valid : ∀ {n : ℕ} {g : Hstar.Observation.Completion.Projection.CIC.Ctx n}
+  {j : Hstar.Observation.Completion.Projection.CIC.Judgment n},
+  Hstar.Observation.Completion.Projection.CIC.Derives g j →
+    ∀ (M : Hstar.Observation.Completion.Projection.CIC.Model) (v : Hstar.Observation.Completion.Projection.CIC.Env M n),
+      g.Good M v → j.Holds M v
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.valid
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.valid
 
 /-! ## Hstar.Projection.Casts -/
 
@@ -1464,6 +1484,44 @@ info: 'Hstar.Observation.Completion.Projection.read_mul' depends on axioms: [pro
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.read_mul
 
+/-! ## Hstar.Projection.Quotient -/
+
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Model.choice : ∀ (M : Hstar.Observation.Completion.Projection.CIC.Model)
+  (u : M.A), ∃ f, M.Chooses u f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Model.choice
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Model.choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Model.choice
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Model.lift_mk : ∀ (M : Hstar.Observation.Completion.Projection.CIC.Model)
+  {d r u f x c : M.A},
+  Hstar.Membership.Hierarchy.Cover M.e M.ok u →
+    M.e d u → M.Chooses u c → M.e x d → M.Respects d r f → M.app f (M.app c (M.Class d r x)) = M.app f x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Model.lift_mk
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Model.lift_mk' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Model.lift_mk
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Model.sound : ∀ (M : Hstar.Observation.Completion.Projection.CIC.Model)
+  {d r x y : M.A}, M.e x d → M.e y d → M.e M.nil (M.app (M.app r x) y) → M.Class d r x = M.Class d r y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Model.sound
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Model.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Model.sound
+
 /-! ## Hstar.Projection.Recursor -/
 
 /--
@@ -1920,6 +1978,99 @@ info: 'Hstar.Observation.Completion.Projection.Streams.top_stream_no_length' dep
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Streams.top_stream_no_length
+
+/-! ## Hstar.Projection.Transfer -/
+
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Examples.choiceTransfer : Hstar.Observation.Completion.Reflection.Work.Proves
+  Hstar.Observation.Completion.Projection.Unified.bundle
+  (Hstar.Observation.Completion.Reflection.Work.truth
+    (Hstar.Observation.Completion.Projection.CIC.target Hstar.Observation.Completion.Projection.CIC.Ctx.root
+      (Hstar.Observation.Completion.Projection.CIC.proves
+        Hstar.Observation.Completion.Projection.CIC.Examples.choiceGoal)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Examples.choiceTransfer
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Examples.choiceTransfer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Examples.choiceTransfer
+/--
+info: @Hstar.Observation.Completion.Projection.CIC.Examples.quotientTransfer : ∀ {n : ℕ}
+  {g : Hstar.Observation.Completion.Projection.CIC.Ctx n}
+  {d r f x b : Hstar.Observation.Completion.Projection.CIC.Exp n} {i : Fin 8},
+  Hstar.Observation.Completion.Projection.CIC.Derives g
+      (Hstar.Observation.Completion.Projection.CIC.Judgment.has d (g.level i)) →
+    Hstar.Observation.Completion.Projection.CIC.Derives g
+        (Hstar.Observation.Completion.Projection.CIC.Judgment.has r d.rel) →
+      Hstar.Observation.Completion.Projection.CIC.Derives g
+          (Hstar.Observation.Completion.Projection.CIC.Judgment.has x d) →
+        Hstar.Observation.Completion.Projection.CIC.Derives g
+            (Hstar.Observation.Completion.Projection.CIC.Judgment.has f (d.arr b)) →
+          Hstar.Observation.Completion.Projection.CIC.Derives g
+              (Hstar.Observation.Completion.Projection.CIC.proves
+                (Hstar.Observation.Completion.Projection.CIC.Exp.proof (d.respects r f))) →
+            Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.Projection.Unified.bundle
+              (Hstar.Observation.Completion.Reflection.Work.truth
+                (Hstar.Observation.Completion.Projection.CIC.target g
+                  (Hstar.Observation.Completion.Projection.CIC.proves
+                    ((g.selector.lift f (d.classOf r x)).eq (f.app x)))))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Examples.quotientTransfer
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Examples.quotientTransfer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Examples.quotientTransfer
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Model.frame_exists : ∀
+  (M : Hstar.Observation.Completion.Projection.CIC.Model),
+  Hstar.Membership.holds M.e (Hstar.Membership.Hierarchy.chain 8) →
+    ∃ v, Hstar.Observation.Completion.Projection.CIC.Ctx.root.Good M v
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Model.frame_exists
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Model.frame_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Model.frame_exists
+/--
+info: @Hstar.Observation.Completion.Projection.CIC.linked : ∀ {n : ℕ} {g : Hstar.Observation.Completion.Projection.CIC.Ctx n}
+  {j : Hstar.Observation.Completion.Projection.CIC.Judgment n},
+  Hstar.Observation.Completion.Projection.CIC.Derives g j →
+    Hstar.Observation.Completion.Projection.Representation.Identity.Internal
+      (Hstar.Observation.Completion.Projection.CIC.statement g j)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.linked
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.linked' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.linked
+/--
+info: @Hstar.Observation.Completion.Projection.CIC.transfer : ∀ {n : ℕ}
+  {g : Hstar.Observation.Completion.Projection.CIC.Ctx n} {j : Hstar.Observation.Completion.Projection.CIC.Judgment n},
+  Hstar.Observation.Completion.Projection.CIC.Derives g j →
+    Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.Projection.Unified.bundle
+      (Hstar.Observation.Completion.Reflection.Work.truth (Hstar.Observation.Completion.Projection.CIC.target g j))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.transfer
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.transfer
 
 /-! ## Hstar.Projection.Translation -/
 
