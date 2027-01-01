@@ -14,6 +14,7 @@ import Hstar.KernelRun.Membership
 import Hstar.KernelRun.Monotonicity
 import Hstar.KernelRun.Quotient
 import Hstar.KernelRun.Reflection
+import Hstar.KernelRun.SubtypeCompiler
 import Hstar.KernelRun.Tape
 import Hstar.KernelRun.Trials
 import Hstar.KernelRun.Uniform
@@ -1557,6 +1558,58 @@ info: 'Hstar.KernelRun.Native.self' depends on axioms: [propext, Classical.choic
 -/
 #guard_msgs in
 #print axioms Hstar.KernelRun.Native.self
+
+/-! ## Hstar.KernelRun.SubtypeCompiler -/
+
+/--
+info: @Hstar.KernelRun.SubtypeCompiler.correct : ∀ {P : Bool → Prop} {g : Subtype P → Bool} {t f : Bool},
+  Hstar.KernelRun.SubtypeCompiler.Represents P g t f →
+    ∀ (x : Subtype P),
+      Hstar.Reduces
+        ((Hstar.KernelRun.SubtypeCompiler.unary (Hstar.KernelRun.SubtypeCompiler.bits t f)).app
+          (Hstar.KernelQuote.Cases.bool.lit ↑x))
+        (Hstar.KernelQuote.Cases.bool.lit (g x))
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.SubtypeCompiler.correct
+/--
+info: 'Hstar.KernelRun.SubtypeCompiler.correct' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.SubtypeCompiler.correct
+/--
+info: @Hstar.KernelRun.SubtypeCompiler.exact : ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Spine.rules ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Certified s →
+      ∀ (e f g : Bool → Bool),
+        (Hstar.KernelRun.SubtypeCompiler.emit e f = Hstar.KernelRun.SubtypeCompiler.emit e g ↔
+            Hstar.KernelRun.Domain.Agrees (fun x => e x = true) f g) ∧
+          (Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.Claim.eq (Hstar.KernelRun.SubtypeCompiler.emit e f)
+                (Hstar.KernelRun.SubtypeCompiler.emit e g)) ↔
+            Hstar.KernelRun.Domain.Agrees (fun x => e x = true) f g)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.SubtypeCompiler.exact
+/--
+info: 'Hstar.KernelRun.SubtypeCompiler.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.SubtypeCompiler.exact
+/--
+info: @Hstar.KernelRun.SubtypeCompiler.update_run : ∀ {e d : Bool → Bool},
+  (∀ (b : Bool), e b = true → d b = true) →
+    ∀ (f : Bool → Bool),
+      Hstar.Reduces ((Hstar.KernelRun.SubtypeCompiler.update d).app (Hstar.KernelRun.SubtypeCompiler.emit e f))
+        (Hstar.KernelRun.SubtypeCompiler.emit d f)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.SubtypeCompiler.update_run
+/--
+info: 'Hstar.KernelRun.SubtypeCompiler.update_run' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.SubtypeCompiler.update_run
 
 /-! ## Hstar.KernelRun.Tape -/
 

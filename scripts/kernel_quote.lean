@@ -1,7 +1,5 @@
 import Hstar.Diffusion.LeafEdit
-import Hstar.KernelRun.Uniform
-import Hstar.KernelRun.LeanEquality
-import Hstar.KernelRun.Exclusion
+import Hstar.KernelRun.SubtypeCompiler
 import Hstar.KernelRun.Accelerate
 import Hstar.Oracle.SpineSK
 import Lean
@@ -138,31 +136,7 @@ local infixl:70 " ▹ " => Hstar.Term.app
 local notation "K" => Hstar.Term.k
 local notation "I" => Hstar.Term.identity
 
-/-- Compile by behavior. The constant and identity cases need no table. -/
-def unary (f : Bool → Bool) : Hstar.Term :=
-  if f true = f false then K ▹ Cases.bool.lit (f true)
-  else if f true then I else Cases.bool.arrow (fun _ => Cases.bool.lit) f
-
-theorem computes (f : Bool → Bool) :
-    Cases.bool.Computes (fun _ => Cases.bool) f (unary f) := by
-  intro x
-  unfold unary
-  split
-  · rename_i h
-    have e : f true = f x := by cases x; exact h; rfl
-    rw [e]
-    exact .single (.k ..)
-  split
-  · rename_i h k
-    have e : f x = x := by
-      cases x
-      · cases a : f false
-        · rfl
-        exact (h (k.trans a.symm)).elim
-      exact k
-    rw [e]
-    exact identity_apply _
-  exact Cases.bool.apply (fun _ => Cases.bool.lit) f x
+open Hstar.KernelRun.SubtypeCompiler (unary computes)
 
 def endo := Cases.bool.piWith (fun _ => Cases.bool) unary computes
 
@@ -242,8 +216,7 @@ A caller must check the proof against the original expression before use. -/
 def propose : Lean.Expr → Option (Bool × Lean.Expr)
   | .app (.app (.app (.app (.const n _) a) p) b) x => do
     if n == ``Subtype.mk then
-      let bit ← if b.isConstOf ``Bool.true then some true
-        else if b.isConstOf ``Bool.false then some false else none
+      let bit ← SubtypeCompiler.bit? b
       return (bit,mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) b)
     if n == ``move then
       let (bit,cert) ← propose x
@@ -254,11 +227,7 @@ def propose : Lean.Expr → Option (Bool × Lean.Expr)
 def erase (env : Lean.Kernel.Environment) (p x : Lean.Expr) : Option Hstar.Term := do
   let (bit,cert) ← propose x
   let typ := mkApp3 (mkConst ``agrees) p x (toExpr bit)
-  let header : Lean.ConstantVal := ⟨`Wire.fresh,[],typ⟩
-  let s := interface header [cert]
-  let goal ← s.quote typ
-  let proof ← s.quote cert
-  guard (s.replay env 10000000 4096 goal proof)
+  guard (SubtypeCompiler.checked env typ cert)
   return Cases.bool.lit bit
 
 theorem pq : P = Q := funext fun _ => duplicateTrue
@@ -283,6 +252,43 @@ theorem pq : P = Q := funext fun _ => duplicateTrue
   unless erase env r (mk r true refl) == some K do throwError "lost singleton"
   if (erase env r (mk r false refl)).isSome then throwError "dropped an invalid proof"
   IO.println "subtypes share both Boolean literals, with transport and rejection checked"
+
+/-! ## A literal function with a checked source equation -/
+
+def projection (x : Subtype R) := x.val
+def constant (_ : Subtype R) := true
+def twice (x : Subtype R) := !(!x.val)
+theorem absent : ¬ R false := Bool.false_ne_true
+opaque symbolic : Bool := false
+def stuck (x : Subtype R) := if x.val then true else symbolic
+
+#eval show MetaM Unit from do
+  let env := (← getEnv).toKernelEnv
+  let r := mkConst ``R
+  let f := mkConst ``projection
+  let g := mkConst ``constant
+  let t := mkConst ``twice
+  let u := mkConst ``stuck
+  let keep := fun _ : Bool => none
+  let drop := fun b : Bool => if b then none else some (mkConst ``absent)
+  let some a ← SubtypeCompiler.extract r f keep | throwError "projection"
+  let some b ← SubtypeCompiler.extract r g keep | throwError "constant"
+  let some c ← SubtypeCompiler.extract r t keep | throwError "double negation"
+  unless a.term == I && b.term == K ▹ K && c.term == a.term do throwError "wrong literals"
+  if (← SubtypeCompiler.compare env f g a b).isSome then throwError "premature merge"
+  unless (← SubtypeCompiler.compare env f t a c).isSome do throwError "source replay failed"
+  let some d ← SubtypeCompiler.extract r f drop | throwError "missing refutation"
+  unless d.term == b.term && (← SubtypeCompiler.compare env f g d b).isSome do
+    throwError "missing equality after refutation"
+  if (← SubtypeCompiler.extract r f (fun _ => some (mkConst ``absent))).isSome then
+    throwError "accepted refutation at wrong input"
+  let header : Lean.ConstantVal := ⟨`Wire.fresh,[],mkConst ``True⟩
+  let s := interface header [u]
+  let some (.inl _) ← SubtypeCompiler.lower s r u keep | throwError "lost symbolic fallback"
+  let some (.inr k) ← SubtypeCompiler.lower s r u drop | throwError "did not skip dead code"
+  unless (← SubtypeCompiler.compare env u g k b).isSome do throwError "invalid dead branch proof"
+  if (← SubtypeCompiler.lower s r (.bvar 0) keep).isSome then throwError "open input"
+  IO.println "projection and constant merged after refutation, with equality replayed in Lean"
 
 /-! ## When do the raw answers suffice? -/
 
