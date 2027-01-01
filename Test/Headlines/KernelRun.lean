@@ -8,6 +8,7 @@ import Hstar.KernelRun.Index
 import Hstar.KernelRun.Laws
 import Hstar.KernelRun.Machine
 import Hstar.KernelRun.Monotonicity
+import Hstar.KernelRun.Quotient
 import Hstar.KernelRun.Reflection
 import Hstar.KernelRun.Tape
 import Hstar.KernelRun.Uniform
@@ -775,6 +776,66 @@ info: 'Hstar.KernelRun.Native.Argument.conservative' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms Hstar.KernelRun.Native.Argument.conservative
+
+/-! ## Hstar.KernelRun.Quotient -/
+
+/--
+info: @Hstar.KernelRun.Native.Quotient.app_derived : ∀ {R : Hstar.QuotedTree → Hstar.QuotedTree → Prop} {p : Hstar.Term}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelRun.Native.base (Hstar.KernelRun.Native.Quotient.laws p) ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Certified s →
+      Hstar.KernelQuote.Action.Classifies R p →
+        ∀ {f x : Hstar.QuotedTree},
+          R f f →
+            R x x →
+              R (f.node x) (f.node x) →
+                Hstar.Observation.Completion.Reflection.Work.Proves s
+                  (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+                    ((Hstar.KernelQuote.Action.code p f).app (Hstar.KernelQuote.Action.code p x))
+                    (Hstar.KernelQuote.Action.code p (f.node x)))
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Native.Quotient.app_derived
+/--
+info: 'Hstar.KernelRun.Native.Quotient.app_derived' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Native.Quotient.app_derived
+/--
+info: @Hstar.KernelRun.Native.Quotient.certified : ∀ {R : Hstar.QuotedTree → Hstar.QuotedTree → Prop} {p : Hstar.Term},
+  Hstar.KernelQuote.Action.Classifies R p →
+    Hstar.KernelQuote.Action.Congruence R →
+      Hstar.Observation.Completion.Reflection.Work.Certified
+        (Hstar.KernelRun.Native.base (Hstar.KernelRun.Native.Quotient.laws p))
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Native.Quotient.certified
+/--
+info: 'Hstar.KernelRun.Native.Quotient.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Native.Quotient.certified
+/--
+info: @Hstar.KernelRun.Native.Quotient.proved : ∀ {R : Hstar.QuotedTree → Hstar.QuotedTree → Prop} {p : Hstar.Term}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelRun.Native.base (Hstar.KernelRun.Native.Quotient.laws p) ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Certified s →
+      Hstar.KernelQuote.Action.Classifies R p →
+        Hstar.KernelQuote.Action.Congruence R →
+          ∀ {x y : Hstar.QuotedTree},
+            R x x →
+              (Hstar.Observation.Completion.Reflection.Work.Proves s
+                  (Hstar.Observation.Completion.Reflection.Work.Claim.eq (Hstar.KernelQuote.Action.code p x)
+                    (Hstar.KernelQuote.Action.code p y)) ↔
+                R x y)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Native.Quotient.proved
+/--
+info: 'Hstar.KernelRun.Native.Quotient.proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Native.Quotient.proved
 
 /-! ## Hstar.KernelRun.Reflection -/
 
