@@ -184,6 +184,9 @@ theorem separate {p q : Side} (d : Derives context (goal p q)) : word p = word q
   apply list_injective (distinct h)
   rw [← decode h r,← decode h r,(M.inject e).1]
 
+theorem reversed : ¬ Derives context (goal (.twice [true] [false]) (.once [false, true])) :=
+  fun d => (by decide : word (.twice [true] [false]) ≠ word (.once [false, true])) (separate d)
+
 open scoped Algebra
 local infixl:70 " ▹ " => Term.app
 local infixr:60 " ◆ " => Term.comp

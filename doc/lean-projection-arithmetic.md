@@ -6,6 +6,9 @@ and irrationality of the square root of two produce the original programs,
 with 24 and 61 distinct applications respectively. Both yield logical
 validity (`LVALID`) and native equality (`EQUAL`) of the guarded programs.
 
+The [dependent calculus](lean-projection-calculus.md) now derives addition
+commutativity by induction and uses this same export.
+
 The Lean names below are relative to
 `Hstar.Observation.Completion.Projection`. The programs use substitution,
 constant formation and join (SKJ). All free program variables in the

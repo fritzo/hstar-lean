@@ -169,6 +169,16 @@ theorem frame_exists (h : holds M.e (chain 8)) : ∃ v, Ctx.Good .root M v := by
 end Model
 
 
+theorem consistent : ¬ Derives .root (proves .nil) := by
+  intro d
+  obtain ⟨_,z,h,g,_⟩ := (Representation.levels_iff _).mp Representation.levels_true
+  let M : Model := ⟨_,_,_,h.selection⟩
+  obtain ⟨v,k⟩ := M.frame_exists g
+  exact M.empty _ (valid d M v k)
+
+theorem Raw.transfer {g : Ctx n} {p : Raw n} (d : Raw.Proved g p) :
+    Proves Unified.bundle (truth (target g (proves p.emit))) := CIC.transfer d.2
+
 namespace Examples
 
 /-- Identity applied to a noncomputable choice. The proof of nonemptiness

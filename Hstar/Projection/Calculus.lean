@@ -1,6 +1,6 @@
 module
 
-public import Hstar.Projection.Quotient
+public import Hstar.Projection.Syntax
 
 /-! # A bounded calculus with explicit substitution
 
@@ -111,6 +111,9 @@ inductive Derives : {n : ℕ} → Ctx n → Judgment n → Prop where
       Derives g (.has t b)
   | reduce {n : ℕ} {g : Ctx n} {t u a : _} : Derives g (.has t a) → Derives g (.conv t u) →
       Derives g (.has u a)
+  | raw {n : ℕ} {g : Ctx n} (t : Raw n) : Derives g (.conv t.emit (t.expand V))
+  | plug {n : ℕ} {g : Ctx n} (t : Raw (n + 1)) (x : Exp n) :
+      Derives g (.conv (t.emit.inst x) (t.expand (Fin.cases x V)))
   | refl {n : ℕ} {g : Ctx n} (t) : Derives g (.conv t t)
   | symm {n : ℕ} {g : Ctx n} {t u : _} : Derives g (.conv t u) → Derives g (.conv u t)
   | trans {n : ℕ} {g : Ctx n} {t u w : _} : Derives g (.conv t u) → Derives g (.conv u w) →
@@ -177,6 +180,12 @@ inductive Derives : {n : ℕ} → Ctx n → Judgment n → Prop where
   | nonempty {n : ℕ} {g : Ctx n} {a i : _} : Derives g (.has a (g.level i)) →
       Derives g (.has (.nonempty a) .prop)
   | hyp {n : ℕ} {g : Ctx n} {p : _} : Derives g (.has p .prop) → Derives (g.ext p) (proves p.wk)
+  | falseType {n : ℕ} {g : Ctx n} : Derives g (.has .nil .prop)
+  | absurd {n : ℕ} {g : Ctx n} {p : _} : Derives g (.has p .prop) → Derives g (proves .nil) →
+      Derives g (proves p)
+  | eqArg {n : ℕ} {g : Ctx n} {x y : _} (t : Raw (n + 1)) :
+      Derives g (proves (.eq x y)) →
+      Derives g (proves (.eq (t.expand (Fin.cases x V)) (t.expand (Fin.cases y V))))
   | eqSymm {n : ℕ} {g : Ctx n} {x y : _} : Derives g (proves (.eq x y)) →
       Derives g (proves (.eq y x))
   | eqTrans {n : ℕ} {g : Ctx n} {x y z : _} : Derives g (proves (.eq x y)) →
@@ -245,6 +254,8 @@ theorem valid {g : Ctx n} {j : Judgment n} (d : Derives g j) (M : Model) (v : En
   | subst _ _ ih jh => exact ih _ (Ctx.extend h (jh v h))
   | convert _ _ ih jh => exact Eq.mp (congrArg (M.e _) (jh v h)) (ih v h)
   | reduce _ _ ih jh => exact Eq.mp (congrArg (fun x => M.e x _) (jh v h)) (ih v h)
+  | raw t => exact t.correct V M v v (fun _ => rfl)
+  | plug t x => exact t.plug M v x
   | refl => rfl
   | symm _ ih => exact Eq.symm (ih v h)
   | trans _ _ ih jh => exact Eq.trans (ih v h) (jh v h)
@@ -317,6 +328,12 @@ theorem valid {g : Ctx n} {j : Judgment n} (d : Derives g j) (M : Model) (v : En
   | empty i => exact M.nil_small ((Ctx.frame h).small i)
   | nonempty => exact M.proof_type _
   | hyp _ ih => exact Eq.mp (congrArg (fun y => M.e y _) ((M.prop_mem _).mp (ih _ h.1) _ h.2)) h.2
+  | falseType => exact (M.prop_mem _).mpr (fun x i => (M.empty x i).elim)
+  | absurd _ _ _ jh => exact (M.empty _ (jh v h)).elim
+  | @eqArg _ _ x y t _ ih =>
+    have e : x.run M v = y.run M v := (M.true_iff _).mp (ih v h)
+    exact (M.true_iff _).mpr ((t.plug M v x).symm.trans
+      ((congrArg (fun a => t.emit.run M (push a v)) e).trans (t.plug M v y)))
   | eqSymm _ ih => exact (M.true_iff _).mpr (Eq.symm ((M.true_iff _).mp (ih v h)))
   | eqTrans _ _ ih jh =>
     exact (M.true_iff _).mpr (Eq.trans ((M.true_iff _).mp (ih v h)) ((M.true_iff _).mp (jh v h)))
@@ -352,5 +369,29 @@ theorem valid {g : Ctx n} {j : Judgment n} (d : Derives g j) (M : Model) (v : En
   | @liftMk _ _ _ _ _ i _ _ _ _ ih jh kh =>
     exact M.lift_mk ((Ctx.frame h).small i) (ih v h) ((Ctx.frame h).choose i)
       (jh v h) ((M.true_iff _).mp (kh v h))
+
+
+/-- A source context starts at the fixed frame. Each binder type must have
+a universe. Propositions can use the proof-type rule. -/
+inductive Formed : {n : ℕ} → Ctx n → Prop where
+  | root : Formed .root
+  | ext {n : ℕ} {g : Ctx n} (a : Raw n) {i : Fin 8} :
+      Formed g → Derives g (.has a.emit (g.level i)) → Formed (g.ext a.emit)
+
+namespace Raw
+
+def Typed (g : Ctx n) (t a : Raw n) :=
+  Formed g ∧ Derives g (.has t.emit a.emit)
+
+def Convertible (g : Ctx n) (t u a : Raw n) :=
+  Typed g t a ∧ Derives g (.conv t.emit u.emit)
+
+def Proved (g : Ctx n) (p : Raw n) :=
+  Typed g p .prop ∧ Derives g (proves p.emit)
+
+theorem converted {g : Ctx n} {t u a : Raw n} (d : Convertible g t u a) :
+    Typed g u a := ⟨d.1.1,.reduce d.1.2 d.2⟩
+
+end Raw
 
 end Hstar.Observation.Completion.Projection.CIC

@@ -38,10 +38,10 @@ typing and ordered pairs for graphs.
   application of the section. `Core.identity_replay` independently derives
   existence of an identity graph by applying choice to equality.
 
-The fragment omits a general conversion judgment, arbitrary nested
-products as term syntax, recursive term elaboration and an automatic
-translation from Lean declarations. The following constructions are
-available as internal formulas, with proofs of their interpretations.
+The [dependent calculus](lean-projection-calculus.md) adds general
+conversion, nested products and recursor terms in a separate syntax.
+The graph fragment here supplies the following internal formulas and
+proofs of their interpretations.
 
 | Construction | Checked meaning |
 | --- | --- |
