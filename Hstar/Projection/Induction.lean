@@ -2,7 +2,7 @@ module
 
 public import Hstar.Projection.Validity
 public import Hstar.Oracle.TraceNaturality
-import Hstar.Oracle.AuditPrograms
+public import Hstar.Oracle.AuditPrograms
 import Hstar.Oracle.CompletedOrder
 import Hstar.Oracle.CompletedLimits
 import Hstar.Oracle.TraceComparison
@@ -121,79 +121,102 @@ theorem certified : Certified theory := by
 The computation steps use the existing finite equational basis.
 -/
 
-def Eqn (x y : Term) := Proves theory (.eq x y)
-variable {a b c d e f g h r x y z : Term}
-
-theorem Eqn.refl (x : Term) : Eqn x x := Proves.refl _
-theorem Eqn.symm (p : Eqn a b) : Eqn b a := Proves.symm p
-theorem Eqn.trans (p : Eqn a b) (q : Eqn b c) : Eqn a c := Proves.trans p q
-instance : Trans Eqn Eqn Eqn := ⟨Eqn.trans⟩
-
-theorem Eqn.ap (p : Eqn f g) (q : Eqn x y) : Eqn (f ▹ x) (g ▹ y) := Proves.ap p q
-theorem Eqn.arg (p : Eqn x y) (f : Term) : Eqn (f ▹ x) (f ▹ y) := (Eqn.refl f).ap p
-theorem Eqn.call (p : Eqn f g) (x : Term) : Eqn (f ▹ x) (g ▹ x) := p.ap (.refl _)
-theorem Eqn.comp (p : Eqn a b) (q : Eqn c d) : Eqn (a ◆ c) (b ◆ d) := (p.arg B).ap q
-
-theorem Eqn.valid (p : Eqn f g) : Proves theory (truth (Flat.Spell.atom f g)) := by
-  have k : both (fun x y => truth (Flat.Spell.atom x y)) Claim.eq ⊆ theory :=
-    fun _ i => List.mem_append_left _ (List.mem_append_right _
-      (List.mem_append_left _ (List.mem_append_left _ i)))
-  apply Proves.fire (k (.tail _ (.head _))) (fun | 0 => f | _ => g)
-  intro t m
-  obtain rfl := List.mem_singleton.mp m
-  exact p
-
 open scoped Algebra
 local notation "v(" t ")" => (Algebra.denote t : Audit.Open)
 
-theorem compute (i : v(x) = v(y)) : Eqn x y := by
-  apply Direct.basic (fun _ m => List.mem_append_left _ (List.mem_append_left _ m))
-  exact Delta.red.beta i
+/-- An explicit tree of inference steps. A conversion records both endpoints
+and a checked proof in the open combinatory algebra. -/
+inductive Deduction : Claim → Type where
+  | refl (x : Term) : Deduction (.eq x x)
+  | symm {x y : Term} : Deduction (.eq x y) → Deduction (.eq y x)
+  | trans {x y z : Term} : Deduction (.eq x y) → Deduction (.eq y z) → Deduction (.eq x z)
+  | ap {f g x y : Term} : Deduction (.eq f g) → Deduction (.eq x y) →
+      Deduction (.eq (f ▹ x) (g ▹ y))
+  | convert {x y : Term} : v(x) = v(y) → Deduction (.eq x y)
+  | fact {c : Family} (m : c ∈ theory) (σ : ℕ → Term) (e : (c σ).inputs = []) :
+      Deduction (c σ).output
+  | fire {c : Family} (m : c ∈ theory) (σ : ℕ → Term) {p : Claim} (e : (c σ).inputs = [p]) :
+      Deduction p → Deduction (c σ).output
 
-theorem left (x y : Term) : Eqn (first ▹ pack x y) x := by
+theorem Deduction.proves {p : Claim} (d : Deduction p) : Proves theory p := by
+  induction d with
+  | refl => exact .refl _
+  | symm _ h => exact .symm h
+  | trans _ _ h k => exact .trans h k
+  | ap _ _ h k => exact .ap h k
+  | convert i =>
+    apply Direct.basic (fun _ m => List.mem_append_left _ (List.mem_append_left _ m))
+    exact Delta.red.beta i
+  | fact m σ e => exact .fire m σ (by simp [e])
+  | fire m σ e _ h =>
+    apply Proves.fire m σ
+    rw [e]
+    exact fun _ k => (List.mem_singleton.mp k).symm ▸ h
+
+/-- List every intermediate conclusion in dependency order, including repetitions. -/
+def Deduction.steps {p : Claim} (d : Deduction p) : List Claim :=
+  match d with
+  | .refl _ | .convert _ | .fact .. => [p]
+  | .symm a | .fire _ _ _ a => a.steps ++ [p]
+  | .trans a b | .ap a b => a.steps ++ b.steps ++ [p]
+
+abbrev Eqn (x y : Term) := Deduction (.eq x y)
+variable {a b c d e f g h r x y z : Term}
+
+def Deduction.arg (p : Eqn x y) (f : Term) : Eqn (f ▹ x) (f ▹ y) := (Deduction.refl f).ap p
+def Deduction.call (p : Eqn f g) (x : Term) : Eqn (f ▹ x) (g ▹ x) := p.ap (.refl _)
+def Deduction.comp (p : Eqn a b) (q : Eqn c d) : Eqn (a ◆ c) (b ◆ d) := (p.arg B).ap q
+
+def Deduction.valid (p : Eqn f g) : Deduction (truth (Flat.Spell.atom f g)) := by
+  have k : both (fun x y => truth (Flat.Spell.atom x y)) Claim.eq ⊆ theory :=
+    fun _ i => List.mem_append_left _ (List.mem_append_right _
+      (List.mem_append_left _ (List.mem_append_left _ i)))
+  exact .fire (k (.tail _ (.head _))) (fun | 0 => f | _ => g) rfl p
+
+def compute (i : v(x) = v(y)) : Eqn x y := .convert i
+
+def left (x y : Term) : Eqn (first ▹ pack x y) x := by
   apply compute
   rw [pack,Audit.act,Audit.act,Audit.act,Audit.fst_at]
 
-theorem right (x y : Term) : Eqn (second ▹ pack x y) y := by
+def right (x y : Term) : Eqn (second ▹ pack x y) y := by
   apply compute
   rw [pack,Audit.act,Audit.act,Audit.act,Audit.snd_at]
 
-theorem trace_congr (i : Eqn a b) (j : Eqn x y) : Eqn (observe a x) (observe b y) :=
+def traceCongr (i : Eqn a b) (j : Eqn x y) : Eqn (observe a x) (observe b y) :=
   ((i.arg machine).arg C).ap j
 
-theorem transport_step (p : Eqn (post r ◆ d) (pre r ◆ e)) :
+def transportStep (p : Eqn (post r ◆ d) (pre r ◆ e)) :
     Eqn ((machine ▹ d) ◆ pre r) (pre r ◆ (machine ▹ e)) := by
   have i := left d e
   have j := right d e
   have m : changeState ∈ theory := List.mem_append_right _ (.head _)
   refine ((i.symm.arg machine).comp (.refl _)).trans
-    (Eqn.trans ?_ ((Eqn.refl _).comp (j.arg machine)))
-  apply Proves.fire m (fun | 0 => pack d e | _ => r)
-  intro t k
-  obtain rfl := List.mem_singleton.mp k
-  exact ((Eqn.refl _).comp i).trans (p.trans ((Eqn.refl _).comp j.symm))
+    (Deduction.trans ?_ ((Deduction.refl _).comp (j.arg machine)))
+  refine Deduction.fire m (fun | 0 => pack d e | _ => r)
+    rfl ?_
+  exact ((Deduction.refl _).comp i).trans (p.trans ((Deduction.refl _).comp j.symm))
 
-theorem transpose_step (p : Eqn (observe d z ▹ f) (observe d z ▹ g)) :
+def transposeStep (p : Eqn (observe d z ▹ f) (observe d z ▹ g)) :
     Eqn (observe d z ◆ (C ▹ f)) (observe d z ◆ (C ▹ g)) := by
   have i := left f g
   have j := right f g
-  have o := trace_congr (left d z) (right d z)
+  have o := traceCongr (left d z) (right d z)
   have m : transposeArgs ∈ theory := List.mem_append_right _ (.tail _ (.head _))
-  refine (o.symm.comp (i.symm.arg C)).trans (Eqn.trans ?_ (o.comp (j.arg C)))
-  apply Proves.fire m (fun | 0 => pack d z | _ => pack f g)
-  intro t k
-  obtain rfl := List.mem_singleton.mp k
+  refine (o.symm.comp (i.symm.arg C)).trans (Deduction.trans ?_ (o.comp (j.arg C)))
+  refine Deduction.fire m (fun | 0 => pack d z | _ => pack f g)
+    rfl ?_
   exact (o.ap i).trans (p.trans (o.symm.ap j.symm))
 
-theorem relabel_step (d z h : Term) :
+def relabelStep (d z h : Term) :
     Eqn (observe d z ◆ post h) (relabel h ◆ observe d z) := by
   have m : changeOutput ∈ theory := List.mem_append_right _ (.tail _ (.tail _ (.head _)))
-  exact .fire m (fun | 0 => d | 1 => z | _ => h) (fun _ k => by cases k)
+  exact .fact m (fun | 0 => d | 1 => z | _ => h) rfl
 
-theorem fusion_step (p : Eqn (post r ◆ d) (pre r ◆ e)) (z : Term) :
+def fusionStep (p : Eqn (post r ◆ d) (pre r ◆ e)) (z : Term) :
     Eqn (observe d z ▹ r) (machine ▹ e ▹ I ▹ (r ▹ z)) := by
-  have k := ((transport_step p).call I).call z
-  refine Eqn.trans (compute ?_) (k.trans (compute ?_))
+  have k := ((transportStep p).call I).call z
+  refine Deduction.trans (compute ?_) (k.trans (compute ?_))
   · simp only [observe,pre,Audit.act,Audit.compose,Algebra.c_apply]
     have i : v(B) ⬝ v(I) ⬝ v(r) = v(r) := by
       apply Audit.open_base.ext
@@ -203,9 +226,9 @@ theorem fusion_step (p : Eqn (post r ◆ d) (pre r ◆ e)) (z : Term) :
   simp only [pre,Audit.act,Audit.compose,Algebra.c_apply,Algebra.b_apply]
 
 /-- Both computations start together and follow the same transition on results. -/
-theorem induction_step (seed : Eqn (f ▹ z) (g ▹ z))
+def inductionStep (seed : Eqn (f ▹ z) (g ▹ z))
     (l : Eqn (post f ◆ d) (pre f ◆ e)) (r : Eqn (post g ◆ d) (pre g ◆ e)) :
     Eqn (observe d z ▹ f) (observe d z ▹ g) :=
-  (fusion_step l z).trans ((seed.arg _).trans (fusion_step r z).symm)
+  (fusionStep l z).trans ((seed.arg _).trans (fusionStep r z).symm)
 
 end Hstar.Observation.Completion.Projection

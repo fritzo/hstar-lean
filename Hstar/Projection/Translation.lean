@@ -80,8 +80,8 @@ theorem Query.meaning (q : Query) :
     Valid (value q.project) ↔ q.inputs.agrees (value q.lhs) (value q.rhs) := by
   rw [project,← validity,valid_atom,Domain.close_value,Domain.close_value,Domain.exact]
 
-theorem Query.replay (q : Query) (p : Eqn (q.inputs.close q.lhs) (q.inputs.close q.rhs)) :
-    Proves theory (truth q.project) := p.valid
+def Query.trace (q : Query) (p : Eqn (q.inputs.close q.lhs) (q.inputs.close q.rhs)) :
+    Deduction (truth q.project) := p.valid
 
 def overLists := Domain.bind cons K .result
 def overNumbers := Domain.bind next K (.bind next K .result)
@@ -91,12 +91,12 @@ def vectors (f : Term) : Query := ⟨overLists,lookup I ◆ mapList f,lookup f�
 def sums : Query := ⟨overNumbers,addition,C ▹ addition⟩
 
 theorem maps_replay (f g : Term) : Proves theory (truth (maps f g).project) :=
-  (maps f g).replay (map_comp f g)
+  (maps f g).trace (mapComp f g) |>.proves
 
 theorem vectors_replay (f : Term) : Proves theory (truth (vectors f).project) :=
-  (vectors f).replay (get_map f)
+  (vectors f).trace (getMap f) |>.proves
 
-theorem sums_replay : Proves theory (truth sums.project) := sums.replay add_comm
+theorem sums_replay : Proves theory (truth sums.project) := (sums.trace addComm).proves
 
 theorem on_lists (f g : Term) :
     Valid (value (Query.mk overLists f g).project) ↔
