@@ -65,10 +65,10 @@ theorem alternative_ok : Certified alternative := by
 theorem alt_core : core true ⊆ alternative :=
   fun _ m => List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ m))
 
-theorem linked_eq (x y : Term) : reading.Linked alternative (.eq x y) := by
+theorem linked_eq_of {s : Bundle} (d : core true ⊆ s) (x y : Term) : reading.Linked s (.eq x y) := by
   intro t i a m
   rcases m with rfl | m
-  · have h := List.Subset.trans alt_core i
+  · have h := List.Subset.trans d i
     have k (z : Term) : Proves t (.eq (.k ▹ z ▹ .k) z) := by
       apply equations h
       apply Delta.red.beta
@@ -76,6 +76,9 @@ theorem linked_eq (x y : Term) : reading.Linked alternative (.eq x y) := by
     apply Iff.trans _ (equality_exchange h (.k ▹ x) (.k ▹ y)).symm
     exact ⟨fun p => .ap (.refl _) p,fun p => .trans (.symm (k x)) (.trans (.ap p (.refl _)) (k y))⟩
   cases m
+
+theorem linked_eq (x y : Term) : reading.Linked alternative (.eq x y) :=
+  linked_eq_of alt_core x y
 
 theorem evidence (r : Family) (m : r ∈ rows) (σ : ℕ → Term) :
     reading.Evidence alternative (r σ) := by

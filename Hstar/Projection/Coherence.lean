@@ -80,9 +80,10 @@ def assertion (p : Indexed.Rule 1) : Form 0 :=
   ((conditions Scales.basic).meet (compile (.ex (.meet (Indexed.Graded.test false)
     (.meet (.ex (.ofFormula (path 7 0))) p))))).ex
 
-theorem introduce (p : Indexed.Rule 1)
+theorem introduceWithPath (p : Indexed.Rule 1)
     (d : ∀ {A : Type} {e : Rel A} {t : A → Rel A} (v : Fin 1 → A),
-      Hierarchy.Scales e (Named t) (fun x => e x (v 0)) → p.trueAt e t v) :
+      Hierarchy.Scales e (Named t) (fun x => e x (v 0)) →
+      (∃ x, Trail e (fun y => e y (v 0)) 7 x) → p.trueAt e t v) :
     Proves bundle (truth (Key.term (assertion p))) := by
   apply transfer
   intro A _ o h
@@ -96,7 +97,17 @@ theorem introduce (p : Indexed.Rule 1)
   refine ⟨z,?_⟩
   change ((conditions Scales.basic).meet _).holds o (single z)
   rw [Form.holds,conditions_iff,compile_closed,Indexed.Rule.true_ex]
-  exact ⟨⟨g,l⟩,s,t,r,d _ ((Indexed.Graded.test_iff _ _ false _ (Scales.base g l)).mp t)⟩
+  refine ⟨⟨g,l⟩,s,t,r,d _ ((Indexed.Graded.test_iff _ _ false _ (Scales.base g l)).mp t) ?_⟩
+  rw [Indexed.Rule.true_ex] at r
+  obtain ⟨x,j⟩ := r
+  rw [Indexed.Rule.ofFormula_iff,path_iff] at j
+  exact ⟨x,j⟩
+
+theorem introduce (p : Indexed.Rule 1)
+    (d : ∀ {A : Type} {e : Rel A} {t : A → Rel A} (v : Fin 1 → A),
+      Hierarchy.Scales e (Named t) (fun x => e x (v 0)) → p.trueAt e t v) :
+    Proves bundle (truth (Key.term (assertion p))) :=
+  introduceWithPath p fun v h _ => d v h
 
 theorem substitution_replay : Proves bundle (truth (Key.term (assertion law))) :=
   introduce law law_of

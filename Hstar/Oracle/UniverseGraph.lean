@@ -56,26 +56,37 @@ theorem paired_iff (s : Single p) (i : p x y) (z : α) :
     or_congr eq_comm ⟨fun j => s _ _ _ j i,by rintro rfl; exact i⟩
   exact ⟨fun f w => (f w).symm.trans (k w),fun f w => (k w).trans (f w).symm⟩
 
-theorem graph_set (h : Universe e ok) (j : ok p) (s : Single p) (a : α) :
-    ∃ c, ∀ x y, Rows.Cell e c x y ↔ e x a ∧ p x y := by
+theorem canonical_graph (h : Universe e ok) (j : ok p) (s : Single p) (a : α) :
+    ∃ c, (∀ x y, Rows.Cell e c x y ↔ e x a ∧ p x y) ∧
+      ∀ z, e z c → ∃ x y t, e x a ∧ p x y ∧ Pair e t x y ∧ Pair e z x t := by
   have b : ok (paired e p) := h.match_ok (h.join h.eq j) h.rows
   have d : ok (paired e (paired e p)) := h.match_ok (h.join h.eq b) h.rows
   have m : Single (paired e p) := h.match_unique _
   have n : Single (paired e (paired e p)) := h.match_unique _
   obtain ⟨c,f⟩ := h.maps (h.meet (h.dom j) d) (fun _ _ _ i k => n _ _ _ i.2 k.2) a
-  refine ⟨c,fun x y => ⟨?_,?_⟩⟩
+  refine ⟨c,fun x y => ⟨?_,?_⟩,?_⟩
   · rintro ⟨z,k,u,v⟩
     obtain ⟨i,l,⟨w,g⟩,o⟩ := (f z).mp k
     obtain ⟨t,r⟩ := h.zfc.pair i w
     have q := (paired_iff (e := e) s g t).mpr r
     obtain ⟨rfl,rfl⟩ := (fields h r ((paired_iff m q z).mp o) x y).mp ⟨u,v⟩
     exact ⟨l,g⟩
-  rintro ⟨l,g⟩
+  · rintro ⟨l,g⟩
+    obtain ⟨t,r⟩ := h.zfc.pair x y
+    obtain ⟨z,u⟩ := h.zfc.pair x t
+    have q := (paired_iff (e := e) s g t).mpr r
+    exact ⟨z,(f z).mpr ⟨x,l,⟨y,g⟩,(paired_iff m q z).mpr u⟩,
+      (fields h r u x y).mpr ⟨rfl,rfl⟩⟩
+  intro z i
+  obtain ⟨x,l,⟨y,g⟩,o⟩ := (f z).mp i
   obtain ⟨t,r⟩ := h.zfc.pair x y
-  obtain ⟨z,u⟩ := h.zfc.pair x t
   have q := (paired_iff (e := e) s g t).mpr r
-  exact ⟨z,(f z).mpr ⟨x,l,⟨y,g⟩,(paired_iff m q z).mpr u⟩,
-    (fields h r u x y).mpr ⟨rfl,rfl⟩⟩
+  exact ⟨x,y,t,l,g,r,(paired_iff m q z).mp o⟩
+
+theorem graph_set (h : Universe e ok) (j : ok p) (s : Single p) (a : α) :
+    ∃ c, ∀ x y, Rows.Cell e c x y ↔ e x a ∧ p x y := by
+  obtain ⟨c,i,_⟩ := canonical_graph h j s a
+  exact ⟨c,i⟩
 
 theorem Closed.collect {U : α} (s : Closed e U) (h : SelectionLaws e ok) : Collect e ok U := by
   intro p j a k
