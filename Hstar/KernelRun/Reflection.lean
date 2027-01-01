@@ -154,14 +154,8 @@ theorem replay (l : List Law) (p : Claim) :
   exact (complete ..).trans (has_iff ..)
 
 theorem install {l : List Law} {p : Claim} (h : Proves b (lookup l p)) :
-    Signed.Conservative (base l) [assume p] := by
-  have d := (reflect i j l p).mp h
-  apply Signed.iff_local.mpr
-  intro c m σ a q k
-  cases List.mem_singleton.mp m
-  cases k with
-  | forward => exact Signed.lift (fun _ e => List.mem_append_left _ e) d
-  | reverse _ _ e => cases e
+    Signed.Conservative (base l) [assume p] :=
+  Signed.conservative_assume.mpr ((reflect i j l p).mp h)
 
 omit i j in
 theorem self (l : List Law) (h : Head.rules ⊆ base l) (k : Certified (base l)) (p : Claim) :

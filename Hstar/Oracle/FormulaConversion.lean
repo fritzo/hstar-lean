@@ -11,15 +11,6 @@ namespace Hstar.Observation.Completion.Reflection
 namespace Work.Signed
 variable {s t w : Bundle} {a : Claim}
 
-theorem assume_iff : Handles (Proves s) [assume a] ↔ Proves s a := by
-  constructor
-  · exact fun h => h _ (.head _) (fun _ => .k) .forward (fun _ k => nomatch k)
-  intro h c k σ l b d _
-  obtain rfl := List.mem_singleton.mp k
-  cases d with
-  | forward => exact h
-  | reverse _ _ i => cases i
-
 theorem exchange {x y : Claim} (e : Proves (s ++ [assume y]) x) (p : Proves (s ++ [assume x]) a) :
     Proves (s ++ [assume y]) a :=
   replay ((native (fun _ k => List.mem_append_left _ k)).append (assume_iff.mpr e)) p

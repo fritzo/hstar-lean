@@ -99,12 +99,16 @@ def Executable (P : List Bool → Bool) : Prop :=
 
 variable (sig : Signature) (env : Lean.Kernel.Environment) (fuel depth : USize)
 
+theorem Tape.Controller.verifies {n : Nat} (d : Tape.Controller n)
+    (k : ∀ t, d.Accepts (Wire.bits t) ↔ Wire.driver sig env fuel depth (Wire.bits t) = true) :
+    Verifies program program (Accepted sig env fuel depth) d.verifier :=
+  fun i j g w => (d.executable i j (program.put g) w).trans
+    ((k (.node (program.put g) w)).trans (Wire.tree_iff sig env fuel depth g w))
+
 theorem uniform (h : Executable (Wire.driver sig env fuel depth)) :
     ∃ f, Verifies program program (Accepted sig env fuel depth) f := by
   obtain ⟨n,d,k⟩ := h
-  refine ⟨d.verifier,fun i j g w => ?_⟩
-  exact (d.executable i j (program.put g) w).trans
-    ((k (.node (program.put g) w)).trans (Wire.tree_iff sig env fuel depth g w))
+  exact ⟨d.verifier,d.verifies sig env fuel depth k⟩
 
 theorem effective (h : Executable (Wire.driver sig env fuel depth)) :
     Effective program program (Accepted sig env fuel depth) :=

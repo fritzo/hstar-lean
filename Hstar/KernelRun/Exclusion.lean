@@ -71,6 +71,11 @@ def restrict (t : Term) := A.restrict.comp (.s ▹ (Term.j.comp (Term.div.comp t
 private theorem run (t f : Term) :
     Reduces (restrict A t ▹ f) (A.restrict ▹ mask t f) := Hstar.b_apply ..
 
+theorem apply (t f : Term) (x : α) :
+    Reduces (restrict A t ▹ f ▹ A.lit x)
+      (.j ▹ (.div ▹ (t ▹ A.lit x)) ▹ (f ▹ A.lit x)) :=
+  (((run A t f).app_left _).trans (A.restrict_apply _ x)).trans (mask_run ..)
+
 /-- An unsuccessful test is semantically invisible on that call. -/
 theorem live (t f : Term) (x : α) (h : val (t ▹ A.lit x) = ⊥) :
     value (restrict A t ▹ f ▹ A.lit x) = value (f ▹ A.lit x) := by

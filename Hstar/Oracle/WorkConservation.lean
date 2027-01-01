@@ -95,6 +95,24 @@ theorem iff_local : Conservative s w ↔ Eliminates s w := by
   have j : u ⊆ u ++ w := fun _ m => List.mem_append_left _ m
   exact ⟨replay ((native (List.Subset.refl _)).append (e.handles i)),lift j⟩
 
+theorem assume_iff : Handles (Proves s) [assume a] ↔ Proves s a := by
+  constructor
+  · exact fun h => h _ (.head _) (fun _ => .k) .forward (fun _ k => nomatch k)
+  intro h c k σ l b d _
+  obtain rfl := List.mem_singleton.mp k
+  cases d with
+  | forward => exact h
+  | reverse _ _ i => cases i
+
+/-- Installing a ground fact preserves all deductions iff we can already prove it. -/
+theorem conservative_assume : Conservative s [assume a] ↔ Proves s a := by
+  constructor
+  · intro h
+    exact (h s (List.Subset.refl _) a).mp (given (l := [a]) s (.head _))
+  intro h u i b
+  exact ⟨replay ((native (List.Subset.refl _)).append (assume_iff.mpr (lift i h))),
+    lift (fun _ e => List.mem_append_left _ e)⟩
+
 theorem Conservative.certified (h : Conservative s w) (i : Certified s) : Certified w := by
   intro c m σ l
   exact (((iff_local.mp h) c m σ .forward)).sound (i.append (assumed l))

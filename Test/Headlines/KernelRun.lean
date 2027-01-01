@@ -10,6 +10,7 @@ import Hstar.KernelRun.Index
 import Hstar.KernelRun.Laws
 import Hstar.KernelRun.LeanEquality
 import Hstar.KernelRun.Machine
+import Hstar.KernelRun.Membership
 import Hstar.KernelRun.Monotonicity
 import Hstar.KernelRun.Quotient
 import Hstar.KernelRun.Reflection
@@ -1164,6 +1165,155 @@ info: 'Hstar.KernelRun.Reg.reads' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.KernelRun.Reg.reads
+
+/-! ## Hstar.KernelRun.Membership -/
+
+/--
+info: @Hstar.KernelRun.Domain.Membership.Finds.disjoint : ∀ {α : Type} {A : Hstar.KernelQuote.Cases α} {P N : α → Prop}
+  {p q : Hstar.Term},
+  Hstar.KernelRun.Domain.Membership.Finds A p P →
+    Hstar.KernelRun.Domain.Membership.Finds A q N →
+      ((Hstar.KernelRun.Domain.Membership.compatible A p q).True ↔ ∀ (x : α), P x → ¬N x)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Domain.Membership.Finds.disjoint
+/--
+info: 'Hstar.KernelRun.Domain.Membership.Finds.disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Domain.Membership.Finds.disjoint
+/--
+info: @Hstar.KernelRun.Domain.Membership.call : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α)
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelRun.Native.base Hstar.KernelRun.Domain.Membership.laws ⊆ s →
+    ∀ {p q : Hstar.Term},
+      Hstar.Observation.Completion.Reflection.Work.Proves s (Hstar.KernelRun.Domain.Membership.compatible A p q) →
+        ∀ (f : Hstar.Term) (x : α),
+          Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.Claim.nle (p.app (A.lit x)) Hstar.Term.bottom) →
+            Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+                (((Hstar.KernelRun.Domain.Exclusion.restrict A q).app f).app (A.lit x)) (f.app (A.lit x)))
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Domain.Membership.call
+/--
+info: 'Hstar.KernelRun.Domain.Membership.call' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Domain.Membership.call
+/--
+info: Hstar.KernelRun.Domain.Membership.certified : Hstar.Observation.Completion.Reflection.Work.Certified
+  (Hstar.KernelRun.Native.base Hstar.KernelRun.Domain.Membership.laws)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Domain.Membership.certified
+/--
+info: 'Hstar.KernelRun.Domain.Membership.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Domain.Membership.certified
+/--
+info: @Hstar.KernelRun.Domain.Membership.finds : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α) {n : ℕ}
+  (d : Hstar.KernelRun.Tape.Controller n) (sig : Hstar.KernelQuote.Signature) (env : Lean.Kernel.Environment)
+  (fuel depth : USize),
+  (∀ (t : Hstar.QuotedTree),
+      d.Accepts (Hstar.KernelRun.Wire.bits t) ↔
+        Hstar.KernelRun.Wire.driver sig env fuel depth (Hstar.KernelRun.Wire.bits t) = true) →
+    ∀ (goals : α → Hstar.KernelQuote.Program),
+      Hstar.KernelRun.Domain.Membership.Finds A (Hstar.KernelRun.Domain.Membership.queries A d.verifier goals) fun x =>
+        ∃ w, Hstar.KernelQuote.Accepted sig env fuel depth (goals x) w
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Domain.Membership.finds
+/--
+info: 'Hstar.KernelRun.Domain.Membership.finds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Domain.Membership.finds
+/--
+info: @Hstar.KernelRun.Domain.Membership.separate : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α)
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelRun.Native.base Hstar.KernelRun.Domain.Membership.laws ⊆ s →
+    ∀ {p q : Hstar.Term},
+      Hstar.Observation.Completion.Reflection.Work.Proves s (Hstar.KernelRun.Domain.Membership.compatible A p q) →
+        ∀ (f g : Hstar.Term) (x : α),
+          Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.Claim.nle (p.app (A.lit x)) Hstar.Term.bottom) →
+            Hstar.Observation.Completion.Reflection.Work.Proves s
+                (Hstar.Observation.Completion.Reflection.Work.Claim.nle (f.app (A.lit x)) (g.app (A.lit x))) →
+              Hstar.Observation.Completion.Reflection.Work.Proves s
+                (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                  ((Hstar.KernelRun.Domain.Exclusion.restrict A q).app f)
+                  ((Hstar.KernelRun.Domain.Exclusion.restrict A q).app g))
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Domain.Membership.separate
+/--
+info: 'Hstar.KernelRun.Domain.Membership.separate' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Domain.Membership.separate
+/--
+info: @Hstar.KernelRun.Domain.agrees_re : ∀ {α : Type} {β : α → Type} (A : Hstar.KernelQuote.Cases α) (E : ℕ → α → Prop),
+  (∀ (x : α), REPred fun n => E n x) → ∀ (p q : (x : α) → β x), REPred fun n => Hstar.KernelRun.Domain.Agrees (E n) p q
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Domain.agrees_re
+/--
+info: 'Hstar.KernelRun.Domain.agrees_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Domain.agrees_re
+/--
+info: @Hstar.KernelRun.Domain.assemble : ∀ {α : Type} {β : α → Type} (P : α → Prop) (f g : (x : α) → β x)
+  (dec : (x : α) → Decidable (f x = g x)),
+  Hstar.KernelRun.Domain.Agrees (fun x => ¬P x) f g →
+    Hstar.KernelRun.Domain.onSubtype P f = Hstar.KernelRun.Domain.onSubtype P g
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Domain.assemble
+/--
+info: 'Hstar.KernelRun.Domain.assemble' depends on axioms: [Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Domain.assemble
+/--
+info: @Hstar.KernelRun.Domain.equality : ∀ {α : Type} {β : α → Type} (A : Hstar.KernelQuote.Cases α)
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelRun.Native.base Hstar.KernelRun.Domain.Exclusion.laws ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Certified s →
+      ∀ (B : (x : α) → Hstar.KernelQuote.Cases (β x)) (E : α → Prop) (t : Hstar.Term),
+        (∀ (x : α), Hstar.Algebra.denote (t.app (A.lit x)) ≠ ⊥ ↔ E x) →
+          ∀ (p q : (x : α) → β x) (f g : Hstar.Term),
+            (∀ (x : α), ¬E x → Hstar.Reduces (f.app (A.lit x)) ((B x).lit (p x))) →
+              (∀ (x : α), ¬E x → Hstar.Reduces (g.app (A.lit x)) ((B x).lit (q x))) →
+                have r := Hstar.KernelRun.Domain.Exclusion.restrict A t;
+                (Hstar.Observation.Completion.Reflection.Work.Proves s
+                      (Hstar.Observation.Completion.Reflection.Work.Claim.eq (r.app f) (r.app g)) ↔
+                    Hstar.KernelRun.Domain.Agrees E p q) ∧
+                  (Hstar.Observation.Completion.DataTerms.value (r.app f) =
+                      Hstar.Observation.Completion.DataTerms.value (r.app g) ↔
+                    Hstar.KernelRun.Domain.Agrees E p q)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Domain.equality
+/--
+info: 'Hstar.KernelRun.Domain.equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Domain.equality
+/--
+info: @Hstar.KernelRun.Domain.refute : ∀ {α : Type} {β : α → Type} {P : α → Prop} {f g : (x : α) → β x},
+  Hstar.KernelRun.Domain.onSubtype P f = Hstar.KernelRun.Domain.onSubtype P g → ∀ (x : α), f x ≠ g x → ¬P x
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Domain.refute
+/--
+info: 'Hstar.KernelRun.Domain.refute' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Domain.refute
 
 /-! ## Hstar.KernelRun.Monotonicity -/
 
