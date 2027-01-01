@@ -1,6 +1,7 @@
 module
 
 import Hstar.Projection.Arithmetic
+import Hstar.Projection.Binder
 import Hstar.Projection.Casts
 import Hstar.Projection.Certificates
 import Hstar.Projection.Coherence
@@ -121,6 +122,65 @@ info: 'Hstar.Observation.Completion.Projection.Arithmetic.split_replay' depends 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Arithmetic.split_replay
+
+/-! ## Hstar.Projection.Binder -/
+
+/--
+info: @Hstar.Observation.Completion.Projection.CIC.Exp.named : ∀ {n : ℕ}
+  (t : Hstar.Observation.Completion.Projection.CIC.Exp (n + 1)) (M : Hstar.Observation.Completion.Projection.CIC.Model)
+  (v : Hstar.Observation.Completion.Projection.CIC.Env M n),
+  M.ok (Hstar.Membership.Relations.Graph fun x => t.run M (Hstar.Observation.Completion.Projection.CIC.push x v))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Exp.named
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Exp.named' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Exp.named
+/--
+info: @Hstar.Observation.Completion.Projection.CIC.Exp.pi_mem : ∀ {n : ℕ}
+  {a : Hstar.Observation.Completion.Projection.CIC.Exp n} {b : Hstar.Observation.Completion.Projection.CIC.Exp (n + 1)}
+  {M : Hstar.Observation.Completion.Projection.CIC.Model} {v : Hstar.Observation.Completion.Projection.CIC.Env M n}
+  {u : M.A},
+  Hstar.Membership.Hierarchy.Cover M.e M.ok u →
+    M.e (a.run M v) u →
+      (∀ (x : M.A), M.e x (a.run M v) → M.e (b.run M (Hstar.Observation.Completion.Projection.CIC.push x v)) u) →
+        M.e ((a.pi b).run M v) u ∧
+          ∀ (f : M.A),
+            M.e f ((a.pi b).run M v) ↔
+              M.Section (a.run M v) (fun x => b.run M (Hstar.Observation.Completion.Projection.CIC.push x v)) f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Exp.pi_mem
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Exp.pi_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Exp.pi_mem
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Model.beta : ∀ (M : Hstar.Observation.Completion.Projection.CIC.Model)
+  {a : M.A} {f : M.A → M.A},
+  M.ok (Hstar.Membership.Relations.Graph f) → ∀ {x : M.A}, M.e x a → M.app (M.lam a f) x = f x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Model.beta
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Model.beta' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Model.beta
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Model.eta : ∀ (M : Hstar.Observation.Completion.Projection.CIC.Model)
+  {a : M.A} {f : M.A → M.A}, M.ok (Hstar.Membership.Relations.Graph f) → M.lam a f = M.lam a (M.app (M.lam a f))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Model.eta
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Model.eta' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Model.eta
 
 /-! ## Hstar.Projection.Casts -/
 
