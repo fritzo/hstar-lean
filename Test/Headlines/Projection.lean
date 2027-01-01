@@ -3,6 +3,7 @@ module
 import Hstar.Projection.Induction
 import Hstar.Projection.Programs
 import Hstar.Projection.Replays
+import Hstar.Projection.Translation
 import Hstar.Projection.Validity
 
 /-! # Headline theorems: `Hstar.Projection`
@@ -197,6 +198,157 @@ info: 'Hstar.Observation.Completion.Projection.map_comp' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.map_comp
+
+/-! ## Hstar.Projection.Translation -/
+
+/--
+info: Hstar.Observation.Completion.Projection.Domain.exact : ∀ (t : Hstar.Observation.Completion.Projection.Domain)
+  (f g : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.DataTerms.value t.guard).app f =
+      (Hstar.Observation.Completion.DataTerms.value t.guard).app g ↔
+    t.agrees f g
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Domain.exact
+/--
+info: 'Hstar.Observation.Completion.Projection.Domain.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Domain.exact
+/--
+info: Hstar.Observation.Completion.Projection.Query.meaning : ∀ (q : Hstar.Observation.Completion.Projection.Query),
+  Hstar.Observation.Completion.Projection.Valid (Hstar.Observation.Completion.DataTerms.value q.project) ↔
+    q.inputs.agrees (Hstar.Observation.Completion.DataTerms.value q.lhs)
+      (Hstar.Observation.Completion.DataTerms.value q.rhs)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Query.meaning
+/--
+info: 'Hstar.Observation.Completion.Projection.Query.meaning' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Query.meaning
+/--
+info: Hstar.Observation.Completion.Projection.irrational_meaning : Hstar.Observation.Completion.Projection.Valid
+    (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.irrational.project) ↔
+  ∀ (p q : ℕ), q ≠ 0 → p * p ≠ 2 * (q * q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.irrational_meaning
+/--
+info: 'Hstar.Observation.Completion.Projection.irrational_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.irrational_meaning
+/--
+info: @Hstar.Observation.Completion.Projection.maps_read : ∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3}
+  {a : α → Hstar.Observation.Completion} {b : β → Hstar.Observation.Completion} {c : γ → Hstar.Observation.Completion}
+  {f : α → β} {g : β → γ} (p : Hstar.Observation.Completion.Projection.Realizer a b f)
+  (q : Hstar.Observation.Completion.Projection.Realizer b c g),
+  Function.Injective c →
+    Hstar.Observation.Completion.Projection.Valid
+        (Hstar.Observation.Completion.DataTerms.value
+          (Hstar.Observation.Completion.Projection.maps p.term q.term).project) →
+      ∀ (xs : List α), List.map g (List.map f xs) = List.map (g ∘ f) xs
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.maps_read
+/--
+info: 'Hstar.Observation.Completion.Projection.maps_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.maps_read
+/--
+info: Hstar.Observation.Completion.Projection.maps_replay : ∀ (f g : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.Projection.theory
+    (Hstar.Observation.Completion.Reflection.Work.truth (Hstar.Observation.Completion.Projection.maps f g).project)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.maps_replay
+/--
+info: 'Hstar.Observation.Completion.Projection.maps_replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.maps_replay
+/--
+info: Hstar.Observation.Completion.Projection.projections_ne : Hstar.Observation.Completion.DataTerms.value Hstar.Term.k ≠
+  Hstar.Observation.Completion.DataTerms.value (Hstar.Term.k.app Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.projections_ne
+/--
+info: 'Hstar.Observation.Completion.Projection.projections_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.projections_ne
+/--
+info: Hstar.Observation.Completion.Projection.read_same : ∀ (m n : ℕ),
+  ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.sameNat).app
+          (Hstar.Observation.Completion.Cut.numeral m)).app
+      (Hstar.Observation.Completion.Cut.numeral n) =
+    if m = n then Hstar.Observation.Completion.DataTerms.value Hstar.Term.k
+    else Hstar.Observation.Completion.DataTerms.value (Hstar.Term.k.app Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.read_same
+/--
+info: 'Hstar.Observation.Completion.Projection.read_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.read_same
+/--
+info: Hstar.Observation.Completion.Projection.sums_meaning : Hstar.Observation.Completion.Projection.Valid
+    (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.sums.project) ↔
+  ∀ (m n : ℕ), m + n = n + m
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.sums_meaning
+/--
+info: 'Hstar.Observation.Completion.Projection.sums_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.sums_meaning
+/--
+info: Hstar.Observation.Completion.Projection.sums_replay : Hstar.Observation.Completion.Reflection.Work.Proves
+  Hstar.Observation.Completion.Projection.theory
+  (Hstar.Observation.Completion.Reflection.Work.truth Hstar.Observation.Completion.Projection.sums.project)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.sums_replay
+/--
+info: 'Hstar.Observation.Completion.Projection.sums_replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.sums_replay
+/--
+info: @Hstar.Observation.Completion.Projection.vectors_read : ∀ {α : Type u_1} {β : Type u_2}
+  {a : α → Hstar.Observation.Completion} {b : β → Hstar.Observation.Completion} {f : α → β}
+  (p : Hstar.Observation.Completion.Projection.Realizer a b f),
+  Function.Injective b →
+    Hstar.Observation.Completion.Projection.Valid
+        (Hstar.Observation.Completion.DataTerms.value
+          (Hstar.Observation.Completion.Projection.vectors p.term).project) →
+      ∀ {n : ℕ} (v : Vector α n) (i : Fin n), (Vector.map f v).get i = f (v.get i)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.vectors_read
+/--
+info: 'Hstar.Observation.Completion.Projection.vectors_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.vectors_read
+/--
+info: Hstar.Observation.Completion.Projection.vectors_replay : ∀ (f : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.Projection.theory
+    (Hstar.Observation.Completion.Reflection.Work.truth (Hstar.Observation.Completion.Projection.vectors f).project)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.vectors_replay
+/--
+info: 'Hstar.Observation.Completion.Projection.vectors_replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.vectors_replay
 
 /-! ## Hstar.Projection.Validity -/
 
