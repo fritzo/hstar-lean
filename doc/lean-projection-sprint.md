@@ -1,102 +1,156 @@
-# First six hours of proof-erased Lean projection
+# Proof-erased Lean projection, first sprint
 
-Aim for three checked Horn deductions and four measured statements in
+Three universal equations have checked Horn deductions in
 `Hstar.Observation.Completion`, the completed order of observable program
-behaviors. The first question is where typed equality can safely become
-a program equation.
+behaviors. All four measured statements shrink when we keep Scott programs
+raw and guard equality at the boundary. Irrationality of the square root of
+two has a checked interpretation and descent proof. Its Horn deduction is open.
 
-## First lemma
+## What the translator accepts
 
-Prove `arrow_eq_iff` for Scott closures `a, b` (extensive idempotent
-programs) and arbitrary completed programs `f, g`. Juxtaposition means
-application. The function cast satisfies `ARROW a b f x = b (f (a x))`.
+The input is a typed fragment embedded in Lean. A
+[realizer](../Hstar/Projection/Programs.lean) supplies a finite program
+and a proof that it implements a Lean function on specified encodings.
+[Operation.compare](../Hstar/Projection/Translation.lean) compares two
+operations on the same inputs and output encoding. `Query.project` produces
+one closed formula. Only programs and domains enter that formula.
+`Operation.conclude` recovers pointwise equality from a deduction and an
+injective output encoding. A general reader for elaborated Lean expressions
+is outside this fragment.
+
+For example, `binaryNat` takes a Lean binary operation, its program and
+a correctness theorem. This code uses the namespace
+`Hstar.Observation.Completion.Projection`.
+
+```lean
+def additionGoal : Query :=
+  let p := binaryNat (· + ·) addition read_add
+  p.compare p.flip
+```
+
+The replays use arbitrary finite programs for the function parameters.
+To read them at Lean types, take types `α, β, γ`, functions `f : α → β`,
+`g : β → γ`, realizers for those functions and an injective encoding of the
+final element type. Write `∘` for composition.
+
+| Statement and quantified inputs | Horn deduction | Lean interpretation |
+| --- | --- | --- |
+| `(xs.map f).map g = xs.map (g ∘ f)` for `xs : List α` | `maps_replay` | `list_result` |
+| `m + n = n + m` for natural numbers `m, n` | `sums_replay` | `sums_meaning`, `sum_result` |
+| `(v.map f).get i = f (v.get i)` for lengths `n`, vectors `v : Vector α n` and positions `i : Fin n` | `vectors_replay` | `vector_result` |
+| `q ≠ 0 → p*p ≠ 2*(q*q)` for natural numbers `p, q` | Open | `irrational_meaning`, `irrational_valid` |
+
+The [replays](../Hstar/Projection/Replays.lean) have no initial facts.
+List composition and vector lookup share fold fusion. A vector becomes a
+Scott list and lookup builds a table of results. The deduction compares
+whole tables. `Position` pairs the vector with a position of the same length,
+so `Realizer.get` reads only valid entries, and there is no position at
+length zero. Addition derives zero and successor in the opposite argument
+and compares nested traces. For irrationality, the program enumerates
+positive denominators by successor. The semantic proof sends a putative
+solution `(p,q)` to `(q,p/2)` with smaller sum. Translating that argument
+requires a deduction of the arithmetic identities and descent invariant.
+
+## What can be exported
+
+Typed equality becomes a program equation only on a justified domain.
+For a Scott closure `a` (an extensive idempotent program), any output
+program `b` and arbitrary completed programs `f, g`,
+[arrow_eq_iff](../Hstar/Projection/Validity.lean) gives the following
+criterion. Juxtaposition is application and `ARROW a b f x = b (f (a x))`.
 
 ```text
 ARROW a b f = ARROW a b g   ↔   ∀ x, a x = x → b (f x) = b (g x)
 ```
 
-Use [arrow_apply](../Hstar/Pomagma/CompletedTypes.lean) and idempotence.
-Drop the result casts when both outputs are fixed by `b`. Export the
-equation only when the comparison covers every fixed input. Every closure
-fixes `TOP`, the error value. For a smaller domain use an
-[observer or explicit guard](family-lowering.md). Test this distinction
-on [the one-point counterexample](dependent-binding.md).
+Result casts disappear on fixed outputs. A smaller domain needs its own
+guard. `Domain.exact` characterizes the guard by every finite sequence of
+transitions from a seed. `numbers_iff` and `lists_iff` identify precisely
+the Scott numerals and finite lists of completed elements. In
+`singleton_test`, identity and constant identity agree on the singleton
+containing identity, yet the theory cannot prove their raw equality.
 
-## Six-hour budget
+## The 17 open rules
 
-Use one small typed syntax, one projection and one rule list throughout.
-Keep raw Scott encodings in applications. Erase proofs while retaining
-assumptions, shared variables and dependent indices.
+[Schema.sound](../Hstar/Projection/Induction.lean) quantifies over every
+assignment of completed elements. `Schema.exact` identifies its finite
+specialization with the bundle used by `Deduction.proves`.
+`Schema.allowed` checks the two-variable limit on conditional rules and
+negative conclusions. There are no sparse exceptions.
 
-| Elapsed minutes | Work | Evidence to retain |
+| Count | Rules | Variables and justification |
 | --- | --- | --- |
-| 0–45 | Prove the arrow lemma. Define the fragment and its interpretation. | Conditions for export and a rejected unrestricted equation. |
-| 45–90 | Project all four statements. Check literal bridges and falsehood. | Initial counts and soundness for arbitrary completed assignments. |
-| 90–155 | Replay list map composition from constructor equations and induction. | First checked trace and its correspondence with Lean lists. |
-| 155–225 | Replay addition commutativity on finite Scott numerals. | Derive the zero and successor laws for the opposite argument, then the universal conclusion. |
-| 225–290 | Replay lookup after vector map by induction on length and cases on the position. | A shared bound for vector and position, including the impossible empty case. |
-| 290–320 | Compare cast placements and audit intermediate terms. | Four size comparisons. Attempt descent for the arithmetic landmark only if the core traces pass. |
-| 320–360 | Pin theorems, build changed modules, run kernel replay and `lake test`. | Reviewed rules, commands to reproduce counts and deductions, and explicit open obligations. |
+| 6 | [Closed combinator equations](../Hstar/Oracle/ShortBasis.lean) | None. `Audit.Short.law` and `certified` |
+| 2 | Substitution and constant application | Three and two respectively. Unconditional equations by `subs_apply` and `k_apply` |
+| 6 | Import and export equality, order and failure of order | Two each. `Schema.literal_sound` |
+| 1 | Transport a trace along a function commuting with transitions | Two. `TraceTest.natural` |
+| 1 | Exchange the observed argument with the next argument | Two. `transpose_law` |
+| 1 | Apply a function to every output of a trace | Three. Unconditional equation by `relabel_law` |
 
-## Benchmarks
+The two conditional trace rules project fields from arbitrary inputs.
+At use sites the first takes a pair of transitions and a function, the
+second takes a transition with its seed and a pair of functions.
+`inductionStep` derives equality on every generated input from equality
+at the seed and two proofs of commutation with the same output transition.
+Datatypes supply terms only. The two three-variable equations admit
+bracket abstraction.
 
-Prove the meaning of each projection under its input encodings. Quantify
-over all displayed inputs. For element functions `f : α → β` and
-`g : β → γ` between arbitrary types, state how their programs act on
-encoded elements. Write `∘` for composition.
+The existing combinator vocabulary gains **one positive unary relation**
+`LVALID`, represented by `Work.truth`. There are no new binary functions,
+binary relations or nullary symbols, hence no new arity boundaries needing
+`NLESS` (failure of observational order) separation. `EQUAL` denotes
+program equality and `LESS` the observational order. Every term expands
+to substitution (`S`), constant formation (`K`), join (`J`) and application,
+abbreviated SKJ.
 
-| Lean statement | Reference or scope |
-| --- | --- |
-| `(xs.map f).map g = xs.map (g ∘ f)` for `xs : List α` | `List.map_map` |
-| `m + n = n + m` for natural numbers `m, n` | `Nat.add_comm` |
-| `(v.map f).get i = f (v.get i)` for `v : Vector α n`, `i : Fin n` | `Vector.getElem_map` with the proof that position `i` is below length `n` |
-| `q ≠ 0 → p * p ≠ 2 * (q * q)` for natural numbers `p, q` | Universal arithmetic form of irrationality of the square root of two. Size required, replay optional. |
+`LVALID` requires an existing annihilator formula true at every
+environment. `compatible` proves agreement with the extended callable-set
+interpretation on the original formula domain. `equal_iff`, `order_iff`
+and `failure_iff` give both directions of the literal bridges. Negation
+of order first makes both arguments constant in the environment.
+`false_invalid` and `false_underivable` exclude projected falsehood.
 
-Reuse [Scott lists](observed-lists.md), [vector representations](lean-vectors.md)
-and [the numeral guard](../Hstar/Oracle/NatGuard.lean).
-[Variance.map_comp](../Hstar/Oracle/VarianceReplay.lean) is a useful size
-comparison. Its fold passes the folded tail where a Scott constructor
-passes the tail itself. Reusing that deduction requires a proof of
-agreement on encoded inputs.
+## Measurements
 
-## Acceptance checks
+Guarding at comparison saves 11 to 21 distinct named applications per
+statement. Addition needs the fewest applications for its statement
+and the most intermediate applications in its deduction.
 
-Check the actual projected goals and every rule used to derive them.
+| Goal | Named | Named with casts | Expanded | Expanded with casts | Steps | Extra applications |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| List composition | 102 / 56 | 207 / 69 | 6818 / 115 | 15725 / 155 | 107 | 56 |
+| Vector lookup | 94 / 57 | 189 / 78 | 6160 / 118 | 16079 / 167 | 107 | 56 |
+| Addition | 112 / 38 | 176 / 49 | 7746 / 96 | 15646 / 134 | 371 | 204 |
+| Square root of two | 183 / 75 | 328 / 92 | 11068 / 132 | 28867 / 176 | — | — |
 
-- Give the unary judgment `LVALID` a fresh semantics requiring a well-formed
-  formula true in every admitted environment. Prove semantic failure and
-  underivability for projected `False`. Prove both directions for literal
-  equality, observational order and its explicit negation.
-- Record each rule's premises, conclusion, variables and soundness theorem
-  over **all** completed assignments. Include required guards as premises.
-  [Finite substitutions alone](native-validity.md) are insufficient.
-- Add no binary functions. Limit conditional rules and negative order facts
-  to two free variables. Factor or specialize `natGuard_induct` before use.
-  Abstract extra variables in unconditional equations and positive order laws.
-  Flag and measure each sparse exception individually. Allow only positive
-  sparse transitivity or pairing, or substitution with every target guarded
-  by a sparse unary predicate. Require a measured need for a binary relation.
-- Prefer finite SKJ terms built from substitution (`S`), constant formation
-  (`K`), join (`J`) and application. Justify any extra completed constant
-  by measured savings, a continuous interpretation and separation laws.
-- Use [checked replays](working-replays.md) with explicit seeds and verified
-  premises. Exclude the goal and equivalents from seeds. Per-input Lean
-  induction leaves the universal Horn deduction open.
-- Compare guarded export with pervasive casts using the same vocabulary.
-  Count leaves and [distinct applications](../scripts/row_spelling.lean)
-  before merging, both with named and expanded definitions. Record steps
-  and extra applications beyond the seeds and goal. Discovery within a
-  finite budget requires a separate experiment.
+Each pair gives leaf occurrences / distinct applications before any
+equational merges. The [script](../scripts/projection_sizes.lean) uses
+the left and right injections as concrete function parameters and counts
+exact matches to its list of existing names as leaves. Expanded terms use
+only SKJ. The [comparison](../Hstar/Projection/Casts.lean) adds arrow
+casts to the operations while retaining the same guards. For tables the
+cast version follows from the raw one and agrees at every valid position.
 
-## Decision at six hours
+Steps count the conclusions in `Deduction.steps`, including repetitions,
+reflexivity, congruence and one step per certified open conversion.
+Extra applications count distinct subterms of those conclusions absent
+from the goal, equal here under both naming conventions. Internal reduction
+steps of conversions and discovery costs under finite saturation are unmeasured.
 
-Advance to coherence once all three traces pass, all four projections
-are measured and the soundness checks hold. If a deduction stalls, retain
-the last checked step and isolate the first missing rule or counterexample.
+## Reproduction and next theorem
 
-The next theorem should show that under related environments, local
-operations preserve the [callable-set representation](program-foundations.md)
-and both interpretations agree on formula truth. Use this to transfer
-proofs from the Calculus of Inductive Constructions at fixed finite
-universe depth, including impredicative propositions, choice and quotients.
-Syntactic reflection and source proof replay are outside scope.
+Run the following commands from the repository root. The
+[headline checks](../Test/Headlines/Projection.lean) pin statements and axioms.
+
+```sh
+lake build Hstar.Projection.Casts
+lake env lean --run scripts/projection_sizes.lean
+lake env leanchecker --verbose Hstar.Projection
+lake test
+```
+
+The next theorem should relate local operations and formula truth to
+the [callable-set interpretation](program-foundations.md) under related
+environments. Global coherence and forward proof transfer from the
+Calculus of Inductive Constructions at fixed finite universe depth
+remain open, including impredicative propositions, choice and quotients.

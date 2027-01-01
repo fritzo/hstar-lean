@@ -131,27 +131,6 @@ def Realizer.id (a : α → Completion) : Realizer a a id where
   term := I
   run x := vi (a x)
 
-theorem maps_read (p : Realizer a b f) (q : Realizer b c g) (hc : Function.Injective c)
-    (h : Valid (value (maps p.term q.term).project)) (xs : List α) :
-    (xs.map f).map g = xs.map (g ∘ f) := by
-  have k := (on_lists _ _).mp h (xs.map a)
-  change value (q.map.comp p.map).term •ₐ listName a xs =
-    value (q.comp p).map.term •ₐ listName a xs at k
-  rw [Realizer.run,Realizer.run] at k
-  exact ScottData.LeanVec.cancel hc _ _ (by simp) k
-
-theorem vectors_read (p : Realizer a b f) (hb : Function.Injective b)
-    (h : Valid (value (vectors p.term).project)) {n : ℕ} (v : Vector α n) (i : Fin n) :
-    (v.map f).get i = f (v.get i) := by
-  have k := (on_lists _ _).mp h (v.toList.map a)
-  change value (lookup I ◆ mapList p.term) •ₐ ScottData.LeanVec.name a v =
-    value (lookup p.term) •ₐ ScottData.LeanVec.name a v at k
-  rw [value_comp,comp_apply,p.vector] at k
-  apply hb
-  exact ((Realizer.id b).get (v.map f) i).symm.trans
-    ((congrArg (app · (numeral i.val)) k).trans (p.get v i))
-
-
 /-- Compare two Scott numerals, returning the first or second projection. -/
 def sameNat := fold (DataTerms.cases K (K ▹ F)) (post (C ▹ (C ▹ I ▹ F)))
 
@@ -218,5 +197,173 @@ theorem irrational_meaning :
     | succ q => exact (check p q).mp (h p q)
   · intro h p q
     exact (check p q).mpr (h p (q+1) (Nat.succ_ne_zero q))
+
+/-- A one-element input domain distinguishes guarded validity from raw equality. -/
+theorem singleton_test :
+    Valid (value (Query.mk (.bind F I .result) I F).project) ∧
+      ¬ Proves theory (.eq I F) := by
+  constructor
+  · rw [Query.meaning,Domain.agrees]
+    intro l
+    have h : run (value F) (value I) l = value I := by
+      induction l with
+      | nil => rfl
+      | cons a l ih =>
+        have step : value F •ₐ a •ₐ value I = value I := by rw [value_app,vk,vi]
+        rw [run,step,ih]
+    rw [h]
+    simp only [Domain.agrees,vi,value_app,vk]
+  intro h
+  have k : value I = value F := h.sound certified
+  have i := congrArg (app · (value K)) k
+  rw [vi,value_app,vk] at i
+  exact projections_ne (i.trans k)
+
+/-- Halving the numerator and exchanging the two arguments decreases their sum. -/
+theorem descent (p q : ℕ) (hq : q ≠ 0) : p*p ≠ 2*(q*q) := by
+  intro h
+  have parity := congrArg (· % 2) h
+  rw [Nat.mul_mod, Nat.mul_mod 2, Nat.mod_self, Nat.zero_mul, Nat.zero_mod] at parity
+  have hp : p % 2 = 0 := by
+    by_contra h'
+    rw [show p % 2 = 1 by omega] at parity
+    contradiction
+  let r := p / 2
+  have e : p = 2*r := by unfold r; omega
+  have h' : q*q = 2*(r*r) := by
+    rw [e] at h
+    apply Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2)
+    rw [← h]
+    ac_rfl
+  have hr : r ≠ 0 := by
+    intro k
+    rw [k,Nat.zero_mul,Nat.mul_zero] at h'
+    exact (Nat.mul_ne_zero hq hq) h'
+  exact descent q r hr h'
+termination_by p+q
+decreasing_by omega
+
+/-- A semantic check of the statement, independent of Horn derivability. -/
+theorem irrational_valid : Valid (value irrational.project) :=
+  irrational_meaning.mpr descent
+
+/-! ## Typed input to the projection
+
+A context specifies how to supply one Lean input to a compiled operation.
+Its observation can include a dependent elimination after the guarded arguments.
+-/
+
+structure Inputs (α : Type u) where
+  domain : Domain
+  supply : α → Completion → Completion
+  respect : ∀ u v, domain.agrees u v → ∀ x, supply x u = supply x v
+
+structure Operation (d : Inputs α) (b : β → Completion) (f : α → β) where
+  term : Term
+  run : ∀ x, d.supply x (value term) = b (f x)
+
+namespace Operation
+variable {d : Inputs α} {h : α → β}
+
+/-- Compile the pointwise equation between two Lean functions at one representation. -/
+def compare (p : Operation d b f) (q : Operation d b h) : Query :=
+  ⟨d.domain,p.term,q.term⟩
+
+theorem read (p : Operation d b f) (q : Operation d b h) (hb : Function.Injective b)
+    (k : Valid (value (p.compare q).project)) (x : α) : f x = h x := by
+  have i := d.respect _ _ ((Query.meaning _).mp k) x
+  change d.supply x (value p.term) = d.supply x (value q.term) at i
+  rw [p.run,q.run] at i
+  exact hb i
+
+theorem conclude (p : Operation d b f) (q : Operation d b h) (hb : Function.Injective b)
+    (k : Proves theory (truth (p.compare q).project)) : ∀ x, f x = h x :=
+  p.read q hb ((validity _).mp (k.sound certified))
+
+end Operation
+
+def listInputs (a : α → Completion) : Inputs (List α) where
+  domain := overLists
+  supply xs u := u •ₐ listName a xs
+  respect u v h _ := (lists_iff u v).mp ((Domain.exact overLists u v).mpr h) _
+
+theorem list_injective (ha : Function.Injective a) : Function.Injective (listName a) := by
+  intro xs ys h
+  apply ScottData.LeanVec.cancel ha _ _ _ h
+  have k := congrArg (app (value ScottData.count)) h
+  rw [listName,listName,ScottData.count_at,ScottData.count_at,List.length_map,List.length_map] at k
+  exact ScottData.unique_size k
+
+def Realizer.onList {h : List α → β} (p : Realizer (listName a) b h) :
+    Operation (listInputs a) b h := ⟨p.term,p.run⟩
+
+/-- The index and vector share their length. At length zero there is no input. -/
+abbrev Position (α : Type u) := Σ n, Vector α n × Fin n
+
+def vectorInputs (a : α → Completion) : Inputs (Position α) where
+  domain := overLists
+  supply x u := u •ₐ ScottData.LeanVec.name a x.2.1 •ₐ numeral x.2.2.val
+  respect u v h x := congrArg (app · (numeral x.2.2.val))
+    ((lists_iff u v).mp ((Domain.exact overLists u v).mpr h) _)
+
+def Realizer.index (p : Realizer a b f) :
+    Operation (vectorInputs a) b (fun x => f (x.2.1.get x.2.2)) where
+  term := lookup p.term
+  run x := p.get x.2.1 x.2.2
+
+def Operation.mapInput {h : Position β → γ} (q : Operation (vectorInputs b) c h)
+    (p : Realizer a b f) : Operation (vectorInputs a) c
+      (fun x => h ⟨x.1,x.2.1.map f,x.2.2⟩) where
+  term := q.term ◆ mapList p.term
+  run x := by
+    change value (q.term ◆ mapList p.term) •ₐ _ •ₐ _ = _
+    rw [value_comp,comp_apply,p.vector]
+    exact q.run ⟨x.1,x.2.1.map f,x.2.2⟩
+
+def numberInputs : Inputs (ℕ × ℕ) where
+  domain := overNumbers
+  supply x u := u •ₐ numeral x.1 •ₐ numeral x.2
+  respect u v h x := by
+    have k := (Domain.exact overNumbers u v).mpr h
+    change value (numbers ◆ post numbers) •ₐ u = value (numbers ◆ post numbers) •ₐ v at k
+    rw [value_comp,comp_apply,comp_apply,numbers_iff] at k
+    have m := k x.1
+    rw [post,value_app,vb,vb,numbers_iff] at m
+    exact m x.2
+
+def binaryNat (op : ℕ → ℕ → ℕ) (t : Term)
+    (run : ∀ m n, value t •ₐ numeral m •ₐ numeral n = numeral (op m n)) :
+    Operation numberInputs numeral (fun x => op x.1 x.2) := ⟨t,fun x => run x.1 x.2⟩
+
+def Operation.flip {h : ℕ × ℕ → β} (p : Operation numberInputs b h) :
+    Operation numberInputs b (fun x => h x.swap) where
+  term := C ▹ p.term
+  run x := by
+    change value (C ▹ p.term) •ₐ _ •ₐ _ = _
+    rw [value_app,vc]
+    exact p.run x.swap
+
+theorem maps_read (p : Realizer a b f) (q : Realizer b c g) (hc : Function.Injective c)
+    (h : Valid (value (maps p.term q.term).project)) (xs : List α) :
+    (xs.map f).map g = xs.map (g ∘ f) :=
+  (q.map.comp p.map).onList.read (q.comp p).map.onList (list_injective hc) h xs
+
+theorem vectors_read (p : Realizer a b f) (hb : Function.Injective b)
+    (h : Valid (value (vectors p.term).project)) {n : ℕ} (v : Vector α n) (i : Fin n) :
+    (v.map f).get i = f (v.get i) :=
+  ((Realizer.id b).index.mapInput p).read p.index hb h ⟨n,v,i⟩
+
+theorem list_result (p : Realizer a b f) (q : Realizer b c g) (hc : Function.Injective c)
+    (xs : List α) : (xs.map f).map g = xs.map (g ∘ f) :=
+  (q.map.comp p.map).onList.conclude (q.comp p).map.onList (list_injective hc)
+    (maps_replay p.term q.term) xs
+
+theorem vector_result (p : Realizer a b f) (hb : Function.Injective b)
+    {n : ℕ} (xs : Vector α n) (i : Fin n) : (xs.map f).get i = f (xs.get i) :=
+  ((Realizer.id b).index.mapInput p).conclude p.index hb (vectors_replay p.term) ⟨n,xs,i⟩
+
+theorem sum_result (x y : ℕ) : x + y = y + x :=
+  let p := binaryNat (· + ·) addition read_add
+  p.conclude p.flip (fun _ _ => num_inj) sums_replay (x,y)
 
 end Hstar.Observation.Completion.Projection

@@ -322,6 +322,23 @@ info: 'Hstar.Observation.Completion.Projection.Domain.exact' depends on axioms: 
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Domain.exact
 /--
+info: @Hstar.Observation.Completion.Projection.Operation.conclude : ∀ {α : Type u_1} {β : Type u_2}
+  {b : β → Hstar.Observation.Completion} {f : α → β} {d : Hstar.Observation.Completion.Projection.Inputs α} {h : α → β}
+  (p : Hstar.Observation.Completion.Projection.Operation d b f)
+  (q : Hstar.Observation.Completion.Projection.Operation d b h),
+  Function.Injective b →
+    Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.Projection.theory
+        (Hstar.Observation.Completion.Reflection.Work.truth (p.compare q).project) →
+      ∀ (x : α), f x = h x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Operation.conclude
+/--
+info: 'Hstar.Observation.Completion.Projection.Operation.conclude' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Operation.conclude
+/--
 info: Hstar.Observation.Completion.Projection.Query.meaning : ∀ (q : Hstar.Observation.Completion.Projection.Query),
   Hstar.Observation.Completion.Projection.Valid (Hstar.Observation.Completion.DataTerms.value q.project) ↔
     q.inputs.agrees (Hstar.Observation.Completion.DataTerms.value q.lhs)
@@ -346,6 +363,31 @@ info: 'Hstar.Observation.Completion.Projection.irrational_meaning' depends on ax
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.irrational_meaning
+/--
+info: Hstar.Observation.Completion.Projection.irrational_valid : Hstar.Observation.Completion.Projection.Valid
+  (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.irrational.project)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.irrational_valid
+/--
+info: 'Hstar.Observation.Completion.Projection.irrational_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.irrational_valid
+/--
+info: @Hstar.Observation.Completion.Projection.list_result : ∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3}
+  {a : α → Hstar.Observation.Completion} {b : β → Hstar.Observation.Completion} {c : γ → Hstar.Observation.Completion}
+  {f : α → β} {g : β → γ} (p : Hstar.Observation.Completion.Projection.Realizer a b f)
+  (q : Hstar.Observation.Completion.Projection.Realizer b c g),
+  Function.Injective c → ∀ (xs : List α), List.map g (List.map f xs) = List.map (g ∘ f) xs
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.list_result
+/--
+info: 'Hstar.Observation.Completion.Projection.list_result' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.list_result
 /--
 info: @Hstar.Observation.Completion.Projection.maps_read : ∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3}
   {a : α → Hstar.Observation.Completion} {b : β → Hstar.Observation.Completion} {c : γ → Hstar.Observation.Completion}
@@ -403,6 +445,34 @@ info: 'Hstar.Observation.Completion.Projection.read_same' depends on axioms: [pr
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.read_same
 /--
+info: Hstar.Observation.Completion.Projection.singleton_test : Hstar.Observation.Completion.Projection.Valid
+    (Hstar.Observation.Completion.DataTerms.value
+      {
+          inputs :=
+            Hstar.Observation.Completion.Projection.Domain.bind (Hstar.Term.k.app Hstar.Term.identity)
+              Hstar.Term.identity Hstar.Observation.Completion.Projection.Domain.result,
+          lhs := Hstar.Term.identity, rhs := Hstar.Term.k.app Hstar.Term.identity }.project) ∧
+  ¬Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.Projection.theory
+      (Hstar.Observation.Completion.Reflection.Work.Claim.eq Hstar.Term.identity (Hstar.Term.k.app Hstar.Term.identity))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.singleton_test
+/--
+info: 'Hstar.Observation.Completion.Projection.singleton_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.singleton_test
+/--
+info: Hstar.Observation.Completion.Projection.sum_result : ∀ (x y : ℕ), x + y = y + x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.sum_result
+/--
+info: 'Hstar.Observation.Completion.Projection.sum_result' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.sum_result
+/--
 info: Hstar.Observation.Completion.Projection.sums_meaning : Hstar.Observation.Completion.Projection.Valid
     (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.sums.project) ↔
   ∀ (m n : ℕ), m + n = n + m
@@ -426,6 +496,19 @@ info: 'Hstar.Observation.Completion.Projection.sums_replay' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.sums_replay
+/--
+info: @Hstar.Observation.Completion.Projection.vector_result : ∀ {α : Type u_1} {β : Type u_2}
+  {a : α → Hstar.Observation.Completion} {b : β → Hstar.Observation.Completion} {f : α → β}
+  (p : Hstar.Observation.Completion.Projection.Realizer a b f),
+  Function.Injective b → ∀ {n : ℕ} (xs : Vector α n) (i : Fin n), (Vector.map f xs).get i = f (xs.get i)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.vector_result
+/--
+info: 'Hstar.Observation.Completion.Projection.vector_result' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.vector_result
 /--
 info: @Hstar.Observation.Completion.Projection.vectors_read : ∀ {α : Type u_1} {β : Type u_2}
   {a : α → Hstar.Observation.Completion} {b : β → Hstar.Observation.Completion} {f : α → β}

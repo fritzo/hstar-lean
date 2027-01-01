@@ -51,12 +51,20 @@ def report (label : String) (q control : Query) (d : Option (Deduction (truth q.
   IO.println s!"{label} {n} {sizeReport names q steps} {sizeReport [] q steps}"
   IO.println s!"{label}-casts - {sizeReport names control []} {sizeReport [] control []}"
 
+def program (t : Term) : Realizer id id (app (DataTerms.value t)) :=
+  ⟨t,fun _ => rfl⟩
+
 def main : IO Unit := do
   IO.println s!"rules {theory.length}"
   IO.println "goal steps named-leaves apps extra expanded-leaves apps extra"
   let f := Term.inl
   let g := Term.inr
-  report "lists" (maps f g) (Cast.maps f g) (some (mapComp f g).valid)
-  report "vectors" (vectors f) (Cast.vectors f) (some (getMap f).valid)
-  report "sums" sums Cast.sums (some addComm.valid)
+  let p := program f
+  let q := program g
+  let mapEq := (q.map.comp p.map).onList.compare (q.comp p).map.onList
+  let getEq := ((Realizer.id id).index.mapInput p).compare p.index
+  let add := binaryNat (· + ·) addition read_add
+  report "lists" mapEq (Cast.maps f g) (some (mapComp f g).valid)
+  report "vectors" getEq (Cast.vectors f) (some (getMap f).valid)
+  report "sums" (add.compare add.flip) Cast.sums (some addComm.valid)
   report "sqrt2" irrational Cast.irrational none

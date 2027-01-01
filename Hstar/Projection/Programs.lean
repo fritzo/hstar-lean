@@ -94,8 +94,11 @@ def Realizer.map (p : Realizer a b F) :
     Realizer (listName a) (listName b) (List.map F) where
   term := mapList p.term
   run xs := by
-    rw [listName,read_map,listName,List.map_map,List.map_map]
-    exact congrArg encode (List.map_inj_left.mpr fun x _ => p.run x)
+    rw [listName,read_map,listName]
+    apply congrArg encode
+    induction xs with
+    | nil => rfl
+    | cons x xs ih => simp only [List.map_cons,p.run,ih]
 
 theorem Realizer.vector (p : Realizer a b F) {n : ℕ} (xs : Vector α n) :
     value (mapList p.term) •ₐ ScottData.LeanVec.name a xs =
