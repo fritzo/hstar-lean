@@ -207,8 +207,25 @@ This explains the two validity hypotheses. An untyped program that
 accepts the original must behave the same after replacing its input
 with an equal one. It cannot also diagnose this type error from those
 inputs alone. Check validity before merging or retain a separate witness.
-A translation of general Lean provability must still justify transport
-and the source congruence assumptions.
+There is a precise issue even when both calls are valid. Lean's
+heterogeneous equality (`HEq`) relates values across types. At fixed
+universe levels, its preservation by arbitrary dependent application
+is equivalent to the following principle. If two dependent function
+types over the same domain are equal and inhabited, then their output
+families are equal. [happ_iff](../Hstar/KernelQuote/Subtype.lean) proves
+the equivalence. Whether to assume either side is a separate question.
+
+For computational sharing we instead compare values **within a type**.
+The [Boolean subtype example](../scripts/kernel_quote.lean) inspects
+constructor applications and an explicit transport wrapper. It proposes
+a bit and a proof that the original value projects to that bit. Kernel
+replay checks this claim at the requested subtype before returning the
+literal. The predicates constantly `True` and constantly `True ∧ True`
+produce identical restriction syntax by computation. The kernel still
+rejects an unchanged constructor at the other type, and rejects false
+with a bogus proof of membership in the true-only subtype. This is
+a checked example for those expression forms. It does not justify a
+global congruence for arbitrary Lean expressions.
 
 ## How binding works
 
@@ -257,6 +274,7 @@ can keep only the selected answers.
 ```sh
 lake build Hstar.KernelRun.Uniform Hstar.KernelRun.Accelerate Hstar.Diffusion.LeafEdit
 lake build Hstar.KernelRun.LeanEquality Hstar.KernelRun.Trials Hstar.KernelQuote.Boolean
+lake build Hstar.KernelRun.Exclusion
 lake env lean scripts/kernel_quote.lean
 ```
 
@@ -264,7 +282,8 @@ The script replays a polymorphic list proof and the proof of
 `Native.checks_itself`. It checks binder renaming, distinguishes the
 two projections, rejects malformed inputs and tests the machine
 compiler separately on a two-state program. It also exercises application
-cuts, proof transport and [short function literals](kernel-literals.md).
+cuts, proof transport, [short function literals](kernel-literals.md)
+and [proof-controlled exclusion](kernel-literals.md#compiling-from-evidence-of-exclusion).
 
 The transport uses a leaf for composition and carries quoted data trees
 directly. The permissive reader for raw combinators is shared with the

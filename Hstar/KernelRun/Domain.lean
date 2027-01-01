@@ -94,17 +94,28 @@ theorem EffectiveTerms.quote (hf : EffectiveTerms f) :
     EffectiveTerms fun n => Q (Transport.code (f n)) :=
   (quoted_pr.to_comp.comp hf).of_eq fun n => by simp only [Function.comp_apply,decode_encodeSyntax]; rfl
 
-theorem EffectiveTerms.equations (hf : EffectiveTerms f) (hg : EffectiveTerms g)
-    (l : List Native.Law) : REPred fun n => Proves (Native.base l) (.eq (f n) (g n)) := by
+private theorem EffectiveTerms.binary (hf : EffectiveTerms f) (hg : EffectiveTerms g)
+    (l : List Native.Law) (rel : Term → Term → Claim) (tag : ℕ)
+    (form : ∀ x y, Native.fact (rel x y) = Native.binary tag (Transport.code x) (Transport.code y)) :
+    REPred fun n => Proves (Native.base l) (rel (f n) (g n)) := by
   have pair {a b : ℕ → QuotedTree} (i : EffectiveTerms fun n => Q (a n))
       (j : EffectiveTerms fun n => Q (b n)) :
       EffectiveTerms fun n => Q (.node (a n) (b n)) := ((fixed .quotedNode).ap i).ap j
-  have q : EffectiveTerms fun n => Q (Native.evidence (.eq (f n) (g n))) :=
-    pair (a := fun _ => .leaf) (fixed _) (pair (a := fun _ => TreeCode.nat 0) (fixed _)
+  have q : EffectiveTerms fun n => Q (Native.evidence (rel (f n) (g n))) := by
+    simp only [Native.evidence,form]
+    exact pair (a := fun _ => .leaf) (fixed _) (pair (a := fun _ => TreeCode.nat tag) (fixed _)
       (pair (a := Transport.code ∘ f) (b := Transport.code ∘ g) hf.quote hg.quote))
   have i : Head.rules ⊆ Head.rules := List.Subset.refl _
   refine ((fixed (search (Horn.checker (Native.compile l)).check)).ap q).live.of_eq fun n => ?_
   exact (Head.exact i Head.certified _).symm.trans (Native.search i Head.certified l _)
+
+theorem EffectiveTerms.equations (hf : EffectiveTerms f) (hg : EffectiveTerms g)
+    (l : List Native.Law) : REPred fun n => Proves (Native.base l) (.eq (f n) (g n)) :=
+  hf.binary hg l .eq 0 fun _ _ => rfl
+
+theorem EffectiveTerms.separations (hf : EffectiveTerms f) (hg : EffectiveTerms g)
+    (l : List Native.Law) : REPred fun n => Proves (Native.base l) (.nle (f n) (g n)) :=
+  hf.binary hg l .nle 2 fun _ _ => rfl
 
 /-! ## One uniform program for an enumerable family of finite domains -/
 
@@ -139,16 +150,12 @@ theorem restrictor_at (machines n : Term) :
   simp only [restrictor,app_value,Expr.denote_closeFin,Expr.eval_bindFin_apply,Algebra.eval]
   rfl
 
-theorem uniform (h : ∀ x, REPred fun n => D n x) :
-    ∃ u : Term, Represents A D (fun n => u ▹ numTerm n) := by
-  classical
+open Classical in
+theorem tests_exist (h : ∀ x, REPred fun n => D n x) :
+    ∃ m : Term, ∀ n x, val (tests m ▹ numTerm n ▹ A.lit x) = if D n x then val I else ⊥ := by
   choose c k using fun x => normalized_machine (h x)
   let machines := A.tab fun x => termOf (compile (c x))
-  refine ⟨restrictor A machines,fun n => ?_⟩
-  change Observation.Completion.embed (val (restrictor A machines ▹ numTerm n)) = _
-  rw [restrictor_at]
-  apply A.guard_eq
-  intro x
+  refine ⟨machines,fun n x => ?_⟩
   have run : val machines ◇ val (A.lit x) = compile (c x) := by
     rw [← denote_termOf (compile (c x))]
     exact Observation.Completion.embedding.injective
@@ -162,6 +169,15 @@ theorem uniform (h : ∀ x, REPred fun n => D n x) :
   split
   · next a => rw [(k x n).1 a,k_apply]
   next a => rw [(k x n).2 a,bot_apply,bot_apply]
+
+theorem uniform (h : ∀ x, REPred fun n => D n x) :
+    ∃ u : Term, Represents A D (fun n => u ▹ numTerm n) := by
+  classical
+  obtain ⟨m,k⟩ := tests_exist A D h
+  refine ⟨restrictor A m,fun n => ?_⟩
+  change Observation.Completion.embed (val (restrictor A m ▹ numTerm n)) = _
+  rw [restrictor_at]
+  exact A.guard_eq (D n) _ (k n)
 
 theorem program_iff :
     (∃ r, EffectiveTerms r ∧ Represents A D r) ↔ ∀ x, REPred fun n => D n x := by
@@ -180,34 +196,90 @@ def Exact (s : Bundle) (r : ℕ → Term) :=
   ∀ n f g, Proves s (.eq (r n ▹ f) (r n ▹ g)) ↔
     ∀ x, D n x → Proves s (.eq (f ▹ A.lit x) (g ▹ A.lit x))
 
+/-- A proof of ordinary application at every valid call. -/
+def Calls (s : Bundle) (r : ℕ → Term) :=
+  ∀ n x, D n x → ∀ f, Proves s (.eq (r n ▹ f ▹ A.lit x) (f ▹ A.lit x))
+
+/-- Lift derivable branch equations and preserve calls semantically.
+Nothing is prescribed at an excluded call. -/
+structure Bounds (s : Bundle) (r : ℕ → Term) : Prop where
+  lift : ∀ n f g, (∀ x, D n x → Proves s (.eq (f ▹ A.lit x) (g ▹ A.lit x))) →
+    Proves s (.eq (r n ▹ f) (r n ▹ g))
+  read : ∀ n x, D n x → ∀ f, value (r n ▹ f ▹ A.lit x) = value (f ▹ A.lit x)
+
+variable {s : Bundle} {r : ℕ → Term}
+
+/-- Neither implementation needs to return anything at an excluded input.
+Both semantic equality and derivability coincide with dependent equality. -/
+theorem Bounds.literals (i : Spine.rules ⊆ s) (j : Certified s) (b : Bounds A D s r)
+    {β : α → Type} (B : ∀ x, Cases (β x)) (n : ℕ) (f g : Term)
+    (p q : ∀ x, D n x → β x)
+    (u : ∀ x h, Reduces (f ▹ A.lit x) ((B x).lit (p x h)))
+    (v : ∀ x h, Reduces (g ▹ A.lit x) ((B x).lit (q x h))) :
+    (Proves s (.eq (r n ▹ f) (r n ▹ g)) ↔ p = q) ∧
+    (value (r n ▹ f) = value (r n ▹ g) ↔ p = q) := by
+  have read : value (r n ▹ f) = value (r n ▹ g) → p = q := by
+    intro h
+    funext x a
+    have e : value (f ▹ A.lit x) = value (g ▹ A.lit x) := by
+      rw [← b.read n x a f,← b.read n x a g,value_app,h,← value_app]
+    have l : value _ = value _ := (Spine.reduce i (u x a)).sound j
+    have k : value _ = value _ := (Spine.reduce i (v x a)).sound j
+    exact ((B x).order ..).mp (l.symm.trans (e.trans k)).le
+  have lift : p = q → Proves s (.eq (r n ▹ f) (r n ▹ g)) := by
+    rintro rfl
+    exact b.lift n f g fun x h => .trans (Spine.reduce i (u x h)) (.symm (Spine.reduce i (v x h)))
+  exact ⟨⟨fun h => read (h.sound j),lift⟩,⟨read,fun h => (lift h).sound j⟩⟩
+
 variable (l : List Native.Law) (i : Spine.rules ⊆ Native.base l)
+
+private def pulse (x y : α) := let _ := A.decEq; Cases.bool.lit (decide (y = x))
+private def off (_ : α) := Cases.bool.lit false
+
+/-- Only one equality per input is needed for the lower bound. -/
+private def Detects (s : Bundle) (r : ℕ → Term) :=
+  ∀ n x, Proves s (.eq (r n ▹ A.tab (pulse A x)) (r n ▹ A.tab off)) ↔ ¬ D n x
+
+private theorem Bounds.detects (i : Spine.rules ⊆ s) (j : Certified s) (b : Bounds A D s r) :
+    Detects A D s r := by
+  let _ := A.decEq
+  intro n x
+  rw [(Bounds.literals A D i j b (fun _ => Cases.bool) n (A.tab (pulse A x)) (A.tab off)
+    (fun y _ => decide (y = x)) (fun _ _ => false) (fun y _ => A.run (pulse A x) y)
+    (fun y _ => A.run off y)).1]
+  exact ⟨fun e a => by simpa using congrFun (congrFun e x) a,
+    fun k => funext fun y => funext fun a => decide_eq_false fun e => k (e ▸ a)⟩
+
+private theorem excluded_re (eff : EffectiveTerms r) (b : Detects A D (Native.base l) r) (x : α) :
+    REPred fun n => ¬ D n x :=
+  ((eff.ap (fixed (A.tab (pulse A x)))).equations (eff.ap (fixed (A.tab off))) l).of_eq
+    fun n => b n x
+
+include i in
+theorem Bounds.negative (j : Certified (Native.base l)) (eff : EffectiveTerms r)
+    (b : Bounds A D (Native.base l) r) : ∀ x, REPred fun n => ¬ D n x :=
+  excluded_re A D l eff (Bounds.detects A D i j b)
 
 include i in
 /-- Even without any prescribed denotation, agreement with the branch
 equations makes nonmembership semidecidable. -/
-theorem negative (j : Certified (Native.base l)) {r : ℕ → Term}
-    (eff : EffectiveTerms r) (ex : Exact A D (Native.base l) r) (x : α) :
-    REPred fun n => ¬ D n x := by
+theorem negative (j : Certified (Native.base l)) (eff : EffectiveTerms r)
+    (ex : Exact A D (Native.base l) r) : ∀ x, REPred fun n => ¬ D n x := by
   let _ := A.decEq
-  let pulse := fun a => Cases.bool.lit (decide (a = x))
-  let off := fun _ : α => Cases.bool.lit false
-  refine ((eff.ap (fixed (A.tab pulse))).equations (eff.ap (fixed (A.tab off))) l).of_eq fun n => ?_
+  apply excluded_re A D l eff
+  intro n x
   rw [ex]
-  have h (a : α) : Proves (Native.base l) (.eq (A.tab pulse ▹ A.lit a)
-      (A.tab off ▹ A.lit a)) ↔ a ≠ x := by
-    have p := Spine.reduce i (A.run pulse a)
-    have q := Spine.reduce i (A.run off a)
-    constructor
-    · intro k e
-      have m := (Proves.trans (.symm p) (.trans k q)).sound j
-      have bad := (Cases.bool.order (decide (a = x)) false).mp (Eq.le m)
-      simp [e] at bad
-    intro d
-    have same : pulse a = off a := by simp [pulse,off,d]
-    rw [same] at p
-    exact .trans p (.symm q)
-  simp only [h]
-  exact ⟨fun k a => k x a rfl,fun k y a eq => k (eq ▸ a)⟩
+  constructor
+  · intro h a
+    have d := (Cases.bool.signed i j (decide (x = x)) false).mpr (by simp)
+    have e := Proves.trans (.symm (Spine.reduce i (A.run (pulse A x) x)))
+      (.trans (h x a) (Spine.reduce i (A.run off x)))
+    exact d.sound j (Eq.le (e.sound j))
+  intro no y a
+  have e : pulse A x y = off y := by simp [pulse,off,show y ≠ x from fun h => no (h ▸ a)]
+  have h := Spine.reduce i (A.run (pulse A x) y)
+  rw [e] at h
+  exact .trans h (.symm (Spine.reduce i (A.run off y)))
 
 include A in
 /-- A computable bit per input suffices for any choice of output depending
@@ -228,21 +300,54 @@ private theorem specialize (h : ∀ x, ComputablePred fun n => D n x)
   exact congrArg out (funext fun x => by simp [fill,A.covers x])
 
 include i in
+private theorem target_ok :
+    Exact A D (Native.base l) (fun n => target A (D n)) ∧
+    Calls A D (Native.base l) (fun n => target A (D n)) := by
+  classical
+  constructor
+  · intro n f g
+    refine ((A.subtype (D n)).restrict_proved i f g).trans ?_
+    exact ⟨fun k x a => k ⟨x,a⟩,fun k x => k x.val x.property⟩
+  intro n x d f
+  exact Spine.reduce i ((A.subtype (D n)).restrict_apply f ⟨x,d⟩)
+
+include i in
 /-- Exact proof-level erasure and executable positive observation together
 cost precisely decidability, even for a single optional input. -/
 theorem compiler_iff (j : Certified (Native.base l)) :
     (∃ r, EffectiveTerms r ∧ Represents A D r ∧ Exact A D (Native.base l) r) ↔
       ∀ x, ComputablePred fun n => D n x := by
-  classical
   constructor
   · rintro ⟨r,eff,rep,ex⟩ x
     exact ComputablePred.computable_iff_re_compl_re'.mpr
       ⟨positive A D eff rep x,negative A D l i j eff ex x⟩
+  exact fun h => ⟨_,specialize A D h (encodeTerm ∘ target A),fun _ => rfl,(target_ok A D l i).1⟩
+
+include i in
+/-- Even with arbitrary padding, lifting equations and proving application
+together force decidability. One signed comparison per input suffices. -/
+theorem calls_iff (j : Certified (Native.base l)) :
+    (∃ r, EffectiveTerms r ∧ Bounds A D (Native.base l) r ∧ Calls A D (Native.base l) r) ↔
+      ∀ x, ComputablePred fun n => D n x := by
+  constructor
+  · rintro ⟨r,eff,b,c⟩ x
+    have eq := Bounds.detects A D i j b
+    refine ComputablePred.computable_iff_re_compl_re'.mpr ⟨?_,excluded_re A D l eff eq x⟩
+    refine ((eff.ap (fixed (A.tab (pulse A x)))).separations (eff.ap (fixed (A.tab off))) l).of_eq
+      fun n => ?_
+    constructor
+    · exact fun sep => by_contra fun no => sep.sound j (Eq.le (((eq n x).mpr no).sound j))
+    intro d
+    let _ := A.decEq
+    have sep : Proves (Native.base l) (.nle (pulse A x x) (off x)) :=
+      (Cases.bool.signed i j (decide (x = x)) false).mpr (by simp)
+    exact Spine.lift i (z := A.lit x) (.nle sep
+      (.symm (.trans (c n x d _) (Spine.reduce i (A.run (pulse A x) x))))
+      (.symm (.trans (c n x d _) (Spine.reduce i (A.run off x)))))
   intro h
-  refine ⟨fun n => target A (D n),specialize A D h (encodeTerm ∘ target A),fun _ => rfl,?_⟩
-  intro n f g
-  refine ((A.subtype (D n)).restrict_proved i f g).trans ?_
-  exact ⟨fun k x a => k ⟨x,a⟩,fun k x => k x.val x.property⟩
+  obtain ⟨ex,c⟩ := target_ok A D l i
+  exact ⟨_,specialize A D h (encodeTerm ∘ target A),
+    ⟨fun n f g => (ex n f g).mpr,fun n x d f => (c n x d f).sound j⟩,c⟩
 
 /-! ## One missing argument suffices -/
 

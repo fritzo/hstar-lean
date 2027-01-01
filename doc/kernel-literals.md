@@ -49,6 +49,112 @@ not measure saturation.
 | Disjunction with true | 8 | `K K` | 1 |
 | Negation | 11 | Table | 11 |
 
+## Which inputs can disappear?
+
+A subtype can share its parent’s data literals. A function may still
+need to remember which inputs are possible. [Cases.subtype](../Hstar/KernelQuote/Subtype.lean)
+drops the predicate and its proof from each value. Its case tree fills
+excluded branches with divergence (`BOT`). On the true-only Boolean
+subtype, projection and constant true are equal. On all Booleans they
+differ. Sharing both function representations across these types would
+equate true and false (`cannot_share_both`).
+
+Write `r(P)` for the restriction to predicate `P` on a finite case type.
+The order of these programs is exactly implication of predicates
+(`subtype_order`). This compares the entire untyped programs.
+Applying two restrictions in succession computes intersection.
+In any sound theory containing the four [separation rules](self-checking-rules.md),
+we get both signs of inclusion.
+
+* `subtype_inclusion` tests inclusion of `P` in `Q` by the single equation
+  `r(P) (r(Q) (K I)) = r(P) (K I)`. Here `K I` returns identity.
+* `subtype_negative` derives negative order between the restrictions
+  exactly when some input belongs to `P` alone.
+
+### Recovering inputs from an equality
+
+Start instead with an equivalence on all tables over a finite input type.
+Each input can have a different output type. Two sets of calls answer
+different questions in [Exclusion](../Hstar/KernelRun/Exclusion.lean).
+
+* **Needed to decode.** An input is needed if changing only that answer
+  can change the class. A set of calls determines the class exactly when
+  it includes all needed inputs (`minimal`). Change the omitted entries
+  one by one. None of those changes can leave the class.
+* **Safe to expose.** Retain a varying answer if every pair of equivalent
+  tables agrees there. Constant answers carry no distinguishing information.
+  Every retained call is needed. The converse can fail. To recover the
+  parity of two Boolean answers we need both, yet either answer can change
+  while parity stays fixed.
+
+The sets coincide if equality survives every transformation that uses
+the input and just its own answer. For if an identified change at an input
+could cross a class boundary elsewhere, a transformation could reproduce
+that change there and fix every other answer. This would break equality.
+In fact this stability is equivalent to equality being exactly agreement
+on retained calls (`pointwise_iff`). Compare the [general decoder](#when-do-the-calls-suffice).
+
+### Compiling from evidence of exclusion
+
+A compiler can erase a branch as soon as it finds a proof that the
+branch is irrelevant. Pick two tables differing only there, when possible.
+For a pointwise equivalence, any such pair suffices (`discarded`).
+This test uses equality in the **source**. Failing to find a proof
+never counts as a refutation.
+
+Let `t x` converge exactly for excluded inputs `x`. Before tabulating an
+implementation `f`, change its answer to `DIV (t x) ⊔ f x`. Here `⊔` is
+nondeterministic join and `DIV` maps divergence to itself and any success
+to maximal information (`TOP`). We use the nine computation rules plus
+one certified two-variable law, `p ≰ BOT` implies `DIV p ⊔ y = TOP`.
+On excluded branches both sides become `TOP`. On remaining branches
+one can lift an equality under the common join without proving the test
+diverges. The latter fact is only needed semantically to read the answer.
+
+**Scope of `realizes_iff`.** Fix finite case representations for the input
+and each output. Vary the source relation with a natural parameter. Require
+one finite program that accepts any implementation reducing correctly on
+retained calls. Equality of the resulting behaviors and equality proved
+by the ten rules must each coincide with the source relation. This is
+possible exactly for pointwise equivalences with semidecidable equality
+in the parameter for every fixed table pair. Semidecidable means a search
+can recognize every yes answer and need never terminate on a no answer.
+The result holds in every sound finite extension of these rules.
+
+### Which proofs can the compiler supply?
+
+The distinction between computing a call and proving its equation is
+essential. In [Domain](../Hstar/KernelRun/Domain.lean), the domain varies
+with the parameter on a fixed finite input type. Conditions are per input.
+
+| Uniform requirement | Exact condition |
+| --- | --- |
+| Implement the whole `BOT`-padded restriction semantically (`program_iff`) | Membership semidecidable |
+| Preserve valid calls semantically and lift provable branch equations (`Exclusion.bounds_iff`) | Exclusion semidecidable |
+| Also prove every valid call equation, allowing arbitrary padding (`calls_iff`) | Membership decidable |
+| Implement `BOT` padding and preserve and reflect derivability of branch equations (`compiler_iff`) | Membership decidable |
+
+The first two constructions give one closed program. The last two
+characterize computable generation of finite terms. For the last two
+any sound finite native theory containing the four separation rules
+suffices. The second uses the ten rules. The lower bounds use enumeration
+of actual Horn proofs without a size bound. Compare a table true at one
+input alone with constant false. Their equality detects exclusion.
+Proving the two calls when that input is present gives negative order
+between the tables. Searching for both signs decides membership.
+
+For example, admit true always and false just when a machine halts.
+Even one fixed pair of functions, identity and constant true, yields
+a true restricted equation missed by each sound finite native theory
+(`missed`). The machine can depend on the theory and compiler. This
+does not exhibit an untranslatable Lean proof.
+
+The [checked example](../scripts/kernel_quote.lean) `Example.self`
+instead excludes false exactly when the ten rules prove a supplied claim.
+The same theory proves the restricted functions equal exactly when it
+proves the claim. Equality of behavior has the same criterion. This
+example uses the general theorem database, with no efficiency claim.
+
 ## When do the calls suffice?
 
 [Trials.recoverable](../Hstar/KernelRun/Trials.lean) connects this

@@ -96,14 +96,17 @@ before growing again. Compare the first budget at which common goals
 appear, intermediate classes, merges, time and memory. [Proof width](narrow-proofs.md)
 and syntax size guide experiments. Full saturation tests their value.
 
-**Current limit.** A general class can retain all provably equal spellings
-behind one reserved argument. Computing it may require proof search.
-[Finite calls](kernel-literals.md#when-do-the-calls-suffice) can replace
-that search when their answers distinguish the classes. Even all numeral
-calls can miss distinctions required by provable equality.
+**Current limit.** For [finite tables](kernel-literals.md#which-inputs-can-disappear),
+we know which answers are needed to recover an equality class and which
+can safely be exposed. They coincide for equality stable under arbitrary
+pointwise processing. Searching for proofs that individual inputs can
+be erased then suffices to compile equality. [Proving every valid call](kernel-literals.md#which-proofs-can-the-compiler-supply)
+as well forces decidable membership, even with arbitrary behavior on
+excluded inputs. This concerns a uniform compiler across varying domains.
 
-**Next question.** Can a compiler infer where transport is needed?
-Try a dependent application in which two equal inputs give different
-kernel types. Share the computation, recover a proof at the requested
-type and isolate the smallest residual quotation. Require a derivation
-for each new program equation used in an export.
+**Next question.** Can the compiler prove calls when the source supplies
+evidence of membership? Try a single finite subtype with independent
+searches for membership and exclusion. Let both searches remain silent
+on unresolved inputs. Seek one reusable certificate that the searches
+cannot both succeed, and use it to export a call equation without
+keeping the membership proof in the data literal.

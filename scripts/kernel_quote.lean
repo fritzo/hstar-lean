@@ -1,7 +1,7 @@
 import Hstar.Diffusion.LeafEdit
 import Hstar.KernelRun.Uniform
 import Hstar.KernelRun.LeanEquality
-import Hstar.KernelQuote.Subtype
+import Hstar.KernelRun.Exclusion
 import Hstar.KernelRun.Accelerate
 import Hstar.Oracle.SpineSK
 import Lean
@@ -283,5 +283,56 @@ theorem pq : P = Q := funext fun _ => duplicateTrue
   unless erase env r (mk r true refl) == some K do throwError "lost singleton"
   if (erase env r (mk r false refl)).isSome then throwError "dropped an invalid proof"
   IO.println "subtypes share both Boolean literals, with transport and rejection checked"
+
+/-! ## When do the raw answers suffice? -/
+
+open Hstar.KernelRun.Domain
+
+-- Parity requires both answers, yet neither is invariant on its own.
+def parity (p : Bool → Bool) := p true ^^ p false
+
+example (x : Bool) : needed (fun p q => parity p = parity q) x ∧
+    ¬ retained (fun p q => parity p = parity q) x := by
+  constructor
+  · refine ⟨fun y => decide (y = x),fun _ => false,fun y d => by simp [d],?_⟩
+    cases x <;> decide
+  exact fun h => Bool.false_ne_true (h.2 (fun _ => false) (fun _ => true) rfl)
+
+/-- Exclude false precisely when the ten rules prove the supplied claim. -/
+def domainTest (p : Claim) : Hstar.Term := Cases.bool.tab fun b =>
+  if b then .bottom else Hstar.ExprQuotient.matchTerm (Native.evidence p) ▹
+    Native.theorems Exclusion.laws
+
+def restrictBy (p : Claim) := Exclusion.restrict Cases.bool (domainTest p)
+
+open Hstar.Observation.Completion.DataTerms (value value_app)
+
+theorem self (p : Claim) :
+    let s := Native.base Exclusion.laws
+    (Proves s (.eq (restrictBy p ▹ I) (restrictBy p ▹ (K ▹ K))) ↔ Proves s p) ∧
+    (value (restrictBy p ▹ I) = value (restrictBy p ▹ (K ▹ K)) ↔ Proves s p) := by
+  let s := Native.base Exclusion.laws
+  have inc : s ⊆ s := List.Subset.refl _
+  have hd := Exclusion.head inc
+  have j := Exclusion.certified
+  let D := fun (_ : ℕ) b => b = true ∨ ¬ Proves s p
+  have bounds : Bounds Cases.bool D s (fun _ => restrictBy p) := by
+    apply Exclusion.bounds Cases.bool D inc j (t := fun _ => domainTest p) (fun _ => .refl)
+    intro n b
+    rw [← Head.nonzero,Claim.True,domainTest,value_app,Cases.branch]
+    cases b
+    · simpa only [D,Bool.false_eq_true,ite_false,false_or,not_not,Claim.True] using
+        ((Head.nonzero _).trans ((Head.exact hd j _).symm.trans
+          (Native.self Exclusion.laws hd j p)))
+    simp [D]
+  have agree : (fun b (_ : D 0 b) => b) = (fun _ _ => true) ↔ Proves s p := by
+    constructor
+    · intro h
+      exact by_contra fun no => Bool.false_ne_true (congrFun (congrFun h false) (.inr no))
+    exact fun a => funext fun _ => funext fun h => h.resolve_right (not_not.mpr a)
+  have eq := Bounds.literals Cases.bool D (Head.basic hd) j bounds (fun _ => Cases.bool)
+    0 I (K ▹ K) (fun x _ => x) (fun _ _ => true) (fun _ _ => identity_apply _)
+    (fun _ _ => .single (.k ..))
+  exact ⟨eq.1.trans agree,eq.2.trans agree⟩
 
 end Example
