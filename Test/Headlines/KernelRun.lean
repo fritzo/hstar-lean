@@ -3,6 +3,7 @@ module
 import Hstar.KernelRun.Accelerate
 import Hstar.KernelRun.Atoms
 import Hstar.KernelRun.Compiler
+import Hstar.KernelRun.Domain
 import Hstar.KernelRun.Erasure
 import Hstar.KernelRun.Index
 import Hstar.KernelRun.Laws
@@ -397,6 +398,115 @@ info: 'Hstar.KernelRun.Reg.atInput_spec' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms Hstar.KernelRun.Reg.atInput_spec
+
+/-! ## Hstar.KernelRun.Domain -/
+
+/--
+info: @Hstar.KernelRun.Domain.EffectiveTerms.equations : ∀ {f g : ℕ → Hstar.Term},
+  Hstar.KernelRun.Domain.EffectiveTerms f →
+    Hstar.KernelRun.Domain.EffectiveTerms g →
+      ∀ (l : List Hstar.KernelRun.Native.Law),
+        REPred fun n =>
+          Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+            (Hstar.Observation.Completion.Reflection.Work.Claim.eq (f n) (g n))
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Domain.EffectiveTerms.equations
+/--
+info: 'Hstar.KernelRun.Domain.EffectiveTerms.equations' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Domain.EffectiveTerms.equations
+/--
+info: @Hstar.KernelRun.Domain.compiler_iff : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α) (D : ℕ → α → Prop)
+  (l : List Hstar.KernelRun.Native.Law),
+  Hstar.Observation.Completion.Reflection.Work.Spine.rules ⊆ Hstar.KernelRun.Native.base l →
+    Hstar.Observation.Completion.Reflection.Work.Certified (Hstar.KernelRun.Native.base l) →
+      ((∃ r,
+          Hstar.KernelRun.Domain.EffectiveTerms r ∧
+            Hstar.KernelRun.Domain.Represents A D r ∧
+              Hstar.KernelRun.Domain.Exact A D (Hstar.KernelRun.Native.base l) r) ↔
+        ∀ (x : α), ComputablePred fun n => D n x)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Domain.compiler_iff
+/--
+info: 'Hstar.KernelRun.Domain.compiler_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Domain.compiler_iff
+/--
+info: Hstar.KernelRun.Domain.missed : ∀ (l : List Hstar.KernelRun.Native.Law),
+  Hstar.Observation.Completion.Reflection.Work.Certified (Hstar.KernelRun.Native.base l) →
+    ∀ {r : ℕ → Hstar.Term},
+      Hstar.KernelRun.Domain.EffectiveTerms r →
+        Hstar.KernelRun.Domain.Represents Hstar.KernelQuote.Cases.bool Hstar.KernelRun.Domain.optional r →
+          ∃ n,
+            Hstar.Observation.Completion.DataTerms.value ((r n).app Hstar.Term.identity) =
+                Hstar.Observation.Completion.DataTerms.value ((r n).app (Hstar.Term.k.app Hstar.Term.k)) ∧
+              ¬Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+                  (Hstar.Observation.Completion.Reflection.Work.Claim.eq ((r n).app Hstar.Term.identity)
+                    ((r n).app (Hstar.Term.k.app Hstar.Term.k)))
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Domain.missed
+/--
+info: 'Hstar.KernelRun.Domain.missed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Domain.missed
+/--
+info: @Hstar.KernelRun.Domain.negative : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α) (D : ℕ → α → Prop)
+  (l : List Hstar.KernelRun.Native.Law),
+  Hstar.Observation.Completion.Reflection.Work.Spine.rules ⊆ Hstar.KernelRun.Native.base l →
+    Hstar.Observation.Completion.Reflection.Work.Certified (Hstar.KernelRun.Native.base l) →
+      ∀ {r : ℕ → Hstar.Term},
+        Hstar.KernelRun.Domain.EffectiveTerms r →
+          Hstar.KernelRun.Domain.Exact A D (Hstar.KernelRun.Native.base l) r → ∀ (x : α), REPred fun n => ¬D n x
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Domain.negative
+/--
+info: 'Hstar.KernelRun.Domain.negative' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Domain.negative
+/--
+info: Hstar.KernelRun.Domain.optional_program : ∃ u,
+  Hstar.KernelRun.Domain.Represents Hstar.KernelQuote.Cases.bool Hstar.KernelRun.Domain.optional fun n =>
+    u.app (Hstar.PartrecCompiler.numTerm n)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Domain.optional_program
+/--
+info: 'Hstar.KernelRun.Domain.optional_program' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Domain.optional_program
+/--
+info: @Hstar.KernelRun.Domain.program_iff : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α) (D : ℕ → α → Prop),
+  (∃ r, Hstar.KernelRun.Domain.EffectiveTerms r ∧ Hstar.KernelRun.Domain.Represents A D r) ↔
+    ∀ (x : α), REPred fun n => D n x
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Domain.program_iff
+/--
+info: 'Hstar.KernelRun.Domain.program_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Domain.program_iff
+/--
+info: @Hstar.KernelRun.Domain.uniform : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α) (D : ℕ → α → Prop),
+  (∀ (x : α), REPred fun n => D n x) →
+    ∃ u, Hstar.KernelRun.Domain.Represents A D fun n => u.app (Hstar.PartrecCompiler.numTerm n)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Domain.uniform
+/--
+info: 'Hstar.KernelRun.Domain.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Domain.uniform
 
 /-! ## Hstar.KernelRun.Erasure -/
 
