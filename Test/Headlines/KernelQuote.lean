@@ -1,6 +1,7 @@
 module
 
 import Hstar.KernelQuote.Boolean
+import Hstar.KernelQuote.Cases
 import Hstar.KernelQuote.Classifier
 import Hstar.KernelQuote.Codec
 import Hstar.KernelQuote.Context
@@ -101,6 +102,111 @@ info: 'Hstar.KernelQuote.Boolean.realize' depends on axioms: [propext, Classical
 -/
 #guard_msgs in
 #print axioms Hstar.KernelQuote.Boolean.realize
+
+/-! ## Hstar.KernelQuote.Cases -/
+
+/--
+info: @Hstar.KernelQuote.Cases.apply : ∀ {ι : Type} (D : Hstar.KernelQuote.Cases ι) {γ : ι → Sort u_1}
+  (q : (x : ι) → γ x → Hstar.Term) (f : (x : ι) → γ x) (x : ι), Hstar.Reduces ((D.arrow q f).app (D.lit x)) (q x (f x))
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Cases.apply
+/--
+info: 'Hstar.KernelQuote.Cases.apply' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Cases.apply
+/--
+info: @Hstar.KernelQuote.Cases.exists_iff : ∀ {α : Type}, Nonempty (Hstar.KernelQuote.Cases α) ↔ Finite α
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Cases.exists_iff
+/--
+info: 'Hstar.KernelQuote.Cases.exists_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Cases.exists_iff
+/--
+info: @Hstar.KernelQuote.Cases.proved : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α)
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Spine.rules ⊆ s →
+    Hstar.KernelQuote.Nontrivial s →
+      ∀ (x y : α),
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.Claim.eq (A.lit x) (A.lit y)) ↔
+          x = y
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Cases.proved
+/--
+info: 'Hstar.KernelQuote.Cases.proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Cases.proved
+/--
+info: @Hstar.KernelQuote.Cases.restrict_eq : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α) (f g : Hstar.Term),
+  Hstar.Observation.Completion.DataTerms.value (A.restrict.app f) =
+      Hstar.Observation.Completion.DataTerms.value (A.restrict.app g) ↔
+    ∀ (x : α),
+      Hstar.Observation.Completion.DataTerms.value (f.app (A.lit x)) =
+        Hstar.Observation.Completion.DataTerms.value (g.app (A.lit x))
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Cases.restrict_eq
+/--
+info: 'Hstar.KernelQuote.Cases.restrict_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Cases.restrict_eq
+/--
+info: @Hstar.KernelQuote.Cases.restrict_proved : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α)
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Spine.rules ⊆ s →
+    ∀ (f g : Hstar.Term),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+          (Hstar.Observation.Completion.Reflection.Work.Claim.eq (A.restrict.app f) (A.restrict.app g)) ↔
+        ∀ (x : α),
+          Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.Claim.eq (f.app (A.lit x)) (g.app (A.lit x)))
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Cases.restrict_proved
+/--
+info: 'Hstar.KernelQuote.Cases.restrict_proved' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Cases.restrict_proved
+/--
+info: @Hstar.KernelQuote.Cases.scan_run : ∀ {ι : Type} {β : ι → Type} (D : Hstar.KernelQuote.Cases ι)
+  (B : (x : ι) → Hstar.KernelQuote.Cases (β x)) [inst : DecidableEq ι] {δ : Type} (env : δ → Hstar.Term)
+  (f : (x : ι) → β x) (xs : List ι) (v : ((y : ι) → y ∈ xs → β y) → Hstar.Expr δ),
+  Hstar.Reduces ((Hstar.Expr.eval env (D.scan B xs v)).app (D.arrow (fun x => (B x).lit) f))
+    (Hstar.Expr.eval env (v fun x x_1 => f x))
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Cases.scan_run
+/--
+info: 'Hstar.KernelQuote.Cases.scan_run' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Cases.scan_run
+/--
+info: @Hstar.KernelQuote.Cases.signed : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α)
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Spine.rules ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Certified s →
+      ∀ (x y : α),
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.Claim.nle (A.lit x) (A.lit y)) ↔
+          x ≠ y
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Cases.signed
+/--
+info: 'Hstar.KernelQuote.Cases.signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Cases.signed
 
 /-! ## Hstar.KernelQuote.Classifier -/
 

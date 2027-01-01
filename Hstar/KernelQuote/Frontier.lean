@@ -55,7 +55,7 @@ local notation "K" => Term.k
 
 variable {α : Type} {f g x y : Expr α}
 
-private theorem beta_step (t : Expr (Option α)) (ρ : α → Term) (a : Term) :
+theorem beta_step (t : Expr (Option α)) (ρ : α → Term) (a : Term) :
     Reduces (Expr.eval ρ t.abstractOptimized ▹ a) (Expr.eval (Expr.extend ρ a) t) := by
   have drop {t : Expr (Option α)} {u : Expr α} (h : t.lower = some u) :
       Expr.eval (Expr.extend ρ a) t = Expr.eval ρ u := by
