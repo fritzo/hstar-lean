@@ -137,7 +137,7 @@ Extra applications count distinct subterms of those conclusions absent
 from the goal, equal here under both naming conventions. Internal reduction
 steps of conversions and discovery costs under finite saturation are unmeasured.
 
-## Reproduction and next theorem
+## Reproduction and follow-up
 
 Run the following commands from the repository root. The
 [headline checks](../Test/Headlines/Projection.lean) pin statements and axioms.
@@ -149,8 +149,8 @@ lake env leanchecker --verbose Hstar.Projection
 lake test
 ```
 
-The next theorem should relate local operations and formula truth to
-the [callable-set interpretation](program-foundations.md) under related
-environments. Global coherence and forward proof transfer from the
+The [second sprint](lean-projection-coherence.md) establishes coherence
+for represented outputs on covered domains, including a common model
+for binary numerical operations. Forward proof transfer from the full
 Calculus of Inductive Constructions at fixed finite universe depth
-remain open, including impredicative propositions, choice and quotients.
+remains open.

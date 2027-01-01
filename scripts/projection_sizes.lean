@@ -1,4 +1,6 @@
 import Hstar.Projection.Casts
+import Hstar.Projection.Certificates
+import Hstar.Projection.Coherence
 import Std.Data.HashMap
 
 /-! Measure exact application sharing before equational merging.
@@ -54,6 +56,60 @@ def report (label : String) (q control : Query) (d : Option (Deduction (truth q.
 def program (t : Term) : Realizer id id (app (DataTerms.value t)) :=
   ⟨t,fun _ => rfl⟩
 
+/-- Count conversions and collect the actual two slots at conditional equation steps. -/
+def usage {p : Claim} (d : Deduction p) : Nat × List (Term × Term) :=
+  match d with
+  | .refl _ | .fact .. => (0,[])
+  | .convert _ => (1,[])
+  | .symm a => usage a
+  | .fire _ σ _ a =>
+    let (n,l) := usage a
+    match p with
+    | .eq .. => (n,(σ 0,σ 1) :: l)
+    | _ => (n,l)
+  | .trans a b | .ap a b =>
+    let (m,l) := usage a
+    let (n,r) := usage b
+    (m+n,l ++ r)
+
+def pairRoot : Term → Bool
+  | .app (.app op _) _ => op == .pair
+  | _ => false
+
+def tally (symbols ts : List Term) : Census :=
+  ((ts.forM fun t => discard (record symbols t)).run {}).2
+
+def cost (ts : List Term) : String :=
+  let count (l : List Term) :=
+    let s := tally l ts
+    s!"{s.leaves}/{s.nodes.size}"
+  s!"{count names} {count (TraceTest.machine :: names)} {count []}"
+
+def traceReport (label : String) (q : Query) (d : Deduction (truth q.project)) : IO Unit := do
+  let (n,slots) := usage d
+  let pairs := ((slots.flatMap fun (x,y) => [x,y]).filter pairRoot).eraseDups
+  let s := tally names [q.project]
+  let t := tally names (q.project :: pairs)
+  let m := sizeReport (TraceTest.machine :: names) q d.steps
+  IO.println s!"{label} {n} {slots.length} {pairs.length} {t.nodes.size - s.nodes.size} {m}"
+
+open Projection.Unified
+
+def logicalReport : IO Unit := do
+  IO.println s!"unified {bundle.length} alternative {alternative.length}"
+  IO.println "terms named machine expanded (leaves/distinct applications)"
+  IO.println s!"machine {cost [TraceTest.machine]}"
+  IO.println s!"state {cost (terms state.certificate)}"
+  IO.println s!"swap {cost (terms swap.certificate)}"
+  IO.println s!"both {cost (terms state.certificate ++ terms swap.certificate)}"
+  let base := terms (Reflection.FirstOrder.Key.query premise)
+  let goal := Reflection.FirstOrder.Key.term (assertion law)
+  IO.println s!"levels {cost base}"
+  IO.println s!"substitution {cost [goal]}"
+  IO.println s!"combined {cost (goal :: base)}"
+  IO.println s!"sums-tests {cost [Reflection.FirstOrder.Key.term (tests sums)]}"
+  IO.println s!"sqrt2-machine {sizeReport (TraceTest.machine :: names) irrational []}"
+
 def main : IO Unit := do
   IO.println s!"rules {theory.length}"
   IO.println "goal steps named-leaves apps extra expanded-leaves apps extra"
@@ -68,3 +124,9 @@ def main : IO Unit := do
   report "vectors" getEq (Cast.vectors f) (some (getMap f).valid)
   report "sums" (add.compare add.flip) Cast.sums (some addComm.valid)
   report "sqrt2" irrational Cast.irrational none
+
+  IO.println "goal conversions conditional pair-roots pair-extra machine-leaves apps extra"
+  traceReport "lists" mapEq (mapComp f g).valid
+  traceReport "vectors" getEq (getMap f).valid
+  traceReport "sums" (add.compare add.flip) addComm.valid
+  logicalReport
