@@ -106,10 +106,10 @@ combinator vocabulary.
 | `LVALID` | Positive unary predicate from the first sprint, represented by `Work.truth` |
 | `LPROOF` | Positive unary predicate for a sequent, represented by the existing `Work.Tag.proof`. Its argument pairs two formulas pointwise. |
 | `MACHINE` | Proposed nullary abbreviation for `TraceTest.machine`. Its three arguments are transition, output and state. The fourth selects from a pair. |
-| `LSEQ` | Optional positive binary view of sequents for a saturation experiment. Keep only proved implications between formed formulas. `Flat.Exchange.push_iff` gives its exact meaning. Occupancy and join costs remain unmeasured. |
+| `LSEQ` | Positive binary view used by the [linked presentation](lean-projection-handoff.md). Keep only proved implications between formed formulas. `Flat.Exchange.push_iff` gives its exact meaning. Occupancy and join costs remain unmeasured. |
 
 There are no new binary functions or binary relations in the checked
-lists. The optional binary view could bypass constructing antecedent and
+lists. The binary view can bypass constructing antecedent and
 consequent pairs. Its candidate three-variable joins are positive
 transitivity and pairing, and pullback with both targets guarded by
 formula formation. Their performance would need separate measurement.
@@ -126,27 +126,28 @@ transitions after one argument. No extra semantic constant is needed.
 Naming the machine saves 14 distinct applications in each local goal.
 The [measurement script](../scripts/projection_sizes.lean) compares
 exact subterms before any equational merging, using the same function
-parameters as in the first sprint.
+parameters as in the first sprint. The [linked inventory](lean-projection-handoff.md)
+adds the arithmetic and list representation assertions.
 
 | Goal | Applications before / after naming | Conversions | Conditional equation steps | Distinct pair roots | Extra applications for those roots |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| List composition | 56 / 42 | 16 | 2 | 1 | 4 |
-| Vector lookup | 57 / 43 | 16 | 2 | 1 | 4 |
-| Addition | 38 / 24 | 73 | 7 | 5 | 19 |
-| Square root of two | 75 / 61 | — | — | — | — |
+| List composition | 52 / 38 | 16 | 2 | 1 | 4 |
+| Vector lookup after two maps | 48 / 34 | 15 | 2 | 1 | 2 |
+| Addition | 36 / 22 | 73 | 7 | 5 | 19 |
+| Square root of two | 69 / 55 | — | — | — | — |
 
 Pair roots count distinct arguments of the form `PAIR x y` in the two
 slots of conditional equation steps. Extra applications include their
 fields and exclude subterms already in the goal. Conversions are certified
-open equations counted once each in the 107 or 371 high-level steps.
+open equations counted once each in the 103, 87 or 371 high-level steps.
 
 | Logical payload | Existing names | With machine named | Fully expanded |
 | --- | ---: | ---: | ---: |
 | Both alternative trace certificates together | 91 | 77 | 147 |
-| Eight-level premise | 656 | 656 | 714 |
+| Unlinked eight-level premise | 656 | 656 | 714 |
 | Substitution conclusion | 630 | 630 | 673 |
 | Premise and conclusion together | 704 | 704 | 762 |
-| Addition under arbitrary tests | 72 | 60 | 130 |
+| Addition under arbitrary tests | 70 | 58 | 128 |
 
 The substitution goal adds 48 distinct applications beyond the premise.
 The cost of discovering the proof by finite saturation remains open.

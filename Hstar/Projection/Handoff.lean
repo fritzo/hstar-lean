@@ -137,4 +137,48 @@ theorem shortNeg {p : Completion} (h : Z2FORM p) :
   rw [Pomagma.CompletedWorkZ2.zneg_eq] at k
   exact k
 
+
+/-! ## Compact keys on the extended formula domain -/
+
+open Hstar.Pomagma.CompletedWorkZ2 (ZHD ZTL ZLEFT ZRIGHT ZPRE ZPOST ZREQUEST ZNEG
+  zpre_apply zhd_push ztl_push zrequest_apply)
+
+/-- Only the two projections of a key are used as sequent arguments. -/
+def fields (z : Completion) := Z2SEQ (comp ZHD z) (comp ZTL z)
+
+theorem fixed {p b : Completion} (h : fields (app (app ZPRE p) b)) :
+    fields (app (app ZPOST p) b) := by
+  apply z2_seq_of_proof
+  apply z2_fixed
+  rw [fields,zpre_apply,zhd_push,ztl_push] at h
+  rw [zpre_apply]
+  exact z2_push_of_seq h
+
+theorem request {q : Completion} (h : Z2FORM q) : fields (app ZREQUEST q) := by
+  rw [zrequest_apply]
+  exact z2_seq_of_proof (z2_collect h)
+
+theorem transport {p : Completion} (h : Z2FORM p) :
+    Z2SEQ (concrete.push (concrete.atom ZLEFT ZRIGHT)
+      (app ZNEG (app ZNEG (comp p (concrete.push ZRIGHT ZTL)))))
+      (comp p (concrete.push ZLEFT ZTL)) := by
+  have k := z2_seq_of_push (z2_dne (z2_form_comp (x := concrete.push ZRIGHT ZTL) h))
+  have a := z2_form_atom ZLEFT ZRIGHT
+  exact z2_seq_trans (z2_seq_pair (z2_seq_left a k.1)
+    (z2_seq_trans (z2_seq_right a k.1) k)) (z2_seq_of_push (z2_replace h))
+
+theorem congruence :
+    Z2SEQ (concrete.atom ZLEFT ZRIGHT)
+      (concrete.atom (concrete.sub ZTL ZLEFT) (concrete.sub ZTL ZRIGHT)) := by
+  apply flat_seq_to_ext
+  refine ⟨Flat.Form.atom _ _,Flat.Form.atom _ _,fun e h => ?_⟩
+  rw [Flat.holds_atom,Flat.Double.sub_at,Flat.Double.sub_at,(Flat.holds_atom ..).mp h]
+
+/-- Two boundary instances suffice for all third arguments by monotonicity. -/
+theorem endpoints (d f : Completion) :
+    let u := app (app (value TraceTest.machine) d) f
+    (¬ embed (Top.top : Behavior) ≤ app u (embed (Top.top : Behavior))) ∧
+    ¬ app u (embed ⊥) ≤ embed ⊥ :=
+  ⟨(three ..).1,(three ..).2⟩
+
 end Hstar.Observation.Completion.Projection.Handoff

@@ -4,10 +4,10 @@ One derivation of addition commutativity now gives two Horn proofs.
 `Addition.universal` proves the closed membership interpretation in
 `Unified.bundle`. `Addition.replay` proves both logical validity
 (`LVALID`) and native equality (`EQUAL`) of the original guarded programs
-in `Representation.bundle`. The short statement has 24 distinct
+in `Representation.bundle`. The short statement has 22 distinct
 applications when the observation machine is named. The linked premise
-`Representation.levels` stays at 1,880. The 33 Horn rules, constants and
-relations are unchanged.
+`Representation.levels` uses 1,874 distinct applications in its packed query.
+The 33 Horn rules, constants and relations are unchanged.
 
 Names below are relative to
 `Hstar.Observation.Completion.Projection.CIC`. The source is a bounded
@@ -86,9 +86,9 @@ machine (`MACHINE`) named. These counts describe statements only.
 
 | Statement | Applications | Source proof |
 | --- | ---: | --- |
-| Addition commutativity | 24 | `Addition.checked` |
-| List map composition | 42 | Premise of `Maps.mapMap` |
-| Irrationality of the square root of two | 61 | Premise of `Examples.sqrtTwo` |
+| Addition commutativity | 22 | `Addition.checked` |
+| List map composition | 38 | `Maps.checked` |
+| Irrationality of the square root of two | 55 | Premise of `Examples.sqrtTwo` |
 
 * [Arithmetic](../Hstar/Projection/Computation.lean) covers two-variable
   polynomial equations and disequations. Addition and multiplication
@@ -96,7 +96,7 @@ machine (`MACHINE`) named. These counts describe statements only.
   same internal graphs used by the decoder compute those terms.
   `decodes` proceeds by induction on the polynomial and `arithmetic`
   invokes the [linked exporter](lean-projection-arithmetic.md).
-  `Examples.sqrtTwo` gives a conditional export to the 61-application
+  `Examples.sqrtTwo` gives a conditional export to the 55-application
   irrationality statement. Its existing proof by membership descent is
   separate from a source derivation.
 * [List equations](../Hstar/Projection/ListTransfer.lean) compare one
@@ -109,7 +109,10 @@ machine (`MACHINE`) named. These counts describe statements only.
   `Maps.project` uses trace fusion to produce the two guarded conclusions
   for arbitrary program arguments. `Maps.mapMap` specializes this theorem
   to the original map composition query given a source derivation.
-  The native fusion proof already exists independently.
+  [`Maps.checked`](../Hstar/Projection/MapProof.lean) supplies that
+  derivation by list recursion and conversion. `Maps.universal` transfers
+  the closed interpretation and `Maps.replay` exports the short equation.
+  Both maps are endomorphisms of one arbitrary element type.
 
 Other judgments still have the general membership translation. The
 present construction does not automatically shorten arbitrary recursive
@@ -121,7 +124,7 @@ Run the builds, size report, kernel replay and repository tests from
 the repository root.
 
 ```sh
-lake build Hstar.Projection.Addition Hstar.Projection.ListTransfer
+lake build Hstar.Projection.Addition Hstar.Projection.MapProof
 lake env lean --run scripts/projection_sizes.lean
 lake env leanchecker --verbose Hstar.Projection
 lake test

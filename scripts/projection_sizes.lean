@@ -14,9 +14,13 @@ open Reflection.Work Projection
 local infixl:70 " ▹ " => Term.app
 
 /-- Count these existing definitions as leaves, using exact syntactic matches only. -/
-def names : List Term :=
-  [.identity,.b,.c,.w,.pair,.inl,.inr,.leastFixedPoint,.top,.bottom,.closure,.typeArrow,
-   .k ▹ .identity,.c ▹ .b,.c ▹ .c,.c ▹ .identity,.c ▹ .s,.w ▹ .b]
+def alphabet : List (Term × String) :=
+  [(.identity,"I"),(.b,"B"),(.c,"C"),(.w,"W"),(.pair,"PAIR"),(.inl,"INL"),(.inr,"INR"),
+   (.leastFixedPoint,"Y"),(.top,"TOP"),(.bottom,"BOT"),(.closure,"V"),(.typeArrow,"ARROW"),
+   (.k ▹ .identity,"F"),(.c ▹ .b,"CB"),(.c ▹ .c,"CC"),(.c ▹ .identity,"CI"),
+   (.c ▹ .s,"CS"),(.w ▹ .b,"WB")]
+
+def names := alphabet.map Prod.fst
 
 structure Census where
   leaves : Nat := 0
@@ -107,7 +111,7 @@ def logicalReport : IO Unit := do
   IO.println s!"both {cost (terms state.certificate ++ terms swap.certificate)}"
   let base := terms (Reflection.FirstOrder.Key.query premise)
   let goal := Reflection.FirstOrder.Key.term (assertion law)
-  IO.println s!"levels {cost base}"
+  IO.println s!"unlinked {cost base}"
   IO.println s!"substitution {cost [goal]}"
   IO.println s!"combined {cost (goal :: base)}"
   IO.println s!"sums-tests {cost [Reflection.FirstOrder.Key.term (tests sums)]}"
@@ -121,6 +125,8 @@ def representationReport : IO Unit := do
   showForm "minimal" Arithmetic.minimal
   showForm "elementary" Arithmetic.elementary
   showForm "linked" Representation.levels
+  let t := tally (TraceTest.machine :: names) [Reflection.FirstOrder.Key.term Representation.levels]
+  IO.println s!"levels-term machine {t.leaves}/{t.nodes.size}"
   let p := Representation.rootTwo
   showForm "internal-sqrt2" (Representation.Identity.assertion p.sentence)
   IO.println s!"compiled-sqrt2 {cost [p.query.project]}"
@@ -167,7 +173,60 @@ def streamReport : IO Unit := do
   IO.println s!"f-obs {cost [Streams.fStreams]}"
   IO.println s!"bot-obs {cost [Streams.botStreams]}"
 
-def main : IO Unit := do
+/-- Exclude any further solutions of m² + 2 = n³ for n at least four.
+Only the statement size is measured. -/
+def mordell : Representation.Identity :=
+  let z : Representation.Poly := .succ (.succ (.succ (.succ .y)))
+  ⟨false,.succ (.succ (.square .x)),.mul (.square z) z⟩
+
+/-- Spell terms without charging a new constant for the observation machine. -/
+def spell : Term → String
+  | .k => "K"
+  | .s => "S"
+  | .j => "J"
+  | .app f x =>
+    match alphabet.lookup (f.app x) with
+    | some a => a
+    | none =>
+      let fallback := s!"APP {spell f} {spell x}"
+      match f with
+      | .app b g =>
+        let op := if b == Term.b then "COMP" else if b == Term.s then "SUBS"
+          else if b == Term.c then "TRAN" else if b == Term.j then "JOIN" else ""
+        if !op.isEmpty then s!"{op} {spell g} {spell x}" else fallback
+      | _ => fallback
+
+/-- Restore the previous fold spelling for a paired comparison. -/
+def restore (f x : Term) :=
+  match x with
+  | .app (.app b (.app p z)) h =>
+    if f == Term.leastFixedPoint && b == Term.b && p == Term.pair then
+      f ▹ ((Term.s ▹ (Term.c ▹ Term.identity ▹ z)).comp (Term.k.comp h))
+    else f ▹ x
+  | _ => f ▹ x
+
+def previous : Term → Term
+  | .app f x => restore (previous f) (previous x)
+  | t => t
+
+def benchmarks : List (String × Term) :=
+  let f := Term.inl
+  let g := Term.inr
+  [("map",mapList f),("bot-map",Streams.botMap f),("add",addition),("mul",multiply),
+   ("lists",(maps f g).project),("vectors",(Streams.botMapQuery f g).project),
+   ("get-map",(Streams.botMapQuery f .identity).project),("scott-get",(vectors f).project),
+   ("sums",sums.project),("sqrt2",irrational.project),("mordell",mordell.query.project),
+   ("lists-cast",(Cast.maps f g).project),("sums-cast",Cast.sums.project),
+   ("sqrt2-cast",Cast.irrational.project)]
+
+def printTerms : IO Unit := do
+  for (label,t) in benchmarks do
+    IO.println s!"{label}\t{spell t}"
+    if t != previous t then IO.println s!"{label}-old\t{spell (previous t)}"
+
+def main (args : List String) : IO Unit := do
+  if args == ["--terms"] then return ← printTerms
+  unless args.isEmpty do throw (IO.userError "expected --terms or no arguments")
   IO.println s!"rules {theory.length}"
   IO.println "goal steps named-leaves apps extra expanded-leaves apps extra"
   let f := Term.inl
@@ -176,17 +235,25 @@ def main : IO Unit := do
   let q := program g
   let mapEq := (q.map.comp p.map).onList.compare (q.comp p).map.onList
   let getEq := ((Realizer.id id).index.mapInput p).compare p.index
+  let vec := (Streams.afterMap p q).compare (Streams.index (q.comp p))
+  let vecProof := (Streams.botMapComp f g).valid
   let add := binaryNat (· + ·) addition read_add
   report "lists" mapEq (Cast.maps f g) (some (mapComp f g).valid)
-  report "vectors" getEq (Cast.vectors f) (some (getMap f).valid)
+  IO.println s!"vectors {vecProof.steps.length} {sizeReport names vec vecProof.steps} {sizeReport [] vec vecProof.steps}"
+  report "scott-get" getEq (Cast.vectors f) (some (getMap f).valid)
   report "sums" (add.compare add.flip) Cast.sums (some addComm.valid)
   report "sqrt2" irrational Cast.irrational none
 
   IO.println "goal conversions conditional pair-roots pair-extra machine-leaves apps extra"
   traceReport "lists" mapEq (mapComp f g).valid
-  traceReport "vectors" getEq (getMap f).valid
+  traceReport "vectors" vec vecProof
+  traceReport "scott-get" getEq (getMap f).valid
   traceReport "sums" (add.compare add.flip) addComm.valid
   logicalReport
   representationReport
   descentReport
   streamReport
+  IO.println "paired measurements (leaves/distinct applications)"
+  for (label,t) in benchmarks do
+    IO.println s!"{label} {cost [t]}"
+    if t != previous t then IO.println s!"{label}-old {cost [previous t]}"

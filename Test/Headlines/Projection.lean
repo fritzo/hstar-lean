@@ -1136,6 +1136,36 @@ info: 'Hstar.Observation.Completion.Projection.Handoff.certified' depends on axi
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Handoff.certified
 /--
+info: Hstar.Observation.Completion.Projection.Handoff.congruence : Hstar.Pomagma.CompletedWorkZ2Ext.Z2SEQ
+  (Hstar.Observation.Completion.Shallow.Basis.concrete.atom Hstar.Pomagma.CompletedWorkZ2.ZLEFT
+    Hstar.Pomagma.CompletedWorkZ2.ZRIGHT)
+  (Hstar.Observation.Completion.Shallow.Basis.concrete.atom
+    (Hstar.Observation.Completion.Shallow.Basis.concrete.sub none Hstar.Pomagma.CompletedWorkZ2.ZTL
+      Hstar.Pomagma.CompletedWorkZ2.ZLEFT)
+    (Hstar.Observation.Completion.Shallow.Basis.concrete.sub none Hstar.Pomagma.CompletedWorkZ2.ZTL
+      Hstar.Pomagma.CompletedWorkZ2.ZRIGHT))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Handoff.congruence
+/--
+info: 'Hstar.Observation.Completion.Projection.Handoff.congruence' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Handoff.congruence
+/--
+info: Hstar.Observation.Completion.Projection.Handoff.endpoints : ∀ (d f : Hstar.Observation.Completion),
+  have u := ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.TraceTest.machine).app d).app f;
+  ¬Hstar.Observation.Completion.embed TOP ≤ u.app (Hstar.Observation.Completion.embed TOP) ∧
+    ¬u.app (Hstar.Observation.Completion.embed ⊥) ≤ Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Handoff.endpoints
+/--
+info: 'Hstar.Observation.Completion.Projection.Handoff.endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Handoff.endpoints
+/--
 info: Hstar.Observation.Completion.Projection.Handoff.exact_rules : List.map
     Hstar.Observation.Completion.Projection.Schema.Clause.family
     Hstar.Observation.Completion.Projection.Representation.draft =
@@ -1160,6 +1190,18 @@ info: 'Hstar.Observation.Completion.Projection.Handoff.extended' depends on axio
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Handoff.extended
+/--
+info: @Hstar.Observation.Completion.Projection.Handoff.fixed : ∀ {p b : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Projection.Handoff.fields ((Hstar.Pomagma.CompletedWorkZ2.ZPRE.app p).app b) →
+    Hstar.Observation.Completion.Projection.Handoff.fields ((Hstar.Pomagma.CompletedWorkZ2.ZPOST.app p).app b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Handoff.fixed
+/--
+info: 'Hstar.Observation.Completion.Projection.Handoff.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Handoff.fixed
 /--
 info: Hstar.Observation.Completion.Projection.Handoff.guarded : ∀ (p q r : Hstar.Observation.Completion),
   Hstar.Observation.Completion.Projection.Handoff.seq p q ↔
@@ -1213,6 +1255,18 @@ info: 'Hstar.Observation.Completion.Projection.Handoff.replace' depends on axiom
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Handoff.replace
 /--
+info: @Hstar.Observation.Completion.Projection.Handoff.request : ∀ {q : Hstar.Observation.Completion},
+  Hstar.Pomagma.CompletedWorkZ2Ext.Z2FORM q →
+    Hstar.Observation.Completion.Projection.Handoff.fields (Hstar.Pomagma.CompletedWorkZ2.ZREQUEST.app q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Handoff.request
+/--
+info: 'Hstar.Observation.Completion.Projection.Handoff.request' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Handoff.request
+/--
 info: @Hstar.Observation.Completion.Projection.Handoff.shortNeg : ∀ {p : Hstar.Observation.Completion},
   Hstar.Pomagma.CompletedWorkZ2Ext.Z2FORM p →
     Hstar.Observation.Completion.Projection.Handoff.Same (Hstar.Observation.Completion.Reflection.Flat.Semantic.neg p)
@@ -1256,6 +1310,29 @@ info: 'Hstar.Observation.Completion.Projection.Handoff.sparse' depends on axioms
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Handoff.sparse
+/--
+info: @Hstar.Observation.Completion.Projection.Handoff.transport : ∀ {p : Hstar.Observation.Completion},
+  Hstar.Pomagma.CompletedWorkZ2Ext.Z2FORM p →
+    Hstar.Pomagma.CompletedWorkZ2Ext.Z2SEQ
+      (Hstar.Observation.Completion.Shallow.Basis.concrete.push
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.atom Hstar.Pomagma.CompletedWorkZ2.ZLEFT
+          Hstar.Pomagma.CompletedWorkZ2.ZRIGHT)
+        (Hstar.Pomagma.CompletedWorkZ2.ZNEG.app
+          (Hstar.Pomagma.CompletedWorkZ2.ZNEG.app
+            (p.comp
+              (Hstar.Observation.Completion.Shallow.Basis.concrete.push Hstar.Pomagma.CompletedWorkZ2.ZRIGHT
+                Hstar.Pomagma.CompletedWorkZ2.ZTL)))))
+      (p.comp
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.push Hstar.Pomagma.CompletedWorkZ2.ZLEFT
+          Hstar.Pomagma.CompletedWorkZ2.ZTL))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Handoff.transport
+/--
+info: 'Hstar.Observation.Completion.Projection.Handoff.transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Handoff.transport
 /--
 info: Hstar.Observation.Completion.Projection.Handoff.unpack : ∀ (z : Hstar.Observation.Completion),
   Hstar.Observation.Completion.Reflection.Flat.Exchange.meaning z ↔

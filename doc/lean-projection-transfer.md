@@ -71,7 +71,7 @@ domain boundary.
 `Core.Applied` combines graph proofs and finite trace deductions using
 conjunction and first-order consequence. `Core.project` exports every
 derivation concluding with a test. `Core.sum_project` uses the addition
-trace and returns the 24-application goal with the machine named.
+trace and returns the 22-application goal with the machine named.
 `Core.projectWith` permits a graph proof and a separate proof connecting
 its assertion to a test. The [arithmetic extension](lean-projection-arithmetic.md)
 supplies this link automatically for two-variable polynomial identities via
@@ -102,67 +102,23 @@ on both arguments. Counts use distinct applications with `MACHINE` named.
 
 | Input | Reason | Applications |
 | --- | --- | ---: |
-| `splitLaw.certificate` | For any two programs, agreement in the first two cases and invariance of both programs in the third imply agreement everywhere. The denominator decreases. | 121 |
-| `T(2m+1,n) = F` | An odd square is odd. | 65 |
-| `T(2m,2n) = F` | Cancelling a factor of two would make an odd square even. | 64 |
-| `T(2m,2n+1) = T(m,n)` | Divide both squares by four. | 61 |
+| `splitLaw.certificate` | For any two programs, agreement in the first two cases and invariance of both programs in the third imply agreement everywhere. The denominator decreases. | 117 |
+| `T(2m+1,n) = F` | An odd square is odd. | 58 |
+| `T(2m,2n) = F` | Cancelling a factor of two would make an odd square even. | 57 |
+| `T(2m,2n+1) = T(m,n)` | Divide both squares by four. | 54 |
 
 `sound` proves the descent implication over arbitrary completed programs.
 `parity` checks its premises for this test independently of the earlier
 irrationality proof. `unchanged` discharges the corresponding equation for
 the constant program in the Horn theory. The four obligations and the
-original 61-application goal together use 178 distinct named applications.
+original 55-application goal together use 172 distinct named applications.
 
 ## Binary presentation
 
-The [printer](../scripts/projection_rules.lean) emits 48 candidate rows
-and separately expands the two nullaries to finite programs. Each line
-uses prefix application (`APP`) and composition (`COMP`). A comma joins
-premises and `|-` precedes a conclusion. Uppercase words denote fixed
-symbols and lowercase letters denote variables.
-
-| Rows | Operation |
-| --- | --- |
-| 1–9 | Closed equations, equality reflection and computation |
-| 10–11 | Binary transitivity and pairing, both sparse three-variable exceptions |
-| 12–13 | Substitution and an application sequent |
-| 14 | Sparse three-variable pullback with both targets guarded |
-| 15–21 | Projections, rejection, fixed-point respect, comprehension and separation |
-| 22 | Validity of the named premise |
-| 23–28 | Native equality, order and failure of order in both directions |
-| 29–31 | Two closed trace certificates and output relabeling |
-| 32–33 | Exchange between validity and entailment from truth |
-| 34–37 | Mutual entailment for the short zero and negation tags |
-| 38–41 | Separation of the premise before and after its environment |
-| 42–48 | Machine separation through two arguments and reflection of transition order |
-
-The added vocabulary consists of three positive relations and two
-nullaries. `LVALID` is unary validity. `LSEQ` is binary entailment in the
-five-tag interpretation. Only derived positive sequents need storage.
-`LFORM` supplies the original formula domain as a unary guard. The
-candidate expects formation facts for the relevant original formulas,
-including both substitution targets. Their availability and the occupancy
-of the three joins need measurement. The unary proof predicate is absent.
-
-`LEVELS` names the eight-level formula. `Handoff.bounds` and
-`Handoff.applied` prove separation from greatest and least behavior on
-both sides of its environment argument. `MACHINE` records a trace.
-`Unified.three` also proves separation at three arguments. The printer
-omits those two three-variable failure-of-order rows to retain the width
-restriction. `Unified.fourth` proves exact results when the fourth argument
-is either bound.
-
-[The equivalence](../Hstar/Projection/Handoff.lean) is semantic.
-`Handoff.equivalent` and `Handoff.sound` cover all 33 original clauses
-on every completed assignment. `unpack` requires reconstruction of the
-pointwise pair before replacing an arbitrary unary proof by projections.
-`extended` handles a genuine pair in the five-tag semantics. `zero` and
-`shortNeg` prove mutual entailment with the right injection (`INR`) for
-zero and the left injection (`INL`) for negation. `sparse` checks the three
-exceptional joins. Rows 17 and 19 retain explicit original-domain guards.
-The printed variant has no theorem of equivalent finite proof search.
-The previous [certificate migration](lean-projection-coherence.md)
-establishes one-way derivability for the trace replacement.
+The [linked inventory](lean-projection-handoff.md) uses the 33 clauses of
+`Representation.draft`. Its named premise `LEVELS` includes the numerical
+and list links. The earlier unlinked premise remains available in
+`Unified.bundle` for general membership transfer.
 
 ## Review
 

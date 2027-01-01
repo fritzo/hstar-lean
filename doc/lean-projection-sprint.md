@@ -7,6 +7,9 @@ raw and guard equality at the boundary. Irrationality of the square root of
 two has a checked interpretation and descent proof. The later
 [arithmetic extension](lean-projection-arithmetic.md) supplies a Horn deduction.
 
+This page records the original encodings and measurements. See the
+[linked inventory](lean-projection-handoff.md) for current results.
+
 ## What the translator accepts
 
 The input is a typed fragment embedded in Lean. A

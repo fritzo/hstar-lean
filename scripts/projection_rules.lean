@@ -1,7 +1,8 @@
 import Hstar.Projection.Handoff
 
-/-! Print the proposed binary presentation in prefix order.
-Run with `lake env lean --run scripts/projection_rules.lean`. -/
+/-! Print the linked inventory in prefix order. The delta uses the existing
+five-tag vocabulary. Pass --local for conditional trace rules, --delta for
+only the additional rules, or --definitions for the two finite terms. -/
 
 open Hstar Hstar.Observation.Completion
 open Reflection Projection Schema Unified
@@ -9,79 +10,163 @@ open Work.Signed.Native (Law)
 local notation "E" => Expr ℕ
 
 def symbols : List (Term × String) :=
-  [(TraceTest.machine,"MACHINE"),(.identity,"I"),(.b,"B"),(.c,"C"),(.w,"W"),
-   (.pair,"PAIR"),(.inl,"INL"),(.inr,"INR"),(.leastFixedPoint,"Y"),(.top,"TOP"),
-   (.bottom,"BOT"),(.app .k .identity,"F"),(.app .c .b,"CB"),(.app .c .identity,"CI")]
+  [(TraceTest.machine,"MACHINE"),(FirstOrder.Key.pair,"ZPUSH"),(FirstOrder.Key.equal,"ZEQ"),
+   (FirstOrder.Key.bind,"ZDENY"),(FirstOrder.Key.negative,"ZNEG"),
+   (FirstOrder.Key.implies,"ZIMP"),(FirstOrder.Key.universal,"ZALL"),
+   (Formal.first,"ZHD"),(Formal.second,"ZTL"),(Finite.unc,"ZUNC"),
+   (.identity,"I"),(.b,"B"),(.c,"C"),(.w,"W"),(.pair,"PAIR"),(.inl,"INL"),(.inr,"INR"),
+   (.leastFixedPoint,"Y"),(.top,"TOP"),(.bottom,"BOT"),(.app .k .identity,"F"),
+   (.app .c .b,"CB"),(.app .c .identity,"CI"),(.app .c .c,"CC"),(.app .c .s,"CS"),
+   (.app .w .b,"WB")]
 
-def term : Term → String
-  | .s => "S"
-  | .k => "K"
-  | .j => "J"
+inductive Tree where
+  | key (name : String)
+  | bin (name : String) (left right : Tree)
+  deriving BEq
+
+namespace Tree
+def text : Tree → String
+  | .key s => s
+  | .bin b x y => s!"{b} {x.text} {y.text}"
+
+def one (s : String) := bin "APP" (key s)
+def two (s : String) (x : Tree) := bin "APP" (one s x)
+
+def atom (x y : Tree) :=
+  if x == one "K" (.key "BOT") && x == y then key "ZTRUE"
+  else if x == one "K" (.key "BOT") && y == one "K" (.key "TOP") then key "ZFALSE"
+  else two "ZEQ" x y
+
+def neg : Tree → Tree
+  | .bin "APP" (.bin "APP" (.key "ZPUSH") p) (.bin "APP" (.key "ZNEG") q) =>
+    two "ZIMP" p q
+  | p => one "ZNEG" p
+
+def deny : Tree → Tree
+  | .bin "COMP" p (.key "ZTL") => neg p
+  | .bin "APP" (.key "ZNEG") p => one "ZALL" p
+  | p => one "ZDENY" p
+
+def compose : Tree → Tree → Tree
+  | .key "ZHD", .key "ZHD" => key "ZLEFT"
+  | .key "ZTL", .key "ZHD" => key "ZRIGHT"
+  | .key "K", .bin "APP" (.bin "APP" (.key "ZPUSH") x) y => atom x y
+  | .key "K", .bin "COMP" (.key "K") (.bin "APP" (.key "ZUNC") p) => deny p
+  | f, x => bin "COMP" f x
+
+def apply : Tree → Tree → Tree
+  | .bin "APP" (.key "B") f, x => compose f x
+  | .bin "APP" (.key "S") (.bin "COMP" (.key "PAIR") p), q => two "ZPUSH" p q
+  | .bin "APP" (.key "S") (.bin "APP" (.key "K") (.key "S")), .key "K" => key "B"
+  | .bin "APP" (.key "S") (.bin "APP" (.key "K") f), .bin "APP" (.key "K") x =>
+    one "K" (bin "APP" f x)
+  | .bin "APP" (.key "S") (.bin "APP" (.key "K") f), x => compose f x
+  | .bin "APP" (.key "S") f, .bin "APP" (.key "K") x => bin "TRAN" f x
+  | .bin "APP" (.key "S") f, x => bin "SUBS" f x
+  | .bin "APP" (.key "C") f, x => bin "TRAN" f x
+  | .bin "APP" (.key "J") f, x => bin "JOIN" f x
+  | f, x => bin "APP" f x
+end Tree
+
+def term : Term → Tree
+  | .s => .key "S"
+  | .k => .key "K"
+  | .j => .key "J"
   | .app f x => match symbols.lookup (f.app x) with
-    | some name => name
-    | none =>
-      let fallback := s!"APP {term f} {term x}"
-      match f with
-      | .app b g => if b == Term.b then s!"COMP {term g} {term x}" else fallback
-      | _ => fallback
+    | some name => .key name
+    | none => (term f).apply (term x)
 
-def expr : E → String
+def expr : E → Tree
   | .const t => term t
-  | .var i => ["x","y","z","w"][i]?.getD s!"x{i}"
-  | .app (.app (.const b) g) x =>
-    if b == Term.b then s!"COMP {expr g} {expr x}" else s!"APP APP {term b} {expr g} {expr x}"
-  | .app f x => s!"APP {expr f} {expr x}"
+  | .var i => .key (["x","y","z","w"][i]?.getD s!"x{i}")
+  | .app f x => (expr f).apply (expr x)
 
-def lit (guarded : Bool := false) : Literal → IO String
-  | .eq x y => pure s!"EQUAL {expr x} {expr y}"
-  | .le x y => pure s!"LESS {expr x} {expr y}"
-  | .nle x y => pure s!"NLESS {expr x} {expr y}"
-  | .valid x => pure s!"LVALID {expr x}"
-  | .proof (.app (.app (.const .s) (.app (.app (.const b) (.const a)) p)) q) =>
-    if b == Term.b && a == Term.pair then
-      if p == q then pure s!"LFORM {expr p}"
-      else if guarded then pure s!"LFORM {expr p}, LFORM {expr q}, LSEQ {expr p} {expr q}"
-      else pure s!"LSEQ {expr p} {expr q}"
-    else throw (IO.userError "unexpected sequent head")
-  | .proof _ => throw (IO.userError "unrecognized sequent")
+def lit : Literal → IO String
+  | .eq x y => pure s!"EQUAL {(expr x).text} {(expr y).text}"
+  | .le x y => pure s!"LESS {(expr x).text} {(expr y).text}"
+  | .nle x y => pure s!"NLESS {(expr x).text} {(expr y).text}"
+  | .valid x => pure s!"Z2VALID {(expr x).text}"
+  | .proof x => do
+    let .bin "APP" (.bin "APP" (.key "ZPUSH") p) q := expr x
+      | throw (IO.userError "unrecognized sequent")
+    if p == q then return s!"Z2FORM {p.text}"
+    return s!"Z2SEQ {p.text} {q.text}"
 
-def closedLaw (l : Law) := s!"LSEQ {term (Law.context l.inputs)} {term l.output.body}"
+def closedLaw (l : Law) :=
+  s!"Z2SEQ {(term (Law.context l.inputs)).text} {(term l.output.body).text}"
 
-def line (i : Nat) (r : Clause) : IO String := do
+def splitKey (x : String) := s!"Z2SEQ COMP ZHD {x} COMP ZTL {x}"
+
+-- Pin the clauses for which the binary presentation changes the variables
+-- or replaces a packed proof with a named assertion.
+open Work Flat in
+example : [9,10,13,18,19].map (fun i => Representation.draft[i]?) =
+    [FoldPair.chain true, FoldPair.both true, Single.pull, Pairs.fixed,
+      Annihilator.collectRule].map (fun r => some (rule (Mixed.plain r))) := rfl
+
+example : Representation.draft[21]? =
+    some ⟨[],.proof (.const (Formal.push Flat.Spell.top Handoff.levelsTerm))⟩ := rfl
+example : Representation.draft[28]? = Schema.traces[0]? := rfl
+example : Representation.draft[29]? = Schema.traces[1]? := rfl
+
+def line (direct : Bool) (i : Nat) (r : Clause) : IO String := do
   match i with
-  | 10 => return "LSEQ x y, LSEQ y z |- LSEQ x z"
-  | 11 => return "LSEQ x y, LSEQ x z |- LSEQ x APP APP S COMP PAIR y z"
-  | 14 => return "LSEQ x y, LFORM COMP x z, LFORM COMP y z |- LSEQ COMP x z COMP y z"
-  | 22 => return "LVALID LEVELS"
-  | 29 => return closedLaw state
-  | 30 => return closedLaw swap
-  | _ =>
-    let h ← r.premises.mapM (lit (i == 17 || i == 19))
-    return (if h.isEmpty then "" else String.intercalate ", " h ++ " |- ") ++ (← lit false r.conclusion)
+  | 10 => return "Z2SEQ x y, Z2SEQ y z |- Z2SEQ x z"
+  | 11 => return "Z2SEQ x y, Z2SEQ x z |- Z2SEQ x APP APP ZPUSH y z"
+  | 14 => return "Z2SEQ x y, Z2FORM COMP x z, Z2FORM COMP y z |- Z2SEQ COMP x z COMP y z"
+  | 19 => return splitKey "APP APP ZPRE x y" ++ " |- " ++ splitKey "APP APP ZPOST x y"
+  | 20 => return "Z2FORM x |- " ++ splitKey "APP ZREQUEST x"
+  | 22 => return "Z2VALID LEVELS"
+  | 29 => if !direct then return closedLaw state
+  | 30 => if !direct then return closedLaw swap
+  | _ => pure ()
+  let h ← r.premises.mapM lit
+  return (if h.isEmpty then "" else String.intercalate ", " h ++ " |- ") ++ (← lit r.conclusion)
+
+def rest := [
+  "Z2SEQ APP APP ZEQ x APP K BOT COMP INR x",
+  "Z2SEQ COMP INR x APP APP ZEQ x APP K BOT",
+  "Z2FORM x |- Z2SEQ APP ZNEG x COMP INL x",
+  "Z2FORM x |- Z2SEQ COMP INL x APP ZNEG x",
+  "NLESS TOP LEVELS", "NLESS LEVELS BOT",
+  "NLESS TOP APP LEVELS x", "NLESS APP LEVELS x BOT",
+  "NLESS TOP MACHINE", "NLESS MACHINE BOT",
+  "NLESS TOP APP MACHINE x", "NLESS APP MACHINE x BOT",
+  "NLESS TOP APP APP MACHINE x y", "NLESS APP APP MACHINE x y BOT",
+  "LESS APP MACHINE x APP MACHINE y |- LESS x y",
+  "NLESS TOP APP APP APP MACHINE x y TOP",
+  "NLESS APP APP APP MACHINE x y BOT BOT"]
+
+def origin (i : Nat) : String :=
+  if i == 22 || (29 ≤ i && i ≤ 31) || 38 ≤ i then "delta"
+  else if i ≤ 6 || i == 8 || i == 9 then "basis"
+  else if i == 13 then "shortcut"
+  else if [7,12,17,18,19,20,21].contains i then "derived"
+  else "shared"
 
 def main (args : List String) : IO Unit := do
   if args == ["--definitions"] then
-    match TraceTest.machine with
-    | .app f x => IO.println s!"EQUAL MACHINE APP {term f} {term x}"
-    | _ => throw (IO.userError "expected an application")
-    IO.println s!"EQUAL LEVELS {term Handoff.levelsTerm}"
+    let .app f x := TraceTest.machine | throw (IO.userError "expected an application")
+    IO.println s!"EQUAL MACHINE {((term f).apply (term x)).text}"
+    IO.println s!"EQUAL LEVELS {(term Handoff.levelsTerm).text}"
     return
-  unless draft.length == 33 do throw (IO.userError "review changed rule positions")
-  for (r,i) in draft.zipIdx 1 do
-    IO.println s!"{i}. {← line i r}"
-  IO.println "34. LSEQ COMP K APP APP S COMP PAIR x APP K BOT COMP INR x"
-  IO.println "35. LSEQ COMP INR x COMP K APP APP S COMP PAIR x APP K BOT"
-  let n := expr (Flat.Raw.neg (.var 0))
-  IO.println s!"36. LFORM x |- LSEQ {n} COMP INL x"
-  IO.println s!"37. LFORM x |- LSEQ COMP INL x {n}"
-  IO.println "38. NLESS TOP LEVELS"
-  IO.println "39. NLESS LEVELS BOT"
-  IO.println "40. NLESS TOP APP LEVELS x"
-  IO.println "41. NLESS APP LEVELS x BOT"
-  IO.println "42. NLESS TOP MACHINE"
-  IO.println "43. NLESS MACHINE BOT"
-  IO.println "44. NLESS TOP APP MACHINE x"
-  IO.println "45. NLESS APP MACHINE x BOT"
-  IO.println "46. NLESS TOP APP APP MACHINE x y"
-  IO.println "47. NLESS APP APP MACHINE x y BOT"
-  IO.println "48. LESS APP MACHINE x APP MACHINE y |- LESS x y"
+  unless args.all (["--local","--delta"].contains ·) do
+    throw (IO.userError "expected --definitions or [--local] [--delta]")
+  unless Representation.draft.length == 33 do throw (IO.userError "review changed rule positions")
+  let emit (i : Nat) (s : String) : IO Unit := do
+    if args.contains "--delta" then
+      if origin i == "delta" || origin i == "shortcut" then
+        IO.println ""
+        match s.splitOn " |- " with
+        | [p,q] =>
+          let ps := p.splitOn ", "
+          for t in ps do IO.println t
+          let width := ps.foldl (fun n t => max n t.length) q.length
+          IO.println (String.ofList (List.replicate width '-'))
+          IO.println q
+        | [_] => IO.println (if i == 31 then "ABSTRACT " ++ s else s)
+        | _ => throw (IO.userError "malformed rule")
+    else IO.println s!"{i}. [{origin i}] {s}"
+  for (r,i) in Representation.draft.zipIdx 1 do
+    emit i (← line (args.contains "--local") i r)
+  for (s,i) in rest.zipIdx 34 do emit i s

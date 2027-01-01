@@ -3,7 +3,7 @@
 One fixed representation of arithmetic now exports proofs of universal
 two-variable polynomial equations and disequations. Addition commutativity
 and irrationality of the square root of two produce the original programs,
-with 24 and 61 distinct applications respectively. Both yield logical
+with 22 and 55 distinct applications respectively. Both yield logical
 validity (`LVALID`) and native equality (`EQUAL`) of the guarded programs.
 
 The [dependent calculus](lean-projection-calculus.md) now derives addition
@@ -93,10 +93,9 @@ names in the earlier signature.
 
 `Representation.exact_rules`, `allowed` and `holds_all` check the 33
 clauses and their variable bound. The only change is the closed premise.
-There are no additional nullary symbols or relations. The former name
-`LEVELS` still denotes the earlier 656-application assertion in the
-[printed inventory](lean-projection-transfer.md). A replacement name for
-the larger formula would need its own separation proof.
+There are no additional nullary symbols or relations. The [binary presentation](lean-projection-handoff.md)
+names this linked assertion `LEVELS`. `Handoff.bounds` and `Handoff.applied`
+separate it from both order extremes before and after application.
 
 ## Two routes through descent
 
@@ -140,13 +139,14 @@ merging. They measure neither probabilistic code length nor proof depth.
 | Formula or program | Named leaves | Distinct applications |
 | --- | ---: | ---: |
 | Earlier universe premise | 13,388 | 656 |
-| Elementary actions and arithmetic | 5,886 | 370 |
-| Least successful argument principle alone | 1,954 | 131 |
-| Combined local premise | 7,832 | 420 |
-| Linked universe premise | 72,172 | 1,880 |
-| Linked assertion of irrationality | 110,386 | 2,303 |
-| Projected addition commutativity | 48 | 24 |
-| Projected irrationality | 119 | 61 |
+| Elementary actions and arithmetic | 5,721 | 364 |
+| Least successful argument principle alone | 1,951 | 129 |
+| Combined local premise | 7,664 | 414 |
+| Linked premise in the packed sequent | 71,986 | 1,874 |
+| Linked formula named by `LEVELS` | 71,974 | 1,867 |
+| Linked assertion of irrationality | 110,200 | 2,297 |
+| Projected addition commutativity | 42 | 22 |
+| Projected irrationality | 98 | 55 |
 
 Run the checks from the repository root.
 
