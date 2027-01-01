@@ -229,10 +229,19 @@ so the same soundness argument applies even when the context duplicates
 its argument. There is no requirement to decide membership or to install
 the disjointness equation.
 
-For [all four Boolean functions](../Hstar/KernelRun/SubtypeCompiler.lean),
-always admit true and make false optional. Compare projection and constant
-true in the [checked example](../scripts/kernel_quote.lean) `Example.self`.
-The answers below are about their **restricted** implementations.
+**One condition for many calls.** Let `A` be a finite case representation
+and mark any block of inputs optional. The result type may depend on
+the input. The [closed combinator](../Hstar/KernelRun/SubtypeCompiler.lean)
+`Optional.restrict` uses `f` on the compulsory inputs. At every optional
+input it calls the **same** masked function `fill z (A.restrict f)`.
+The inner restriction makes equality on the finite domain sufficient
+for equality of payloads. If the compulsory answers agree, the rest
+of the table is a common program context for this one mask. Even a
+comparison using several optional calls together must pass through it.
+
+For example, always admit true and make false optional. Compare
+projection and constant true in the [checked example](../scripts/kernel_quote.lean)
+`Example.self`. These answers concern the restricted implementations.
 
 | Evidence at false | Same behavior | Equality proved | Either direction of `NLESS` proved | Original answer at false proved |
 | --- | --- | --- | --- | --- |
@@ -240,12 +249,29 @@ The answers below are about their **restricted** implementations.
 | Exclusion | Yes | Yes | Neither | No |
 | Neither | No | No | Neither | No |
 
-More generally, equality needs refutations at every differing input.
-Signed separation needs a membership witness at some differing input.
-A call returning its literal answer needs membership at that point.
-`Optional.equal`, `Optional.signed` and `Optional.calls` prove both
-directions. This does not establish that every source proof of inequality
-must supply a witness, or that arbitrary Lean functions reduce to tables.
+For any two implementations reducing to their literals at **all**
+ambient inputs, `Optional.equal` characterizes equality by refutations
+at every differing input. `Optional.signed` characterizes non-inclusion
+by a membership witness at some differing input. The script includes
+a table returning a Boolean at one input and a function at the other.
+It does not follow that every proof of inequality in an arbitrary
+source logic supplies such a witness.
+
+`Optional.calls` characterizes provability of a call returning its
+literal answer by membership when the result type has two distinct
+values. The script's `singletonTop` shows why some qualification is
+needed. A singleton type can use `TOP` as its literal, so even an
+excluded call can return the original answer. None of these theorems
+handles a separate independent unknown predicate at every input.
+
+**What if the theory changes?** Adding a true ground fact preserves
+the use of a single program to recognize all theorems by convergence
+exactly when the addition is conservative (`GuardedEquality.reuse_iff`).
+Convergence is already recognized completely by the nine rules. In the
+table example, sound extensions preserve exactly the old equalities
+between fixed compiled programs (`Optional.stable`). A new exclusion
+can require recompiling the restriction. Growing the search budget
+under unchanged axioms does not change unbounded derivability.
 
 **Cost.** These are existence and proof results. A search round bounds
 both witness depth and machine steps. The number of trees through depth

@@ -393,6 +393,28 @@ theorem gap (i : Head.rules ⊆ Native.base l) (j : Certified (Native.base l)) :
   have e := conservative_iff (.nle BOT BOT) (.nle BOT BOT) i j (fun _ => no)
   exact ⟨e.1.mpr no,fun h => no (k.2.2.mp h).1,fun h => no (k.2.1.mp h),fun h => no (e.2.mp h)⟩
 
+open Signed in
+/-- A single success test for theoremhood can survive the addition
+of a true ground fact exactly when adding it is conservative. -/
+theorem reuse_iff (i : Head.rules ⊆ Native.base l) (j : Certified (Native.base l))
+    {a : Claim} (ok : a.True) :
+    let t := Native.base l ++ [assume a]
+    (∃ u : Term, ∀ b, let q := Claim.nle (u ▹ Q (Native.evidence b)) BOT
+      (Der q ↔ Der b) ∧ (Proves t q ↔ Proves t b)) ↔
+    Conservative (Native.base l) [assume a] := by
+  let t := Native.base l ++ [assume a]
+  have it : Head.rules ⊆ t := fun _ h => List.mem_append_left _ (i h)
+  have jt : Certified t := j.append (assumed (l := [a])
+    (by simp [ok]))
+  constructor
+  · rintro ⟨u,h⟩
+    have d : Proves t a := given (l := [a]) _ (.head _)
+    exact conservative_assume.mpr ((h a).1.mp ((Head.exact i j _).mpr
+      ((Head.exact it jt _).mp ((h a).2.mpr d))))
+  intro k
+  exact ⟨search (Horn.checker (Native.compile l)).check,fun b =>
+    ⟨Native.search i j l b,(Native.search it jt l b).trans (k _ (List.Subset.refl _) b).symm⟩⟩
+
 /-! ## One pattern covers every program context -/
 
 namespace Mask
@@ -442,10 +464,11 @@ theorem contextual (c x y : Term) :
 
 /-- Observing any unmasked result that a program distinguishes from TOP
 by a proved zero is already evidence of admission. -/
-theorem recover {x c : Term} (zeroAt : Der (.eq (c ▹ x) BOT))
+theorem zero_iff {x c : Term}
     (live : Der (.nle (c ▹ .top) BOT)) :
-    Der (.eq (fill (key l p n) x) x) ↔ Der p := by
-  refine ⟨fun h => ?_,fun m => reset i ((spec i j safe).1 m) _⟩
+    Der (.eq (c ▹ fill (key l p n) x) BOT) ↔ Der p ∧ Der (.eq (c ▹ x) BOT) := by
+  have eq (h : Der p) := Proves.ap (.refl c) (reset i ((spec i j safe).1 h) x)
+  refine ⟨fun h => ?_,fun ⟨m,d⟩ => (eq m).trans d⟩
   have hd := Exclusion.head (core i)
   have up : value .top ≤ value (fill (key l p n) .top) :=
     (Head.join_right hd (.div ▹ key l p n) .top).sound j
@@ -457,8 +480,14 @@ theorem recover {x c : Term} (zeroAt : Der (.eq (c ▹ x) BOT))
     refine (app_mono le_rfl up).trans ?_
     rw [← value_app]
     exact k
-  exact ((contextual i j safe c .top x).mp
-    (.nle good (.refl _) (.symm (.trans (.ap (.refl _) h) zeroAt)))).1
+  have d := ((contextual i j safe c .top x).mp (.nle good (.refl _) h.symm)).1
+  exact ⟨d,(eq d).symm.trans h⟩
+
+theorem recover {x c : Term} (zeroAt : Der (.eq (c ▹ x) BOT))
+    (live : Der (.nle (c ▹ .top) BOT)) :
+    Der (.eq (fill (key l p n) x) x) ↔ Der p :=
+  ⟨fun h => ((zero_iff i j safe live).mp ((Proves.ap (.refl _) h).trans zeroAt)).1,
+    fun m => reset i ((spec i j safe).1 m) _⟩
 
 end Mask
 

@@ -305,7 +305,7 @@ example (x : Bool) : needed (fun p q => parity p = parity q) x ∧
   exact fun h => Bool.false_ne_true (h.2 (fun _ => false) (fun _ => true) rfl)
 
 open Hstar.Observation.Completion.DataTerms (value)
-open SubtypeCompiler.Optional (wrap)
+local notation "wrap" => SubtypeCompiler.Optional.wrap Cases.bool Bool.not
 open GuardedEquality.Mask (key)
 
 local notation "L" => JointSearch.laws
@@ -322,12 +322,14 @@ theorem self (p n : Claim) (safe : D p → ¬ D n) :
     (D (.eq (f ▹ (K ▹ I)) (K ▹ I)) ↔ D p) := by
   have i : Native.base L ⊆ Native.base L := List.Subset.refl _
   have j := JointSearch.certified
-  have eq := SubtypeCompiler.Optional.equal i j safe id (fun _ => true)
-  have sep := SubtypeCompiler.Optional.signed i j safe id (fun _ => true)
-  have rev := SubtypeCompiler.Optional.signed i j safe (fun _ => true) id
-  have act := SubtypeCompiler.Optional.calls i j safe id false
-  simp only [id_eq,ne_eq,Bool.false_eq_true,Bool.true_eq_false,not_true_eq_false,
-    not_false_eq_true,false_or,true_and] at eq sep rev act
+  have eq := SubtypeCompiler.Optional.equal Cases.bool Bool.not i j safe _
+    (computes id) (computes (fun _ => true))
+  have sep := SubtypeCompiler.Optional.signed Cases.bool Bool.not i j safe _
+    (computes id) (computes (fun _ => true))
+  have rev := SubtypeCompiler.Optional.signed Cases.bool Bool.not i j safe _
+    (computes (fun _ => true)) (computes id)
+  have act := SubtypeCompiler.Optional.calls Cases.bool Bool.not i j safe _ (computes id) false
+  simp at eq sep rev act
   exact ⟨eq.1,eq.2,sep,rev,act⟩
 
 /-- An explicit unresolved instance. Both source requests are impossible.
@@ -342,5 +344,59 @@ example :
   have no : ¬ D (.nle .bottom .bottom) := fun d => d.sound JointSearch.certified le_rfl
   obtain ⟨eq,sem,l,r,c⟩ := self (.nle .bottom .bottom) _ (fun _ => no)
   exact ⟨no ∘ sem.mp,no ∘ eq.mp,no ∘ l.mp,no ∘ r.mp,no ∘ c.mp⟩
+
+-- Both calls share one condition. The true branch returns a function.
+def family : Bool → Type
+  | true => Bool → Bool
+  | false => Bool
+
+def outputs : ∀ x, Cases (family x)
+  | true => endo
+  | false => Cases.bool
+
+def first : ∀ x, family x
+  | true => id
+  | false => true
+
+def second : ∀ x, family x
+  | true => fun _ => true
+  | false => false
+
+def table (f : ∀ x, family x) := Cases.bool.arrow (fun x => (outputs x).lit) f
+
+example (p n : Claim) (safe : D p → ¬ D n) :
+    let both := SubtypeCompiler.Optional.wrap Cases.bool (fun _ => true) (key L p n)
+    (D (.eq (both (table first)) (both (table second))) ↔ D n) ∧
+      (D (.nle (both (table first)) (both (table second))) ↔ D p) := by
+  have ok (f : ∀ x, family x) : Cases.bool.Computes outputs f (table f) :=
+    Cases.bool.apply _ f
+  have i : Native.base L ⊆ Native.base L := List.Subset.refl _
+  have j := JointSearch.certified
+  have eq := SubtypeCompiler.Optional.equal Cases.bool (fun _ => true) i j safe outputs
+    (ok first) (ok second)
+  have neg := SubtypeCompiler.Optional.signed Cases.bool (fun _ => true) i j safe outputs
+    (ok first) (ok second)
+  have d : first false ≠ second false := Ne.symm Bool.false_ne_true
+  exact ⟨eq.1.trans ⟨fun h => (h false d).2,fun k _ _ => ⟨rfl,k⟩⟩,
+    neg.trans ⟨fun ⟨_,_,h⟩ => h rfl,fun k => ⟨false,d,fun _ => k⟩⟩⟩
+
+-- A singleton can use TOP as its literal. Even a refuted call can
+-- return the original literal, explaining the hypothesis on calls.
+def singletonTop : Cases Unit where
+  lit _ := .top
+  tree := .app (.const K) (.var ())
+  run v x := by cases x; exact .single (.k ..)
+  apart h := (h (Subsingleton.elim ..)).elim
+
+example :
+    let p := Claim.nle .bottom .bottom
+    let z := key L p (.eq I I)
+    let u := K ▹ Hstar.Term.top
+    Cases.bool.Computes (fun _ => singletonTop) (fun _ => ()) u ∧
+      D (.eq (wrap z u ▹ (K ▹ I)) .top) ∧ ¬ D p := by
+  have no : ¬ D (.nle .bottom .bottom) := fun h => h.sound JointSearch.certified le_rfl
+  have i : Native.base L ⊆ Native.base L := List.Subset.refl _
+  exact ⟨fun _ => .single (.k ..),SubtypeCompiler.Optional.excluded Cases.bool Bool.not i
+    JointSearch.certified (fun h => (no h).elim) false rfl (.refl I) _,no⟩
 
 end Example

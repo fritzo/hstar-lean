@@ -3,20 +3,24 @@ module
 public import Hstar.KernelRun.Membership
 public import Hstar.KernelRun.GuardedEquality
 public import Hstar.KernelRun.LeanEquality
+import Hstar.KernelQuote.Frontier
+import Hstar.Oracle.ComplementMask
 
-/-! # Short programs for Boolean subtypes with checked refutations
+/-! # Compiling subtype functions with incomplete evidence
 
 The compiler works with a finite supply of candidate proofs. It asks
 the kernel to check a single equation covering the original function
 and both branches of its proposed table. Missing refutations leave
-the corresponding outputs in the table.
+the corresponding outputs in the table. For a block of arguments
+sharing one condition, a single mask preserves the distinction
+between unresolved evidence and proved membership.
 -/
 
 @[expose] public section
 namespace Hstar.KernelRun.SubtypeCompiler
 
 open KernelQuote Domain
-open Observation.Completion.Reflection.Work
+open Observation.Completion.Reflection.Work hiding embed
 local infixl:70 " ▹ " => Term.app
 local notation "K" => Term.k
 local notation "I" => Term.identity
@@ -153,166 +157,234 @@ theorem correct {P : Bool → Prop} {g : Subtype P → Bool} {t f : Bool}
   rw [show g = _ from h]
   exact computes (bits t f) x.val
 
-/-! ## All four Boolean functions with one optional argument -/
+/-! ## A shared condition on a block of a finite dependent table -/
 
 namespace Optional
 
 open GuardedEquality JointSearch
 open GuardedEquality.Mask (key spec)
 open Observation (Behavior)
+open Observation.Completion.DataTerms (value value_app)
 local notation "BOT" => Term.bottom
 local notation "val" => (Algebra.denote (D := Behavior))
+
+variable {α : Type} (A : Cases α) (opt : α → Bool)
+
+/-- Use the masked function at the optional coordinates only. -/
+def combine (u v : Term) := A.tab fun x => (if opt x then v else u) ▹ A.lit x
+
+def wrap (z u : Term) := combine A opt u (Mask.fill z (A.restrict ▹ u))
+
+/-- One closed restriction acts on any implementation of the table. -/
+def restrict (z : Term) :=
+  let f := Expr.var (α := Option Empty) none
+  let payload := Expr.app (.const (.j ▹ (.div ▹ z))) (.app (.const A.restrict) f)
+  let row := fun x => Expr.app (if opt x then payload else f) (.const (A.lit x))
+  (Polynomial.substExpr row A.tree).abstractOptimized.close
+
+theorem run (z u : Term) : Reduces (restrict A opt z ▹ u) (wrap A opt z u) := by
+  unfold restrict Expr.close
+  refine (Nameless.beta_step ..).trans ?_
+  rw [Cases.plug]
+  exact A.map Reduces (fun _ => .refl) (fun h e => Reduces.app h e) fun x => by
+    cases opt x <;> exact .refl
+
+/-- Keep the compulsory answers fixed and expose the whole optional
+block as one argument of an ordinary program. -/
+def context (u : Term) :=
+  let row := fun x => Expr.app (if opt x then Expr.var (α := Option Empty) none else .const u)
+    (.const (A.lit x))
+  (Polynomial.substExpr row A.tree).abstractOptimized.close
+
+theorem context_run (u v : Term) :
+    Reduces (context A opt u ▹ v) (combine A opt u v) := by
+  unfold context Expr.close
+  refine (Nameless.beta_step ..).trans ?_
+  rw [Cases.plug]
+  exact A.map Reduces (fun _ => .refl) (fun h e => Reduces.app h e) fun x => by
+    cases opt x <;> exact .refl
+
 variable {l : List Native.Law} {p n : Claim}
-local notation "Der" => Proves (Native.base l)
-open Observation.Completion.DataTerms (value)
-local notation "B" => Cases.bool
-
-/-- True is always admitted. A single test controls the false branch. -/
-def tests (z : Term) := Cases.bool.tab (fun b => if b then BOT else z)
-
-def wrap (z f : Term) := Exclusion.restrict B (tests z) ▹ f
-
 variable (i : Native.base JointSearch.laws ⊆ Native.base l) (j : Certified (Native.base l))
+  (safe : Proves (Native.base l) p → ¬ Proves (Native.base l) n)
+local notation "Der" => Proves (Native.base l)
+attribute [local irreducible] key
+local notation "z₀" => key l p n
 
-private theorem status (z : Term) (b : Bool) :
-    val (tests z ▹ Cases.bool.lit b) ≠ ⊥ ↔ b = false ∧ val z ≠ ⊥ := by
-  unfold tests Cases.tab
-  rw [Algebra.reduces_sound (Cases.bool.run (fun b => if b then BOT else z) b)]
-  cases b <;> simp [Behavior.denote_bottom]
+variable {β : α → Type} (B : ∀ x, Cases (β x))
+  {f g : ∀ x, β x} {u v : Term} (hu : A.Computes B f u) (hv : A.Computes B g v)
 
-include i j in
-theorem equality (z : Term) (f g : Bool → Bool) :
-    let u := wrap z (unary f)
-    let v := wrap z (unary g)
-    let same := f true = g true ∧ (f false = g false ∨ val z ≠ ⊥)
-    (Der (.eq u v) ↔ same) ∧ (value u = value v ↔ same) := by
-  have h := Domain.equality B (core i) j (fun _ => B) _ _ (status z)
-    f g _ _ (fun b _ => computes f b) (fun b _ => computes g b)
-  have k : Agrees (fun b => b = false ∧ val z ≠ ⊥) f g ↔
-      f true = g true ∧ (f false = g false ∨ val z ≠ ⊥) := by
-    simp only [Agrees,Bool.forall_bool]
-    grind
-  exact ⟨h.1.trans k,h.2.trans k⟩
+private theorem row (z u : Term) (x : α) :
+    Reduces (wrap A opt z u ▹ A.lit x)
+      ((if opt x then Mask.fill z (A.restrict ▹ u) else u) ▹ A.lit x) :=
+  A.run _ _
 
-variable (safe : Proves (Native.base l) p → ¬ Proves (Native.base l) n)
+include i j safe hu
 
-private def inspect := Expr.close
-  (Expr.app (.app (.var none) (.const BOT)) (.const BOT)).abstract
+theorem admitted (x : α) (m : opt x → Der p) :
+    Der (.eq (wrap A opt z₀ u ▹ A.lit x) ((B x).lit (f x))) := by
+  have b := Head.basic (Exclusion.head (core i))
+  refine .trans (Spine.reduce b (row ..)) ?_
+  split
+  · next h =>
+    exact .trans (.ap (reset i ((spec i j safe).1 (m h)) _) (.refl _))
+      (Spine.reduce b ((A.restrict_apply u x).trans (hu x)))
+  exact Spine.reduce b (hu x)
 
-private theorem inspect_run (x : Term) :
-    Reduces (inspect ▹ x) (x ▹ BOT ▹ BOT) := Expr.abstract_apply _ Empty.elim x
-
-include i j safe
-
-theorem recover (x : Bool) :
-    Der (.eq (Mask.fill (key l p n) (Cases.bool.lit x)) (Cases.bool.lit x)) ↔ Der p := by
+omit hu in
+theorem excluded (x : α) (h : opt x) (neg : Der n) (w : Term) :
+    Der (.eq (wrap A opt z₀ w ▹ A.lit x) .top) := by
   have hd := Exclusion.head (core i)
-  have basic := Head.basic hd
-  have zero : Reduces (inspect ▹ Cases.bool.lit x) BOT := by
-    refine (inspect_run _).trans ?_
-    cases x
-    · exact .head (.app_left (.k ..) _) (identity_apply _)
-    exact .single (.k ..)
-  have top : Der (.eq (inspect ▹ .top) .top) :=
-    .trans (Spine.reduce basic (inspect_run _))
-      (.trans (.ap (Head.top hd _) (.refl _)) (Head.top hd _))
-  have sep : Der (.nle .top BOT) :=
-    .fire (c := Spine.separate) (basic (.tail _ (.tail _ (.tail _ (.head _)))))
-      (fun _ => BOT) (fun _ k => nomatch k)
-  exact Mask.recover i j safe (Spine.reduce basic zero) (.nle sep top.symm (.refl _))
+  refine .trans (Spine.reduce (Head.basic hd) (row ..)) ?_
+  rw [ite_eq_left h]
+  have t := Exclusion.excluded (core i) j _ (A.restrict ▹ w) ((spec i j safe).2.1.mpr neg)
+  exact .trans (.ap t (.refl _)) (Head.top hd _)
 
-omit i j safe in
-private theorem read (z : Term) (b : Bool) :
-    Reduces (tests z ▹ Cases.bool.lit b) (if b then BOT else z) :=
-  Cases.bool.run (fun x => if x then BOT else z) b
+open Observation.Completion in
+private theorem read (x : α) (m : opt x → ¬ Der n) :
+    value (wrap A opt z₀ u ▹ A.lit x) = value ((B x).lit (f x)) := by
+  have b := Head.basic (Exclusion.head (core i))
+  refine Eq.trans ((Spine.reduce b (row ..)).sound j) ?_
+  split
+  · next h =>
+    have e : val z₀ = ⊥ := by_contra fun k => m h ((spec i j safe).2.1.mp k)
+    have k : value (Mask.fill z₀ (A.restrict ▹ u)) = value (A.restrict ▹ u) := by
+      change value (Term.join (.div ▹ z₀) _) = _
+      rw [join_value,value_app,Reflection.Merge.value_div,show value z₀ = embed (⊥ : Behavior) by
+        exact congrArg embed e, Reflection.Complement.div_zero,sup_eq_right.mpr (embed_bot_le _)]
+    rw [value_app,k,← value_app]
+    exact (Spine.reduce b ((A.restrict_apply u x).trans (hu x))).sound j
+  exact (Spine.reduce b (hu x)).sound j
 
-theorem resolves : Resolves B (tests (key l p n)) (fun b => b = true ∨ Der p)
-    (fun b => b = false ∧ Der n) := by
-  have k := spec i j safe
-  constructor
-  · intro b h
-    refine (read _ b).trans ?_
-    cases b
-    · exact k.1 (h.resolve_left Bool.false_ne_true)
-    exact .refl
-  exact fun b => (status _ b).trans (and_congr_right fun _ => k.2.1)
+open Development (spine)
 
-theorem calls (f : Bool → Bool) (b : Bool) :
-    Der (.eq (wrap (key l p n) (unary f) ▹ Cases.bool.lit b) (Cases.bool.lit (f b))) ↔
-      b = true ∨ Der p := by
+omit i j safe hu in
+private theorem feed (t : Term) (xs : List Term) :
+    Reduces ((Cases.feed (.const I) xs).eval id ▹ t) (spine t xs) := by
+  refine (Cases.feed_run _ t _ _).trans ?_
+  rw [List.map_id]
+  exact Development.spine_le (identity_apply _) _
+
+omit j safe hu in
+private theorem top (xs : List Term) : Der (.eq (spine .top xs) .top) := by
+  have run (t : Term) (e : Der (.eq t .top)) : Der (.eq (spine t xs) .top) := by
+    induction xs generalizing t with
+    | nil => exact e
+    | cons x xs ih =>
+      exact ih _ (.trans (.ap e (.refl _)) (Head.top (Exclusion.head (core i)) _))
+  exact run _ (.refl _)
+
+/-- Any call returning the original literal needs membership when
+the type contains another distinguishable value. -/
+theorem calls (x : α) [Nontrivial (β x)] :
+    Der (.eq (wrap A opt z₀ u ▹ A.lit x) ((B x).lit (f x))) ↔ (opt x → Der p) := by
+  refine ⟨fun k a => ?_,admitted A opt i j safe B hu x⟩
   have basic := Head.basic (Exclusion.head (core i))
-  have h := Spine.reduce basic (computes f b)
-  refine ⟨?_,fun m => .trans ((resolves i j safe).call i b m _) h⟩
-  intro u
-  cases b with
-  | true => exact .inl rfl
-  | false =>
-    right
-    apply (recover i j safe (f false)).mp
-    have d := Spine.reduce basic
-      (Exclusion.apply B (tests (key l p n)) (unary f) false)
-    have e : Reduces (tests (key l p n) ▹ Cases.bool.lit false) (key l p n) :=
-      read _ false
-    exact .trans (.symm (.ap (.ap (.refl .j) (.ap (.refl .div) (Spine.reduce basic e))) h))
-      (.trans (.symm d) u)
+  obtain ⟨y,d⟩ := exists_ne (f x)
+  obtain ⟨xs,r,_⟩ := (B x).apart d.symm BOT .top
+  let c := (Cases.feed (.const I) (A.lit x :: xs)).eval id
+  have live : Der (.nle (c ▹ .top) BOT) := by
+    have h := (Spine.reduce basic (feed .top (A.lit x :: xs))).trans (top i _)
+    have sep : Der (.nle .top BOT) :=
+      .fire (c := Spine.separate) (basic (.tail _ (.tail _ (.tail _ (.head _)))))
+        (fun _ => BOT) (fun _ b => nomatch b)
+    exact .nle sep h.symm (.refl _)
+  have e := (Spine.reduce basic (row A opt z₀ u x)).symm.trans k
+  rw [ite_eq_left a] at e
+  refine ((Mask.zero_iff i j safe (x := A.restrict ▹ u) live).mp ?_).1
+  let t := Mask.fill z₀ (A.restrict ▹ u)
+  have h := Proves.ap (.refl ((Cases.feed (.const I) xs).eval id)) e
+  exact .trans (Spine.reduce basic (feed t (A.lit x :: xs)))
+    (.trans (.symm (Spine.reduce basic (feed (t ▹ A.lit x) xs)))
+      (.trans h (Spine.reduce basic ((feed _ _).trans r))))
 
-omit i j safe in
-private def context (x : Bool) :=
-  let row := fun b : Bool => if b then Expr.const (α := Option Empty) (Cases.bool.lit x)
-    else .var none
-  (Polynomial.substExpr row Cases.bool.tree).abstract.close
+include hv
 
 omit j safe in
-private theorem normal (z : Term) (f : Bool → Bool) :
-    Der (.eq (wrap z (unary f)) (context (f true) ▹ Mask.fill z (Cases.bool.lit (f false)))) := by
-  have basic := Head.basic (Exclusion.head (core i))
-  refine .trans (Spine.reduce basic (Exclusion.tabulate B (tests z) (unary f))) ?_
-  unfold context Expr.close
-  refine .trans ?_ (.symm (Spine.reduce basic (Expr.abstract_apply ..)))
-  rw [Cases.plug]
-  apply (Cases.bool.tab_proved basic _ _).mpr
-  intro b
-  refine .trans (.ap (.ap (.refl .j) (.ap (.refl .div) (Spine.reduce basic (read z b))))
-    (Spine.reduce basic (computes f b))) ?_
-  cases b
-  · exact .refl _
-  exact reset i (z := BOT) .refl _
+private theorem mandatory (agree : ∀ x, opt x = false → f x = g x) (t : Term) :
+    Der (.eq (combine A opt u t) (combine A opt v t)) := by
+  have b := Head.basic (Exclusion.head (core i))
+  apply (A.tab_proved b _ _).mpr
+  intro x
+  cases h : opt x
+  · have e := hu x
+    rw [agree x h] at e
+    exact .trans (Spine.reduce b e) (.symm (Spine.reduce b (hv x)))
+  exact .refl _
 
-/-- Both directions of non-inclusion require a proved distinguishing
-input. Semantic inequivalence on an unrefuted input does not suffice. -/
-theorem signed (f g : Bool → Bool) :
-    Der (.nle (wrap (key l p n) (unary f)) (wrap (key l p n) (unary g))) ↔
-      f true ≠ g true ∨ f false ≠ g false ∧ Der p := by
+/-- Compare all answers. A single exclusion proof covers any number of differences. -/
+theorem equal :
+    let a := wrap A opt z₀ u
+    let b := wrap A opt z₀ v
+    let same := ∀ x, f x ≠ g x → opt x ∧ Der n
+    (Der (.eq a b) ↔ same) ∧ (value a = value b ↔ same) := by
+  have basic := Head.basic (Exclusion.head (core i))
+  have back (e : value (wrap A opt z₀ u) = value (wrap A opt z₀ v)) :
+      ∀ x, f x ≠ g x → opt x ∧ Der n := by
+    intro x d
+    by_contra h
+    have stay : opt x → ¬ Der n := fun a b => h ⟨a,b⟩
+    apply d
+    apply ((B x).order ..).mp
+    refine Eq.le ?_
+    rw [← read A opt i j safe B hu x stay,← read A opt i j safe B hv x stay,
+      value_app,value_app,e]
+  have go (same : ∀ x, f x ≠ g x → opt x ∧ Der n) :
+      Der (.eq (wrap A opt z₀ u) (wrap A opt z₀ v)) := by
+    have fixed : ∀ x, opt x = false → f x = g x :=
+      fun x h => by_contra fun d => Bool.false_ne_true (h.symm.trans (same x d).1)
+    have payload : Der (.eq (Mask.fill z₀ (A.restrict ▹ u)) (Mask.fill z₀ (A.restrict ▹ v))) := by
+      by_cases e : Der n
+      · have t := (spec i j safe).2.1.mpr e
+        exact .trans (Exclusion.excluded (core i) j _ _ t)
+          (.symm (Exclusion.excluded (core i) j _ _ t))
+      apply Proves.ap (.refl _)
+      apply (A.restrict_proved basic _ _).mpr
+      intro x
+      have h := hu x
+      rw [show f x = g x from by_contra fun d => e (same x d).2] at h
+      exact .trans (Spine.reduce basic h) (.symm (Spine.reduce basic (hv x)))
+    refine .trans (mandatory A opt i B hu hv fixed _) ?_
+    apply (A.tab_proved basic _ _).mpr
+    intro x
+    split
+    · exact .ap payload (.refl _)
+    exact .refl _
+  exact ⟨⟨fun h => back (h.sound j),go⟩,⟨back,fun h => (go h).sound j⟩⟩
+
+/-- With the old programs fixed, a sound extension cannot discover
+a new equality between them. Recompile if the extension proves a new
+exclusion relevant to this comparison. -/
+theorem stable {s : Bundle} (inc : Native.base l ⊆ s) (ok : Certified s) :
+    let a := wrap A opt z₀ u
+    let b := wrap A opt z₀ v
+    Proves s (.eq a b) ↔ Der (.eq a b) := by
+  have h := equal A opt i j safe B hu hv
+  exact ⟨fun d => h.1.mpr (h.2.mp (d.sound ok)), Signed.lift inc⟩
+
+/-- Non-inclusion needs a distinguishing input and a proof of access.
+The single context in the reverse implication can observe all optional
+answers, including joint effects of more than one difference. -/
+theorem signed :
+    Der (.nle (wrap A opt z₀ u) (wrap A opt z₀ v)) ↔
+      ∃ x, f x ≠ g x ∧ (opt x → Der p) := by
   have basic := Head.basic (Exclusion.head (core i))
   constructor
   · intro h
-    by_cases e : f true = g true
-    · right
-      have d : f false ≠ g false := by
-        intro u
-        exact h.sound j (Eq.le ((equality i j _ f g).2.mpr ⟨e,.inl u⟩))
-      have u := normal i (key l p n) f
-      rw [e] at u
-      exact ⟨d,((Mask.contextual i j safe _ _ _).mp
-        (.nle h u (normal i (key l p n) g))).1⟩
-    exact .inl e
-  intro h
-  obtain ⟨b,d,k⟩ : ∃ b, f b ≠ g b ∧ (b = true ∨ Der p) :=
-    h.elim (fun d => ⟨true,d,.inl rfl⟩) (fun d => ⟨false,d.1,.inr d.2⟩)
-  exact Spine.lift basic (z := Cases.bool.lit b)
-    (.nle ((Cases.bool.signed basic j _ _).mpr d)
-      (.symm ((calls i j safe f b).mpr k)) (.symm ((calls i j safe g b).mpr k)))
-
-/-- Function equality coincides with agreement off the refuted branch,
-both semantically and in the target calculus. -/
-theorem equal (f g : Bool → Bool) :
-    let u := wrap (key l p n) (unary f)
-    let v := wrap (key l p n) (unary g)
-    let same := f true = g true ∧ (f false = g false ∨ Der n)
-    (Der (.eq u v) ↔ same) ∧ (value u = value v ↔ same) := by
-  have h := equality i j (key l p n) f g
-  rw [(spec i j safe).2.1] at h
-  exact h
+    by_contra no
+    have fixed : ∀ x, opt x = false → f x = g x := fun x b =>
+      by_contra fun d => no ⟨x,d,fun k => (Bool.false_ne_true (b.symm.trans k)).elim⟩
+    have m := mandatory A opt i B hu hv fixed (Mask.fill z₀ (A.restrict ▹ v))
+    have w := Proves.nle h (.symm (Spine.reduce basic (context_run A opt u _)))
+      (m.symm.trans (.symm (Spine.reduce basic (context_run A opt u _))))
+    have pos := ((Mask.contextual i j safe _ _ _).mp w).1
+    apply h.sound j
+    refine Eq.le ((equal A opt i j safe B hu hv).2.mpr ?_)
+    exact fun x d => (no ⟨x,d,fun _ => pos⟩).elim
+  rintro ⟨x,d,a⟩
+  exact Spine.lift basic (z := A.lit x)
+    (.nle (((B x).signed basic j _ _).mpr d)
+      (.symm (admitted A opt i j safe B hu x a)) (.symm (admitted A opt i j safe B hv x a)))
 
 end Optional
 

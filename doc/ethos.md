@@ -100,11 +100,11 @@ and syntax size guide experiments. Full saturation tests their value.
 stable under pointwise processing, we can compile equality by searching
 for refutations. Proving every semantically valid call would force
 decidability. Requiring evidence for calls changes the problem. On a
-[Boolean subtype](kernel-literals.md#preserving-an-unresolved-question)
-with one optional input, we can preserve equality, signed separation and
-calls exactly, even when membership remains unresolved. The general
-construction searches for proofs about its own output. It is expensive
-and tied to the target rule list.
+[finite dependent table](kernel-literals.md#preserving-an-unresolved-question)
+one shared condition can govern a whole block of inputs. We preserve
+equality and signed separation exactly, and also calls with nontrivial
+result types. The construction searches for proofs about its own
+output. It is expensive and tied to the target rule list.
 
 **Next question.** How much of the proof search can we remove while
 preserving the gaps? Start with one shared restriction and the short
