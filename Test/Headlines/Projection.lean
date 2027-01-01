@@ -11,6 +11,7 @@ import Hstar.Projection.Induction
 import Hstar.Projection.Logic
 import Hstar.Projection.Programs
 import Hstar.Projection.Replays
+import Hstar.Projection.Streams
 import Hstar.Projection.Translation
 import Hstar.Projection.Validity
 
@@ -1248,6 +1249,229 @@ info: 'Hstar.Observation.Completion.Projection.mapComp' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.mapComp
+
+/-! ## Hstar.Projection.Streams -/
+
+/--
+info: Hstar.Observation.Completion.Projection.Streams.botMap_meaning : ∀ (f g : Hstar.Term),
+  Hstar.Observation.Completion.Projection.Valid
+      (Hstar.Observation.Completion.DataTerms.value
+        (Hstar.Observation.Completion.Projection.Streams.botMapQuery f g).project) ↔
+    ∀ (xs : List Hstar.Observation.Completion),
+      (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Projection.Streams.botMap g)).app
+          ((Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Projection.Streams.botMap f)).app
+            (Hstar.Observation.Completion.Projection.Streams.encode
+              (Hstar.Observation.Completion.DataTerms.value Hstar.Term.bottom) xs)) =
+        (Hstar.Observation.Completion.DataTerms.value
+              (Hstar.Observation.Completion.Projection.Streams.botMap (g.comp f))).app
+          (Hstar.Observation.Completion.Projection.Streams.encode
+            (Hstar.Observation.Completion.DataTerms.value Hstar.Term.bottom) xs)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Streams.botMap_meaning
+/--
+info: 'Hstar.Observation.Completion.Projection.Streams.botMap_meaning' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Streams.botMap_meaning
+/--
+info: Hstar.Observation.Completion.Projection.Streams.botMap_replay : ∀ (f g : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.Projection.theory
+    (Hstar.Observation.Completion.Reflection.Work.truth
+      (Hstar.Observation.Completion.Projection.Streams.botMapQuery f g).project)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Streams.botMap_replay
+/--
+info: 'Hstar.Observation.Completion.Projection.Streams.botMap_replay' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Streams.botMap_replay
+/--
+info: Hstar.Observation.Completion.Projection.Streams.bot_stream_no_append : ¬∃ appFn,
+    (∀ (ys : Hstar.Observation.Completion),
+        (appFn.app
+                (Hstar.Observation.Completion.Projection.Streams.encode
+                  (Hstar.Observation.Completion.DataTerms.value Hstar.Term.bottom) [])).app
+            ys =
+          ys) ∧
+      ∀ (a : Hstar.Observation.Completion) (t : List Hstar.Observation.Completion) (ys : Hstar.Observation.Completion),
+        (appFn.app
+                (Hstar.Observation.Completion.Projection.Streams.encode
+                  (Hstar.Observation.Completion.DataTerms.value Hstar.Term.bottom) (a :: t))).app
+            ys =
+          a.pair
+            ((appFn.app
+                  (Hstar.Observation.Completion.Projection.Streams.encode
+                    (Hstar.Observation.Completion.DataTerms.value Hstar.Term.bottom) t)).app
+              ys)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Streams.bot_stream_no_append
+/--
+info: 'Hstar.Observation.Completion.Projection.Streams.bot_stream_no_append' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Streams.bot_stream_no_append
+/--
+info: Hstar.Observation.Completion.Projection.Streams.bot_stream_no_length : ¬∃ len,
+    len.app
+          (Hstar.Observation.Completion.Projection.Streams.encode
+            (Hstar.Observation.Completion.DataTerms.value Hstar.Term.bottom) []) =
+        Hstar.Observation.Completion.Cut.numeral 0 ∧
+      ∀ (a : Hstar.Observation.Completion),
+        len.app
+            (Hstar.Observation.Completion.Projection.Streams.encode
+              (Hstar.Observation.Completion.DataTerms.value Hstar.Term.bottom) [a]) =
+          Hstar.Observation.Completion.Cut.numeral 1
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Streams.bot_stream_no_length
+/--
+info: 'Hstar.Observation.Completion.Projection.Streams.bot_stream_no_length' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Streams.bot_stream_no_length
+/--
+info: Hstar.Observation.Completion.Projection.Streams.fGet_replay : ∀ (f : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.Projection.theory
+    (Hstar.Observation.Completion.Reflection.Work.truth
+      (Hstar.Observation.Completion.Projection.Streams.fGetQuery f).project)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Streams.fGet_replay
+/--
+info: 'Hstar.Observation.Completion.Projection.Streams.fGet_replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Streams.fGet_replay
+/--
+info: Hstar.Observation.Completion.Projection.Streams.fMap_replay : ∀ (f g : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.Projection.theory
+    (Hstar.Observation.Completion.Reflection.Work.truth
+      (Hstar.Observation.Completion.Projection.Streams.fMapQuery f g).project)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Streams.fMap_replay
+/--
+info: 'Hstar.Observation.Completion.Projection.Streams.fMap_replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Streams.fMap_replay
+/--
+info: Hstar.Observation.Completion.Projection.Streams.fStream_separated : ∀ (a t : Hstar.Observation.Completion),
+  ¬Hstar.Observation.Completion.DataTerms.value (Hstar.Term.k.app Hstar.Term.identity) ≤ a.pair t ∧
+    ¬a.pair t ≤ Hstar.Observation.Completion.DataTerms.value (Hstar.Term.k.app Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Streams.fStream_separated
+/--
+info: 'Hstar.Observation.Completion.Projection.Streams.fStream_separated' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Streams.fStream_separated
+/--
+info: Hstar.Observation.Completion.Projection.Streams.read_bot_vec_get_map : ∀ (f : Hstar.Term) {α : Type u_1}
+  (a : α → Hstar.Observation.Completion) {n : ℕ} (xs : Vector α n) (i : Fin n),
+  ((Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Projection.Streams.botMap f)).app
+          (Hstar.Observation.Completion.Projection.Streams.encode
+            (Hstar.Observation.Completion.DataTerms.value Hstar.Term.bottom) (List.map a xs.toList))).app
+      (Hstar.Observation.Completion.Cut.numeral ↑i) =
+    (Hstar.Observation.Completion.DataTerms.value f).app
+      ((Hstar.Observation.Completion.Projection.Streams.encode
+            (Hstar.Observation.Completion.DataTerms.value Hstar.Term.bottom) (List.map a xs.toList)).app
+        (Hstar.Observation.Completion.Cut.numeral ↑i))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Streams.read_bot_vec_get_map
+/--
+info: 'Hstar.Observation.Completion.Projection.Streams.read_bot_vec_get_map' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Streams.read_bot_vec_get_map
+/--
+info: Hstar.Observation.Completion.Projection.Streams.read_fAppend : ∀ (ys : Hstar.Term)
+  (xs zs : List Hstar.Observation.Completion),
+  Hstar.Observation.Completion.DataTerms.value ys =
+      Hstar.Observation.Completion.Projection.Streams.encode
+        (Hstar.Observation.Completion.DataTerms.value (Hstar.Term.k.app Hstar.Term.identity)) zs →
+    (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Projection.Streams.fAppend ys)).app
+        (Hstar.Observation.Completion.Projection.Streams.encode
+          (Hstar.Observation.Completion.DataTerms.value (Hstar.Term.k.app Hstar.Term.identity)) xs) =
+      Hstar.Observation.Completion.Projection.Streams.encode
+        (Hstar.Observation.Completion.DataTerms.value (Hstar.Term.k.app Hstar.Term.identity)) (xs ++ zs)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Streams.read_fAppend
+/--
+info: 'Hstar.Observation.Completion.Projection.Streams.read_fAppend' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Streams.read_fAppend
+/--
+info: Hstar.Observation.Completion.Projection.Streams.read_fLength : ∀ (xs : List Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.Streams.fLength).app
+      (Hstar.Observation.Completion.Projection.Streams.encode
+        (Hstar.Observation.Completion.DataTerms.value (Hstar.Term.k.app Hstar.Term.identity)) xs) =
+    Hstar.Observation.Completion.Cut.numeral xs.length
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Streams.read_fLength
+/--
+info: 'Hstar.Observation.Completion.Projection.Streams.read_fLength' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Streams.read_fLength
+/--
+info: Hstar.Observation.Completion.Projection.Streams.read_get : ∀ (nil : Hstar.Observation.Completion)
+  (xs : List Hstar.Observation.Completion) (i : ℕ) (h : i < xs.length),
+  (Hstar.Observation.Completion.Projection.Streams.encode nil xs).app (Hstar.Observation.Completion.Cut.numeral i) =
+    xs[i]
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Streams.read_get
+/--
+info: 'Hstar.Observation.Completion.Projection.Streams.read_get' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Streams.read_get
+/--
+info: Hstar.Observation.Completion.Projection.Streams.top_stream_no_length : ¬∃ len,
+    len.app
+          (Hstar.Observation.Completion.Projection.Streams.encode
+            (Hstar.Observation.Completion.DataTerms.value Hstar.Term.top) []) =
+        Hstar.Observation.Completion.Cut.numeral 0 ∧
+      ∀ (a : Hstar.Observation.Completion),
+        len.app
+            (Hstar.Observation.Completion.Projection.Streams.encode
+              (Hstar.Observation.Completion.DataTerms.value Hstar.Term.top) [a]) =
+          Hstar.Observation.Completion.Cut.numeral 1
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Streams.top_stream_no_length
+/--
+info: 'Hstar.Observation.Completion.Projection.Streams.top_stream_no_length' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Streams.top_stream_no_length
 
 /-! ## Hstar.Projection.Translation -/
 

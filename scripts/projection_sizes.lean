@@ -2,6 +2,7 @@ import Hstar.Projection.Casts
 import Hstar.Projection.Certificates
 import Hstar.Projection.Coherence
 import Hstar.Projection.Descent
+import Hstar.Projection.Streams
 import Std.Data.HashMap
 
 /-! Measure exact application sharing before equational merging.
@@ -119,6 +120,39 @@ def descentReport : IO Unit := do
     IO.println s!"parity-{i} {cost ts}"
   IO.println s!"descent-with-cases-and-goal {cost (irrational.project :: laws ++ cases.flatten)}"
 
+def streamReport : IO Unit := do
+  let f := Term.inl
+  let g := Term.inr
+  IO.println "=== pair-stream comparison ==="
+  IO.println "goal steps named-leaves apps extra expanded-leaves apps extra"
+  let bMap := Streams.botMapQuery f g
+  let fMapQ := Streams.fMapQuery f g
+  let fGetQ := Streams.fGetQuery f
+  let line (label : String) (q : Query) (d : Deduction (truth q.project)) : IO Unit := do
+    let steps := d.steps
+    IO.println s!"{label} {steps.length} {sizeReport names q steps} {sizeReport [] q steps}"
+  line "scott-lists" (maps f g) (mapComp f g).valid
+  line "f-lists" fMapQ (Streams.fMapComp f g).valid
+  line "bot-vec-map" bMap (Streams.botMapComp f g).valid
+  line "scott-vectors" (vectors f) (getMap f).valid
+  line "f-vectors" fGetQ (Streams.fGetMap f).valid
+  IO.println "goal conversions conditional pair-roots pair-extra machine-leaves apps extra"
+  traceReport "scott-lists" (maps f g) (mapComp f g).valid
+  traceReport "f-lists" fMapQ (Streams.fMapComp f g).valid
+  traceReport "bot-vec-map" bMap (Streams.botMapComp f g).valid
+  traceReport "scott-vectors" (vectors f) (getMap f).valid
+  traceReport "f-vectors" fGetQ (Streams.fGetMap f).valid
+  IO.println "term named machine expanded (leaves/distinct applications)"
+  IO.println s!"scott-data3 {cost [Streams.scottData3 .identity .k .s]}"
+  IO.println s!"f-data3 {cost [Streams.streamData3 (.k ▹ .identity) .identity .k .s]}"
+  IO.println s!"bot-data3 {cost [Streams.streamData3 .bottom .identity .k .s]}"
+  IO.println s!"scott-map {cost [mapList f]}"
+  IO.println s!"f-map {cost [Streams.fMap f]}"
+  IO.println s!"bot-map {cost [Streams.botMap f]}"
+  IO.println s!"scott-obs {cost [lists]}"
+  IO.println s!"f-obs {cost [Streams.fStreams]}"
+  IO.println s!"bot-obs {cost [Streams.botStreams]}"
+
 def main : IO Unit := do
   IO.println s!"rules {theory.length}"
   IO.println "goal steps named-leaves apps extra expanded-leaves apps extra"
@@ -140,3 +174,4 @@ def main : IO Unit := do
   traceReport "sums" (add.compare add.flip) addComm.valid
   logicalReport
   descentReport
+  streamReport
