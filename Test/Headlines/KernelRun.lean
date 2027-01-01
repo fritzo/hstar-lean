@@ -6,6 +6,7 @@ import Hstar.KernelRun.Compiler
 import Hstar.KernelRun.Domain
 import Hstar.KernelRun.Erasure
 import Hstar.KernelRun.Exclusion
+import Hstar.KernelRun.FiniteSearch
 import Hstar.KernelRun.Index
 import Hstar.KernelRun.Laws
 import Hstar.KernelRun.LeanEquality
@@ -753,6 +754,59 @@ info: 'Hstar.KernelRun.Domain.realizes_iff' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #print axioms Hstar.KernelRun.Domain.realizes_iff
+
+/-! ## Hstar.KernelRun.FiniteSearch -/
+
+/--
+info: Hstar.KernelRun.FiniteSearch.eventually : ∀ (b : Hstar.KernelRun.Block) (state : Hstar.QuotedTree → Hstar.QuotedTree),
+  (∃ n, Hstar.KernelRun.FiniteSearch.Found b state n) ↔ ∃ w, b.Accepts (state w)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.FiniteSearch.eventually
+/--
+info: 'Hstar.KernelRun.FiniteSearch.eventually' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.FiniteSearch.eventually
+/--
+info: Hstar.KernelRun.FiniteSearch.fuel_run : ∀ (b : Hstar.KernelRun.Block) (n : ℕ) (x : Hstar.QuotedTree),
+  Hstar.Reduces ((Hstar.KernelRun.FiniteSearch.fuel b n).app (Hstar.Term.quoteTree x))
+    (Hstar.KernelRun.FiniteSearch.bit (b.run n x))
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.FiniteSearch.fuel_run
+/--
+info: 'Hstar.KernelRun.FiniteSearch.fuel_run' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.FiniteSearch.fuel_run
+/--
+info: Hstar.KernelRun.FiniteSearch.request_run : ∀ (m : Hstar.KernelRun.Machine) (g : Hstar.QuotedTree),
+  Hstar.KernelRun.FiniteSearch.Initializes (Hstar.KernelRun.FiniteSearch.request m g) fun w =>
+    Hstar.KernelRun.Reg.get (Hstar.KernelRun.Wire.word (Hstar.KernelRun.Wire.bits (g.node w))) m.init
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.FiniteSearch.request_run
+/--
+info: 'Hstar.KernelRun.FiniteSearch.request_run' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.FiniteSearch.request_run
+/--
+info: Hstar.KernelRun.FiniteSearch.round : ∀ (b : Hstar.KernelRun.Block) {p : Hstar.Term}
+  {state : Hstar.QuotedTree → Hstar.QuotedTree},
+  Hstar.KernelRun.FiniteSearch.Initializes p state →
+    ∀ (n : ℕ),
+      Hstar.Reduces ((Hstar.KernelRun.FiniteSearch.forest n).app ((Hstar.KernelRun.FiniteSearch.fuel b n).comp p))
+        (Hstar.KernelRun.FiniteSearch.mark (Hstar.KernelRun.FiniteSearch.Found b state n))
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.FiniteSearch.round
+/--
+info: 'Hstar.KernelRun.FiniteSearch.round' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.FiniteSearch.round
 
 /-! ## Hstar.KernelRun.Index -/
 

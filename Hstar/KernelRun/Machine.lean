@@ -117,11 +117,15 @@ def step (x : QuotedTree) : Block → Signal
   | .jump z => .resume (Reg.get x z)
   | .branch t z n => if Reg.get x t = .leaf then step x z else step x n
 
-def lower : Block → Expr (Fin 2)
-  | .accept => .const .identity
-  | .reject => .const .bottom
+/-- The unbounded recognizer returns identity or divergence. A bounded
+simulation can use the same instructions with two Boolean literals. -/
+def lower (p : Block) (yes : Term := .identity) (no : Term := .bottom) : Expr (Fin 2) :=
+  match p with
+  | .accept => .const yes
+  | .reject => .const no
   | .jump z => v1 ⋆ z.lower
-  | .branch t z n => Expr.treeCase t.lower (lower z) ((lower n).rename fun i => i.succ.succ)
+  | .branch t z n =>
+    Expr.treeCase t.lower (lower z yes no) ((lower n yes no).rename fun i => i.succ.succ)
 
 def body (p : Block) : Term := Expr.closeFin p.lower.bindFin.bindFin
 
