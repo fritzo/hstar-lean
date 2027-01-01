@@ -251,11 +251,13 @@ inductive Literal where
   | le (x y : E)
   | nle (x y : E)
   | valid (x : E)
+  | proof (x : E)
 
 def Literal.ground (σ : ℕ → Term) : Literal → Claim
   | .eq x y => .eq (x.eval σ) (y.eval σ)
   | .le x y => .le (x.eval σ) (y.eval σ)
   | .nle x y => .nle (x.eval σ) (y.eval σ)
+  | .proof x => .yes .proof (x.eval σ)
   | .valid x => truth (x.eval σ)
 
 def read (σ : ℕ → Completion) : E → Completion
@@ -267,6 +269,7 @@ def Literal.holds (σ : ℕ → Completion) : Literal → Prop
   | .eq x y => read σ x = read σ y
   | .le x y => read σ x ≤ read σ y
   | .nle x y => ¬ read σ x ≤ read σ y
+  | .proof x => Flat.Exchange.meaning (read σ x)
   | .valid x => Valid (read σ x)
 
 structure Clause where
@@ -311,13 +314,7 @@ private theorem equiv (σ : ℕ → Completion) (p q : Literal) (h : p.holds σ 
     (equivalence p q).Forall (Clause.holds σ) :=
   ⟨fun i => h.mp i,fun i => h.mpr i⟩
 
-theorem literal_sound (σ : ℕ → Completion) : literals.Forall (Clause.holds σ) := by
-  have atEq (x y : E) : read σ (atom x y) = concrete.atom (read σ x) (read σ y) := rfl
-  have atOrd (x y : E) :
-      read σ (ord x y) = concrete.atom (read σ x ⊔ read σ y) (read σ y) := by
-    rw [ord,atEq,read,read,read,
-      show value Term.j = embed (Algebra.denote Term.j) from rfl,j_apply]
-  have unc : value Finite.unc = concrete.unc := by
+theorem unc : value Finite.unc = concrete.unc := by
     apply ext_app
     intro f
     apply ext_app
@@ -326,6 +323,13 @@ theorem literal_sound (σ : ℕ → Completion) : literals.Forall (Clause.holds 
     intro y
     rw [Finite.unc_at]
     exact (Cut.OpenModel.body_at f x y).symm
+
+theorem literal_sound (σ : ℕ → Completion) : literals.Forall (Clause.holds σ) := by
+  have atEq (x y : E) : read σ (atom x y) = concrete.atom (read σ x) (read σ y) := rfl
+  have atOrd (x y : E) :
+      read σ (ord x y) = concrete.atom (read σ x ⊔ read σ y) (read σ y) := by
+    rw [ord,atEq,read,read,read,
+      show value Term.j = embed (Algebra.denote Term.j) from rfl,j_apply]
   have atNeg (x : E) : read σ (neg x) = Flat.Semantic.neg (read σ x) := by
     simp only [neg,Flat.Raw.deny,dot,read,unc,second_value]
     rfl
@@ -358,7 +362,7 @@ theorem sound (σ : ℕ → Completion) : rules.Forall (Clause.holds σ) := by
   exact ⟨fun _ => subs_apply _ _ _,fun _ => k_apply _ _⟩
 
 def Literal.small : Literal → Bool
-  | .valid x => Alias.width x ≤ 2
+  | .proof x | .valid x => Alias.width x ≤ 2
   | .eq x y | .le x y | .nle x y => max (Alias.width x) (Alias.width y) ≤ 2
 
 /-- Only unconditional positive equations or inequalities may exceed two slots. -/
