@@ -8,6 +8,7 @@ import Hstar.KernelRun.Erasure
 import Hstar.KernelRun.Exclusion
 import Hstar.KernelRun.FiniteSearch
 import Hstar.KernelRun.Index
+import Hstar.KernelRun.JointSearch
 import Hstar.KernelRun.Laws
 import Hstar.KernelRun.LeanEquality
 import Hstar.KernelRun.Machine
@@ -884,6 +885,119 @@ info: 'Hstar.KernelRun.Archive.recover' depends on axioms: [propext, Classical.c
 -/
 #guard_msgs in
 #print axioms Hstar.KernelRun.Archive.recover
+
+/-! ## Hstar.KernelRun.JointSearch -/
+
+/--
+info: @Hstar.KernelRun.JointSearch.Resolves.call : ∀ {α : Type} {A : Hstar.KernelQuote.Cases α} {z : Hstar.Term}
+  {M N : α → Prop} {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelRun.JointSearch.Resolves A z M N →
+    Hstar.KernelRun.Native.base Hstar.KernelRun.JointSearch.laws ⊆ s →
+      ∀ (a : α),
+        M a →
+          ∀ (f : Hstar.Term),
+            Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+                (((Hstar.KernelRun.Domain.Exclusion.restrict A z).app f).app (A.lit a)) (f.app (A.lit a)))
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.JointSearch.Resolves.call
+/--
+info: 'Hstar.KernelRun.JointSearch.Resolves.call' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.JointSearch.Resolves.call
+/--
+info: @Hstar.KernelRun.JointSearch.Resolves.separate : ∀ {α : Type} {A : Hstar.KernelQuote.Cases α} {z : Hstar.Term}
+  {M N : α → Prop} {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelRun.JointSearch.Resolves A z M N →
+    Hstar.KernelRun.Native.base Hstar.KernelRun.JointSearch.laws ⊆ s →
+      ∀ (a : α),
+        M a →
+          ∀ {f g : Hstar.Term},
+            Hstar.Observation.Completion.Reflection.Work.Proves s
+                (Hstar.Observation.Completion.Reflection.Work.Claim.nle (f.app (A.lit a)) (g.app (A.lit a))) →
+              Hstar.Observation.Completion.Reflection.Work.Proves s
+                (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                  ((Hstar.KernelRun.Domain.Exclusion.restrict A z).app f)
+                  ((Hstar.KernelRun.Domain.Exclusion.restrict A z).app g))
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.JointSearch.Resolves.separate
+/--
+info: 'Hstar.KernelRun.JointSearch.Resolves.separate' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.JointSearch.Resolves.separate
+/--
+info: @Hstar.KernelRun.JointSearch.answers : ∀ {p q : Hstar.Term} {x y : Hstar.QuotedTree → Hstar.QuotedTree},
+  Hstar.KernelRun.FiniteSearch.Initializes p x →
+    Hstar.KernelRun.FiniteSearch.Initializes q y →
+      ∀ (b : Hstar.KernelRun.Block),
+        ((∃ w, b.Accepts (x w)) → ¬∃ w, b.Accepts (y w)) →
+          ((∃ w, b.Accepts (x w)) → Hstar.Reduces (Hstar.KernelRun.JointSearch.test b p q) Hstar.Term.bottom) ∧
+            (Hstar.Algebra.denote (Hstar.KernelRun.JointSearch.test b p q) ≠ ⊥ ↔ ∃ w, b.Accepts (y w))
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.JointSearch.answers
+/--
+info: 'Hstar.KernelRun.JointSearch.answers' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.JointSearch.answers
+/--
+info: Hstar.KernelRun.JointSearch.certified : Hstar.Observation.Completion.Reflection.Work.Certified
+  (Hstar.KernelRun.Native.base Hstar.KernelRun.JointSearch.laws)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.JointSearch.certified
+/--
+info: 'Hstar.KernelRun.JointSearch.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.JointSearch.certified
+/--
+info: @Hstar.KernelRun.JointSearch.replay_iff : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α)
+  (sig : Hstar.KernelQuote.Signature) (env : Lean.Kernel.Environment) (fuel depth : USize) {n : ℕ}
+  (d : Hstar.KernelRun.Tape.Controller n),
+  (∀ (t : Hstar.QuotedTree),
+      d.Accepts (Hstar.KernelRun.Wire.bits t) ↔
+        Hstar.KernelRun.Wire.driver sig env fuel depth (Hstar.KernelRun.Wire.bits t) = true) →
+    ∀ (pos neg : α → Hstar.KernelQuote.Program),
+      (Hstar.KernelRun.JointSearch.Resolves A (Hstar.KernelRun.JointSearch.replay A d pos neg)
+          (fun a => ∃ w, Hstar.KernelQuote.Accepted sig env fuel depth (pos a) w) fun a =>
+          ∃ w, Hstar.KernelQuote.Accepted sig env fuel depth (neg a) w) ↔
+        ∀ (a : α),
+          (∃ w, Hstar.KernelQuote.Accepted sig env fuel depth (pos a) w) →
+            ¬∃ w, Hstar.KernelQuote.Accepted sig env fuel depth (neg a) w
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.JointSearch.replay_iff
+/--
+info: 'Hstar.KernelRun.JointSearch.replay_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.JointSearch.replay_iff
+/--
+info: @Hstar.KernelRun.JointSearch.self : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α)
+  (pos neg : α → Hstar.Observation.Completion.Reflection.Work.Claim),
+  (∀ (a : α), Hstar.Observation.Completion.Reflection.Work.Opposite (pos a) (neg a)) →
+    Hstar.KernelRun.JointSearch.Resolves A
+      (Hstar.KernelRun.JointSearch.native A Hstar.KernelRun.JointSearch.laws pos neg)
+      (fun a =>
+        Hstar.Observation.Completion.Reflection.Work.Proves
+          (Hstar.KernelRun.Native.base Hstar.KernelRun.JointSearch.laws) (pos a))
+      fun a =>
+      Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base Hstar.KernelRun.JointSearch.laws)
+        (neg a)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.JointSearch.self
+/--
+info: 'Hstar.KernelRun.JointSearch.self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.JointSearch.self
 
 /-! ## Hstar.KernelRun.Laws -/
 
