@@ -13,6 +13,7 @@ import Hstar.Projection.Induction
 import Hstar.Projection.Logic
 import Hstar.Projection.Polynomial
 import Hstar.Projection.Programs
+import Hstar.Projection.Recursor
 import Hstar.Projection.Replays
 import Hstar.Projection.Representation
 import Hstar.Projection.Streams
@@ -1462,6 +1463,83 @@ info: 'Hstar.Observation.Completion.Projection.read_mul' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.read_mul
+
+/-! ## Hstar.Projection.Recursor -/
+
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Model.iota_nil : ∀ (M : Hstar.Observation.Completion.Projection.CIC.Model)
+  (k : Hstar.Observation.Completion.Projection.CIC.Kind) (d z s : M.A), M.recur k d z s M.nil = z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Model.iota_nil
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Model.iota_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Model.iota_nil
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Model.iota_node : ∀ (M : Hstar.Observation.Completion.Projection.CIC.Model)
+  {k : Hstar.Observation.Completion.Projection.CIC.Kind} {d w : M.A},
+  M.Least k d w →
+    ∀ (z s : M.A) {a x : M.A},
+      M.e a (M.labels k d) → M.e x w → M.recur k d z s (M.node k a x) = M.step k s a x (M.recur k d z s x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Model.iota_node
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Model.iota_node' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Model.iota_node
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Model.list_small : ∀ (M : Hstar.Observation.Completion.Projection.CIC.Model)
+  {u d : M.A},
+  Hstar.Membership.Hierarchy.Cover M.e M.ok u →
+    M.e d u →
+      M.e (M.data Hstar.Observation.Completion.Projection.CIC.Kind.list d) u ∧
+        M.Least Hstar.Observation.Completion.Projection.CIC.Kind.list d
+          (M.data Hstar.Observation.Completion.Projection.CIC.Kind.list d)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Model.list_small
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Model.list_small' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Model.list_small
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Model.numbers : ∀ (M : Hstar.Observation.Completion.Projection.CIC.Model),
+  Hstar.Membership.Hierarchy.Numerals.Least M.e M.nat
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Model.numbers
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Model.numbers' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Model.numbers
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Model.recursor : ∀ (M : Hstar.Observation.Completion.Projection.CIC.Model)
+  {k : Hstar.Observation.Completion.Projection.CIC.Kind} {d w : M.A},
+  M.Least k d w →
+    ∀ {b : M.A → M.A},
+      M.ok (Hstar.Membership.Relations.Graph b) →
+        ∀ {z s : M.A},
+          M.e z (b M.nil) →
+            (∀ (a : M.A),
+                M.e a (M.labels k d) →
+                  ∀ (x : M.A), M.e x w → ∀ (y : M.A), M.e y (b x) → M.e (M.step k s a x y) (b (M.node k a x))) →
+              ∀ (x : M.A), M.e x w → M.e (M.recur k d z s x) (b x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Model.recursor
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Model.recursor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Model.recursor
 
 /-! ## Hstar.Projection.Replays -/
 
