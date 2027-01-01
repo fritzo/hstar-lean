@@ -231,4 +231,143 @@ def inductionStep (seed : Eqn (f ▹ z) (g ▹ z))
     Eqn (observe d z ▹ f) (observe d z ▹ g) :=
   (fusionStep l z).trans ((seed.arg _).trans (fusionStep r z).symm)
 
+/-! ## One open presentation for both interpretations
+
+Specialization produces the exact bundle used in the replays. The other
+interpretation allows arbitrary completed substitutions in the same clauses.
+-/
+namespace Schema
+open Seeded.Clauses (dot mark)
+open Flat.Raw (atom neg)
+open Shallow.Basis (concrete)
+local notation "E" => Expr ℕ
+local notation "v" => Expr.var (α := ℕ)
+local notation "c" => Expr.const (α := ℕ)
+local infixl:70 " ⋆ " => Expr.app
+local infixr:60 " ◇ " => dot
+
+inductive Literal where
+  | eq (x y : E)
+  | le (x y : E)
+  | nle (x y : E)
+  | valid (x : E)
+
+def Literal.ground (σ : ℕ → Term) : Literal → Claim
+  | .eq x y => .eq (x.eval σ) (y.eval σ)
+  | .le x y => .le (x.eval σ) (y.eval σ)
+  | .nle x y => .nle (x.eval σ) (y.eval σ)
+  | .valid x => truth (x.eval σ)
+
+def read (σ : ℕ → Completion) : E → Completion
+  | .var i => σ i
+  | .const t => value t
+  | .app x y => read σ x •ₐ read σ y
+
+def Literal.holds (σ : ℕ → Completion) : Literal → Prop
+  | .eq x y => read σ x = read σ y
+  | .le x y => read σ x ≤ read σ y
+  | .nle x y => ¬ read σ x ≤ read σ y
+  | .valid x => Valid (read σ x)
+
+structure Clause where
+  premises : List Literal
+  conclusion : Literal
+
+def Clause.family (r : Clause) : Family := fun σ =>
+  ⟨r.premises.map (Literal.ground σ), r.conclusion.ground σ⟩
+
+def Clause.holds (σ : ℕ → Completion) (r : Clause) :=
+  r.premises.Forall (Literal.holds σ) → r.conclusion.holds σ
+
+def equation (p : E × E) : Clause := ⟨[],.eq p.1 p.2⟩
+def equivalence (p q : Literal) : List Clause := [⟨[p],q⟩,⟨[q],p⟩]
+def ord (x y : E) := atom (c .j ⋆ x ⋆ y) y
+
+def literals :=
+  equivalence (.valid (atom (v 0) (v 1))) (.eq (v 0) (v 1)) ++
+  equivalence (.valid (ord (v 0) (v 1))) (.le (v 0) (v 1)) ++
+  equivalence (.valid (neg (ord (mark (v 0)) (mark (v 1))))) (.nle (v 0) (v 1))
+
+def watch (d z : E) := c .c ⋆ (c machine ⋆ d) ⋆ z
+def traces : List Clause :=
+  let d := c first ⋆ v 0
+  let e := c second ⋆ v 0
+  let f := c first ⋆ v 1
+  let g := c second ⋆ v 1
+  let u := c .c ⋆ c .b ⋆ v 1
+  let o := watch d e
+  let t := watch (v 0) (v 1)
+  [⟨[.eq ((c .b ⋆ v 1) ◇ d) (u ◇ e)],.eq ((c machine ⋆ d) ◇ u) (u ◇ (c machine ⋆ e))⟩,
+   ⟨[.eq (o ⋆ f) (o ⋆ g)],.eq (o ◇ (c .c ⋆ f)) (o ◇ (c .c ⋆ g))⟩,
+   ⟨[],.eq (t ◇ (c .b ⋆ v 2))
+     ((c machine ⋆ (c .c ⋆ c second) ⋆ (v 2 ◇ c first)) ◇ t)⟩]
+
+def closed := (List.ofFn Audit.Short.law).map (fun p => equation (UnaryHorn.closedPair p))
+def rules := closed ++ UnaryHorn.computation.map equation ++ literals ++ traces
+
+theorem exact : rules.map Clause.family = theory := rfl
+
+private theorem equiv (σ : ℕ → Completion) (p q : Literal) (h : p.holds σ ↔ q.holds σ) :
+    (equivalence p q).Forall (Clause.holds σ) :=
+  ⟨fun i => h.mp i,fun i => h.mpr i⟩
+
+theorem literal_sound (σ : ℕ → Completion) : literals.Forall (Clause.holds σ) := by
+  have atEq (x y : E) : read σ (atom x y) = concrete.atom (read σ x) (read σ y) := rfl
+  have atOrd (x y : E) :
+      read σ (ord x y) = concrete.atom (read σ x ⊔ read σ y) (read σ y) := by
+    rw [ord,atEq,read,read,read,
+      show value Term.j = embed (Algebra.denote Term.j) from rfl,j_apply]
+  have unc : value Finite.unc = concrete.unc := by
+    apply ext_app
+    intro f
+    apply ext_app
+    intro x
+    apply ext_app
+    intro y
+    rw [Finite.unc_at]
+    exact (Cut.OpenModel.body_at f x y).symm
+  have atNeg (x : E) : read σ (neg x) = Flat.Semantic.neg (read σ x) := by
+    simp only [neg,Flat.Raw.deny,dot,read,unc,second_value]
+    rfl
+  rw [literals,List.forall_append,List.forall_append]
+  refine ⟨⟨equiv _ _ _ ?_,equiv _ _ _ ?_⟩,equiv _ _ _ ?_⟩
+  · simp only [Literal.holds,atEq,equal_iff]
+  · simp only [Literal.holds,atOrd,order_iff]
+  simp only [Literal.holds,atNeg,atOrd]
+  exact failure_iff _ _
+
+theorem trace_sound (σ : ℕ → Completion) : traces.Forall (Clause.holds σ) := by
+  have w (d z : E) : read σ (watch d z) = test (read σ d) (read σ z) := by
+    exact (test_machine _ _).symm
+  simp only [traces,Clause.holds,List.Forall,Literal.holds,dot,w,read]
+  exact ⟨natural,transpose_law _ _ _ _,fun _ => relabel_law _ _ _⟩
+
+theorem sound (σ : ℕ → Completion) : rules.Forall (Clause.holds σ) := by
+  rw [rules,List.forall_append,List.forall_append,List.forall_append]
+  refine ⟨⟨⟨?_,?_⟩,literal_sound σ⟩,trace_sound σ⟩
+  · apply List.forall_iff_forall_mem.mpr
+    intro r h
+    obtain ⟨p,m,rfl⟩ := List.mem_map.mp h
+    have k : raw (Mixed.law (UnaryHorn.closedPair p)) ∈ theory := by
+      apply List.mem_append_left
+      apply List.mem_append_left
+      apply List.mem_map_of_mem
+      apply List.mem_append_left
+      exact List.mem_map_of_mem m
+    exact fun _ => certified _ k (fun _ => .k) trivial
+  exact ⟨fun _ => subs_apply _ _ _,fun _ => k_apply _ _⟩
+
+def Literal.small : Literal → Bool
+  | .valid x => Alias.width x ≤ 2
+  | .eq x y | .le x y | .nle x y => max (Alias.width x) (Alias.width y) ≤ 2
+
+/-- Only unconditional positive equations or inequalities may exceed two slots. -/
+def Clause.allowed (r : Clause) : Bool :=
+  match r.premises, r.conclusion with
+  | [], .eq .. | [], .le .. => true
+  | ps, q => ps.all Literal.small && q.small
+
+theorem allowed : rules.all Clause.allowed = true := by decide
+
+end Schema
 end Hstar.Observation.Completion.Projection

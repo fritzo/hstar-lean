@@ -85,6 +85,42 @@ info: 'Hstar.Observation.Completion.Projection.Deduction.proves' depends on axio
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Deduction.proves
 /--
+info: Hstar.Observation.Completion.Projection.Schema.allowed : Hstar.Observation.Completion.Projection.Schema.rules.all
+    Hstar.Observation.Completion.Projection.Schema.Clause.allowed =
+  true
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Schema.allowed
+/--
+info: 'Hstar.Observation.Completion.Projection.Schema.allowed' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Schema.allowed
+/--
+info: Hstar.Observation.Completion.Projection.Schema.exact : List.map
+    Hstar.Observation.Completion.Projection.Schema.Clause.family Hstar.Observation.Completion.Projection.Schema.rules =
+  Hstar.Observation.Completion.Projection.theory
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Schema.exact
+/--
+info: 'Hstar.Observation.Completion.Projection.Schema.exact' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Schema.exact
+/--
+info: Hstar.Observation.Completion.Projection.Schema.sound : ∀ (σ : ℕ → Hstar.Observation.Completion),
+  List.Forall (Hstar.Observation.Completion.Projection.Schema.Clause.holds σ)
+    Hstar.Observation.Completion.Projection.Schema.rules
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Schema.sound
+/--
+info: 'Hstar.Observation.Completion.Projection.Schema.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Schema.sound
+/--
 info: Hstar.Observation.Completion.Projection.certified : Hstar.Observation.Completion.Reflection.Work.Certified
   Hstar.Observation.Completion.Projection.theory
 -/
