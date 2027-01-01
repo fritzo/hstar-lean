@@ -113,23 +113,42 @@ def each := Expr.closeFin
 def lift := Expr.closeFin
   (.const Generate.allTrees ⋆ (.const each ⋆ v1 ⋆ v0)).bindFin.bindFin
 
+private theorem lift_def (f u : Behavior) :
+    val lift ◇ f ◇ u = val Generate.allTrees ◇ (val each ◇ f ◇ u) := by
+  simp only [lift,Expr.denote_closeFin,Expr.eval_bindFin_apply,Algebra.eval]
+  rfl
+
+private theorem each_at {P : QuotedTree → Prop} {u : Behavior} (hu : embed u = row P)
+    (f : Behavior) (t : QuotedTree) [Decidable (P t)] :
+    val each ◇ f ◇ u ◇ quoteTree t = if P t then f ◇ quoteTree t else ⊥ := by
+  have k (a : Behavior) : val each ◇ f ◇ u ◇ a = val matcher ◇ a ◇ u ◇ (f ◇ a) := by
+    simp only [each,Expr.denote_closeFin,Expr.eval_bindFin_apply,Algebra.eval]
+    rfl
+  rw [k,inspect hu]
+  split
+  · exact Behavior.identity_apply _
+  exact bot_apply _
+
+theorem lift_live {P : QuotedTree → Prop} {u : Behavior} (hu : embed u = row P)
+    (f : Behavior) :
+    val lift ◇ f ◇ u ≠ ⊥ ↔ ∃ t, P t ∧ f ◇ quoteTree t ≠ ⊥ := by
+  classical
+  rw [lift_def,Generate.live]
+  refine exists_congr fun t => ?_
+  rw [each_at hu]
+  by_cases k : P t <;> simp [k]
+
 theorem lift_at {P : QuotedTree → Prop} {u : Behavior} (hu : embed u = row P)
     (f z : Behavior) (witness : ∃ t, P t) (h : ∀ t, P t → f ◇ quoteTree t = z) :
     val lift ◇ f ◇ u = z := by
   classical
-  have l : val lift ◇ f ◇ u = val Generate.allTrees ◇ (val each ◇ f ◇ u) := by
-    simp only [lift,Expr.denote_closeFin,Expr.eval_bindFin_apply,Algebra.eval]
-    rfl
   have e (t : QuotedTree) : val each ◇ f ◇ u ◇ quoteTree t =
       if P t then z else ⊥ := by
-    have k (a : Behavior) : val each ◇ f ◇ u ◇ a = val matcher ◇ a ◇ u ◇ (f ◇ a) := by
-      simp only [each,Expr.denote_closeFin,Expr.eval_bindFin_apply,Algebra.eval]
-      rfl
-    rw [k,inspect hu]
+    rw [each_at hu]
     split
-    · exact (Behavior.identity_apply _).trans (h t ‹_›)
-    exact bot_apply _
-  rw [l]
+    · exact h t ‹_›
+    rfl
+  rw [lift_def]
   apply embedding.injective
   change embed _ = embed _
   apply le_antisymm
@@ -193,27 +212,32 @@ theorem Classifies.eq (h : Classifies R p) (e : Congruence R)
   rw [h,h,same]
   exact fun _ => ⟨e.trans (e.symm r),e.trans r⟩
 
-def inner (p : Term) := Expr.closeFin
-  (.const lift ⋆ (.const Generate.send ⋆ .const p ⋆ v0) ⋆ v1).bindFin.bindFin
+def inner (f : Term) := Expr.closeFin
+  (.const lift ⋆ (.const f ⋆ v0) ⋆ v1).bindFin.bindFin
 
-def act (p : Term) := Expr.closeFin
-  (.const lift ⋆ (.const (inner p) ⋆ v0) ⋆ v1).bindFin.bindFin
+def lift₂ (f : Term) := Expr.closeFin
+  (.const lift ⋆ (.const (inner f) ⋆ v0) ⋆ v1).bindFin.bindFin
+
+private theorem lift₂_at (f : Term) (u v : Behavior) :
+    val (lift₂ f) ◇ u ◇ v = val lift ◇ (val (inner f) ◇ v) ◇ u := by
+  simp only [lift₂,Expr.denote_closeFin,Expr.eval_bindFin_apply,Algebra.eval]
+  rfl
+
+private theorem inner_at (f : Term) (v t : Behavior) :
+    val (inner f) ◇ v ◇ t = val lift ◇ (val f ◇ t) ◇ v := by
+  simp only [inner,Expr.denote_closeFin,Expr.eval_bindFin_apply,Algebra.eval]
+  rfl
+
+def act (p : Term) := lift₂ (Generate.send ▹ p)
 
 theorem Classifies.act_at (h : Classifies R p) (e : Congruence R)
     {f x : QuotedTree} (a : R f f) (b : R x x) (c : R (.node f x) (.node f x)) :
     val (act p) ◇ (val p ◇ quoteTree f) ◇ (val p ◇ quoteTree x) =
       val p ◇ quoteTree (.node f x) := by
-  have outer (u v : Behavior) : val (act p) ◇ u ◇ v = val lift ◇ (val (inner p) ◇ v) ◇ u := by
-    simp only [act,Expr.denote_closeFin,Expr.eval_bindFin_apply,Algebra.eval]
-    rfl
-  have innerAt (v t : Behavior) :
-      val (inner p) ◇ v ◇ t = val lift ◇ (val Generate.send ◇ val p ◇ t) ◇ v := by
-    simp only [inner,Expr.denote_closeFin,Expr.eval_bindFin_apply,Algebra.eval]
-    rfl
-  rw [outer]
+  rw [act,lift₂_at]
   apply lift_at (h f) _ _ ⟨f,a⟩
   intro g fg
-  rw [innerAt]
+  rw [inner_at,app_value]
   apply lift_at (h x) _ _ ⟨x,b⟩
   intro y xy
   rw [Generate.send_apply,← quoteTree_node]
@@ -344,6 +368,111 @@ theorem Classifies.test (h : Classifies R p) (e : Congruence R)
   split
   · exact iff_of_true identity_ne_bot ‹_›
   simp_all only [ne_eq,not_true_eq_false]
+
+/-! ## Checking a goal and an offered proof after independent erasures
+
+The two relations may differ. A program using the quotient can verify
+exactly those effective judgments stable under changing either spelling.
+Proof search without an offered proof needs only goal invariance.
+-/
+
+section
+variable {U P : QuotedTree → QuotedTree → Prop} {q d : Term}
+
+/-- Run a checker on one representative of each input at a time. -/
+def check (d : Term) := Expr.closeFin
+  (.const (lift₂ d) ⋆ (v1 ⋆ .const key) ⋆ (v0 ⋆ .const key)).bindFin.bindFin
+
+def Stable (R U P : QuotedTree → QuotedTree → Prop) :=
+  ∀ ⦃x y u v⦄, R x u → U y v → P u v → P x y
+
+def Checks (R U P : QuotedTree → QuotedTree → Prop) (p q c : Term) :=
+  ∀ {s : Bundle}, Head.rules ⊆ s → Certified s →
+    ∀ x y, R x x → U y y → (Proves s (.nle (c ▹ code p x ▹ code q y) BOT) ↔ P x y)
+
+private theorem raw (k : Verifies identityTree identityTree P d) (x y : QuotedTree) :
+    val d ◇ quoteTree x ◇ quoteTree y ≠ ⊥ ↔ P x y := by
+  have a := k.check (s := Head.rules) (fun _ z => z) Head.certified x y
+  rw [Head.exact (fun _ z => z) Head.certified,app_value,app_value] at a
+  exact a
+
+/-- Without stability, success means some equivalent request succeeds.
+This also describes rejection on invalid inputs. -/
+theorem check_iff (h : Classifies R p) (l : Classifies U q)
+    (k : Verifies identityTree identityTree P d)
+    {s : Bundle} (i : Head.rules ⊆ s) (j : Certified s) (x y : QuotedTree) :
+    Proves s (.nle (check d ▹ code p x ▹ code q y) BOT) ↔
+      ∃ a, R x a ∧ ∃ b, U y b ∧ P a b := by
+  have run (u v : Behavior) :
+      val (check d) ◇ u ◇ v = val (lift₂ d) ◇ (u ◇ val key) ◇ (v ◇ val key) := by
+    simp only [check,Expr.denote_closeFin,Expr.eval_bindFin_apply,Algebra.eval]
+    rfl
+  simp only [Head.exact i j,app_value,run,code_at,read,lift₂_at,lift_live (h x),inner_at,
+    lift_live (l y),raw k]
+
+theorem checks_iff (h : Classifies R p) (l : Classifies U q)
+    (e : Congruence R) (a : Congruence U) (eff : Effective identityTree identityTree P) :
+    (∃ c, Checks R U P p q c) ↔ Stable R U P := by
+  constructor
+  · rintro ⟨c,k⟩ x y u v xu yv ok
+    have m := k (s := Head.rules) (fun _ z => z) Head.certified
+    have b := m x y (e.trans xu (e.symm xu)) (a.trans yv (a.symm yv))
+    have t := (m u v (e.trans (e.symm xu) xu) (a.trans (a.symm yv) yv)).mpr ok
+    apply b.mp
+    rw [Head.exact (fun _ z => z) Head.certified,app_value,app_value,code_at,code_at] at t ⊢
+    rwa [h.eq e xu,l.eq a yv]
+  intro stable
+  obtain ⟨d,k⟩ := build_verifier _ _ _ eff
+  refine ⟨check d,fun i j x y hx hy => (check_iff h l k i j x y).trans ?_⟩
+  exact ⟨fun ⟨_,r,_,t,b⟩ => stable r t b,fun b => ⟨x,hx,y,hy,b⟩⟩
+
+/-- Search first. No classifier or canonical form for proofs is required. -/
+def find (d : Term) := Expr.closeFin
+  (.const lift ⋆ .const (search d) ⋆ (v0 ⋆ .const key)).bindFin
+
+theorem find_iff (h : Classifies R p) (k : Verifies identityTree identityTree P d)
+    {s : Bundle} (i : Head.rules ⊆ s) (j : Certified s) (x : QuotedTree) :
+    Proves s (.nle (find d ▹ code p x) BOT) ↔ ∃ a, R x a ∧ ∃ b, P a b := by
+  have run (u : Behavior) :
+      val (find d) ◇ u = val lift ◇ val (search d) ◇ (u ◇ val key) := by
+    simp only [find,Expr.denote_closeFin,Expr.eval_bindFin_apply,Algebra.eval]
+    rfl
+  simp only [Head.exact i j,app_value,run,code_at,read,lift_live (h x),
+    search,comp_apply,Generate.live,raw k]
+
+/-- On goals alone the maximal allowed erasure can be coarser.
+It is enough to preserve the existence of a proof, in either direction. -/
+theorem finds_iff (h : Classifies R p) (e : Congruence R)
+    (eff : Effective identityTree identityTree P) :
+    Observable (fun x : {t // R t t} => code p x.val) (fun x => ∃ b, P x.val b) ↔
+      ∀ ⦃x y⦄, R x y → (∃ b, P y b) → ∃ b, P x b := by
+  constructor
+  · rintro ⟨c,k⟩ x y xy ok
+    have m := k (s := Head.rules) (fun _ z => z) Head.certified
+    have t := (m ⟨y,e.trans (e.symm xy) xy⟩).mpr ok
+    apply (m ⟨x,e.trans xy (e.symm xy)⟩).mp
+    simp only [Head.exact (fun _ z => z) Head.certified,app_value,code_at] at t ⊢
+    rwa [h.eq e xy]
+  intro stable
+  obtain ⟨d,k⟩ := build_verifier _ _ _ eff
+  refine ⟨find d,fun i j x => (find_iff h k i j x.val).trans ?_⟩
+  exact ⟨fun ⟨_,r,b⟩ => stable r b,fun b => ⟨x.val,x.property,b⟩⟩
+
+/-- Derive enumerability of the equality relation from a checker on
+pairs with supplied proof bodies. Rejected inputs are included. -/
+theorem from_checker (k : Verifies identityTree identityTree P d)
+    (spec : ∀ x y, R x y ↔ ∃ w, P (.node x y) w) :
+    Effective identityTree identityTree R := by
+  apply (effective_iff ..).mpr
+  refine ⟨curry (search d),fun i j x y => ?_⟩
+  have m := (k.search i j (.node x y)).trans (spec x y).symm
+  rw [Head.exact i j,app_value,app_value,curry_apply]
+  rw [Head.exact i j,app_value] at m
+  change _ ↔ ∃ z, z = y ∧ R x z
+  rw [exists_eq_left]
+  exact m
+
+end
 
 /-- The same finite compiler supplies order, application and proof search.
 No claim about a particular source theory's effectiveness is implicit. -/

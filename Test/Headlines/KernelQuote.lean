@@ -51,6 +51,23 @@ info: 'Hstar.KernelQuote.Action.Classifies.apply' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms Hstar.KernelQuote.Action.Classifies.apply
 /--
+info: @Hstar.KernelQuote.Action.checks_iff : ∀ {R : Hstar.QuotedTree → Hstar.QuotedTree → Prop} {p : Hstar.Term}
+  {U P : Hstar.QuotedTree → Hstar.QuotedTree → Prop} {q : Hstar.Term},
+  Hstar.KernelQuote.Action.Classifies R p →
+    Hstar.KernelQuote.Action.Classifies U q →
+      Hstar.KernelQuote.Action.Congruence R →
+        Hstar.KernelQuote.Action.Congruence U →
+          Hstar.KernelQuote.Effective Hstar.KernelQuote.identityTree Hstar.KernelQuote.identityTree P →
+            ((∃ c, Hstar.KernelQuote.Action.Checks R U P p q c) ↔ Hstar.KernelQuote.Action.Stable R U P)
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Action.checks_iff
+/--
+info: 'Hstar.KernelQuote.Action.checks_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Action.checks_iff
+/--
 info: @Hstar.KernelQuote.Action.classifies_iff : ∀ {R : Hstar.QuotedTree → Hstar.QuotedTree → Prop},
   (∃ p, Hstar.KernelQuote.Action.Classifies R p) ↔
     Hstar.KernelQuote.Effective Hstar.KernelQuote.identityTree Hstar.KernelQuote.identityTree R
@@ -62,6 +79,35 @@ info: 'Hstar.KernelQuote.Action.classifies_iff' depends on axioms: [propext, Cla
 -/
 #guard_msgs in
 #print axioms Hstar.KernelQuote.Action.classifies_iff
+/--
+info: @Hstar.KernelQuote.Action.finds_iff : ∀ {R : Hstar.QuotedTree → Hstar.QuotedTree → Prop} {p : Hstar.Term}
+  {P : Hstar.QuotedTree → Hstar.QuotedTree → Prop},
+  Hstar.KernelQuote.Action.Classifies R p →
+    Hstar.KernelQuote.Action.Congruence R →
+      Hstar.KernelQuote.Effective Hstar.KernelQuote.identityTree Hstar.KernelQuote.identityTree P →
+        ((Hstar.KernelQuote.Observable (fun x => Hstar.KernelQuote.Action.code p ↑x) fun x => ∃ b, P (↑x) b) ↔
+          ∀ ⦃x y : Hstar.QuotedTree⦄, R x y → (∃ b, P y b) → ∃ b, P x b)
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Action.finds_iff
+/--
+info: 'Hstar.KernelQuote.Action.finds_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Action.finds_iff
+/--
+info: @Hstar.KernelQuote.Action.from_checker : ∀ {R P : Hstar.QuotedTree → Hstar.QuotedTree → Prop} {d : Hstar.Term},
+  Hstar.KernelQuote.Verifies Hstar.KernelQuote.identityTree Hstar.KernelQuote.identityTree P d →
+    (∀ (x y : Hstar.QuotedTree), R x y ↔ ∃ w, P (x.node y) w) →
+      Hstar.KernelQuote.Effective Hstar.KernelQuote.identityTree Hstar.KernelQuote.identityTree R
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Action.from_checker
+/--
+info: 'Hstar.KernelQuote.Action.from_checker' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Action.from_checker
 /--
 info: Hstar.KernelQuote.Action.read : ∀ (p : Hstar.Term) (c : Hstar.Observation.Behavior),
   ((Hstar.Algebra.denote (Hstar.KernelQuote.Action.pack p)).app c).app

@@ -44,6 +44,26 @@ def replayTest (name : Lean.Name) : CoreM Unit := do
 #eval replayTest ``wireList
 #eval replayTest ``Hstar.KernelRun.Native.checks_itself
 
+-- Equal propositions can have incompatible raw proof requests.
+theorem duplicateTrue : True = (True ∧ True) :=
+  propext ⟨fun h => ⟨h,h⟩, And.left⟩
+
+theorem transportedTrue : True ∧ True := Eq.mp duplicateTrue True.intro
+
+#eval show CoreM Unit from do
+  let .thmInfo d ← getConstInfo ``transportedTrue | throwError "missing proof"
+  let h : Lean.ConstantVal := ⟨`Wire.fresh,[],mkConst ``True⟩
+  let t := mkConst ``True.intro
+  let s := interface h [d.type,t,d.value]
+  let some a := s.quote h.type | throwError "missing first goal"
+  let some b := s.quote d.type | throwError "missing second goal"
+  let some x := s.quote t | throwError "missing original proof"
+  let some y := s.quote d.value | throwError "missing transported proof"
+  let ok := s.replay (← getEnv).toKernelEnv 10000000 4096
+  unless ok a x && !(ok b x) && !(ok a y) && ok b y do
+    throwError "unexpected proof transport verdicts"
+  IO.println "equal propositions, distinct replay requests, explicit transport accepted"
+
 -- Check syntax and scope independently of typing.
 #eval show CoreM Unit from do
   let header : Lean.ConstantVal := ⟨`Tester,[`u,`v],.const `Nat []⟩

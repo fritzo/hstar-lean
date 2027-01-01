@@ -647,6 +647,35 @@ info: 'Hstar.KernelRun.Native.Structural.ok' depends on axioms: [propext, Quot.s
 /-! ## Hstar.KernelRun.LeanEquality -/
 
 /--
+info: @Hstar.KernelRun.LeanEquality.Theory.check : ∀ {s : Hstar.KernelQuote.Signature} {t u : Hstar.QuotedTree}
+  {x y : Lean.Expr} {T : Hstar.KernelRun.LeanEquality.Theory} {p : Hstar.Term}
+  {b : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelRun.Native.base (Hstar.KernelRun.Native.Quotient.laws p) ⊆ b →
+    Hstar.Observation.Completion.Reflection.Work.Certified b →
+      Hstar.KernelQuote.Action.Classifies (T.relation s) p →
+        ∀ {P : Lean.Expr → Lean.Expr → Prop} {c : Hstar.Term},
+          Hstar.KernelQuote.Verifies Hstar.KernelQuote.identityTree Hstar.KernelQuote.identityTree
+              (Hstar.KernelRun.LeanEquality.present s P) c →
+            (∀ ⦃g w g' w' : Lean.Expr⦄, T.eq g g' → T.eq w w' → P g' w' → P g w) →
+              Hstar.KernelRun.LeanEquality.Spells s t x →
+                Hstar.KernelRun.LeanEquality.Spells s u y →
+                  T.eq x x →
+                    T.eq y y →
+                      (Hstar.Observation.Completion.Reflection.Work.Proves b
+                          (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                            (((Hstar.KernelQuote.Action.check c).app (Hstar.KernelRun.LeanEquality.emit p t)).app
+                              (Hstar.KernelRun.LeanEquality.emit p u))
+                            Hstar.Term.bottom) ↔
+                        P x y)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.LeanEquality.Theory.check
+/--
+info: 'Hstar.KernelRun.LeanEquality.Theory.check' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.LeanEquality.Theory.check
+/--
 info: @Hstar.KernelRun.LeanEquality.Theory.maximal : ∀ {s : Hstar.KernelQuote.Signature} {t u : Hstar.QuotedTree}
   {x y : Lean.Expr} {T : Hstar.KernelRun.LeanEquality.Theory} {p : Hstar.Term}
   {b : Hstar.Observation.Completion.Reflection.Work.Bundle},
@@ -737,6 +766,55 @@ info: 'Hstar.KernelRun.LeanEquality.Theory.realize' depends on axioms: [propext,
 #guard_msgs in
 #print axioms Hstar.KernelRun.LeanEquality.Theory.realize
 /--
+info: @Hstar.KernelRun.LeanEquality.Theory.search : ∀ {s : Hstar.KernelQuote.Signature} {t : Hstar.QuotedTree} {x : Lean.Expr}
+  {T : Hstar.KernelRun.LeanEquality.Theory} {p : Hstar.Term} {b : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelRun.Native.base (Hstar.KernelRun.Native.Quotient.laws p) ⊆ b →
+    Hstar.Observation.Completion.Reflection.Work.Certified b →
+      Hstar.KernelQuote.Action.Classifies (T.relation s) p →
+        ∀ {P : Lean.Expr → Lean.Expr → Prop} {c : Hstar.Term},
+          Hstar.KernelQuote.Verifies Hstar.KernelQuote.identityTree Hstar.KernelQuote.identityTree
+              (Hstar.KernelRun.LeanEquality.present s P) c →
+            (∀ ⦃g g' : Lean.Expr⦄,
+                T.eq g g' →
+                  Hstar.KernelRun.LeanEquality.provable s P g' → Hstar.KernelRun.LeanEquality.provable s P g) →
+              Hstar.KernelRun.LeanEquality.Spells s t x →
+                T.eq x x →
+                  (Hstar.Observation.Completion.Reflection.Work.Proves b
+                      (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                        ((Hstar.KernelQuote.Action.find c).app (Hstar.KernelRun.LeanEquality.emit p t))
+                        Hstar.Term.bottom) ↔
+                    Hstar.KernelRun.LeanEquality.provable s P x)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.LeanEquality.Theory.search
+/--
+info: 'Hstar.KernelRun.LeanEquality.Theory.search' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.LeanEquality.Theory.search
+/--
+info: @Hstar.KernelRun.LeanEquality.Theory.self : ∀ {s : Hstar.KernelQuote.Signature} {t u : Hstar.QuotedTree}
+  {x y : Lean.Expr} {T : Hstar.KernelRun.LeanEquality.Theory} {p : Hstar.Term},
+  Hstar.KernelQuote.Action.Classifies (T.relation s) p →
+    Hstar.KernelRun.LeanEquality.Spells s t x →
+      Hstar.KernelRun.LeanEquality.Spells s u y →
+        T.eq x x →
+          T.eq y y →
+            have l := Hstar.KernelRun.Native.Quotient.laws p;
+            Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.KernelRun.Native.base l)
+                (Hstar.KernelRun.Native.lookup l
+                  (Hstar.Observation.Completion.Reflection.Work.Claim.eq (Hstar.KernelRun.LeanEquality.emit p t)
+                    (Hstar.KernelRun.LeanEquality.emit p u))) ↔
+              T.eq x y
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.LeanEquality.Theory.self
+/--
+info: 'Hstar.KernelRun.LeanEquality.Theory.self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.LeanEquality.Theory.self
+/--
 info: Hstar.KernelRun.LeanEquality.accepts : ∀ (s : Hstar.KernelQuote.Signature) (literal : Lean.Expr → Bool) (e : Lean.Expr),
   (Hstar.KernelRun.LeanEquality.cut s literal e).isSome = (s.quote e).isSome
 -/
@@ -747,6 +825,19 @@ info: 'Hstar.KernelRun.LeanEquality.accepts' depends on axioms: [propext, Classi
 -/
 #guard_msgs in
 #print axioms Hstar.KernelRun.LeanEquality.accepts
+/--
+info: @Hstar.KernelRun.LeanEquality.controller : ∀ {n : ℕ} (d : Hstar.KernelRun.Tape.Controller n)
+  {R : Hstar.QuotedTree → Hstar.QuotedTree → Prop},
+  (∀ (x y : Hstar.QuotedTree), R x y ↔ ∃ w, d.Accepts (Hstar.KernelRun.Wire.bits ((x.node y).node w))) →
+    Hstar.KernelQuote.Action.Classifies R (Hstar.KernelRun.LeanEquality.classes (Hstar.KernelRun.Archive.library d))
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.LeanEquality.controller
+/--
+info: 'Hstar.KernelRun.LeanEquality.controller' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.LeanEquality.controller
 
 /-! ## Hstar.KernelRun.Machine -/
 

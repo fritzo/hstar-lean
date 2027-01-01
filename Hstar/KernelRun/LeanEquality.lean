@@ -20,6 +20,38 @@ open Observation.Completion.DataTerms (value)
 open Native (base)
 local infixl:70 " ▹ " => Term.app
 
+/-! ## Compile the classifier directly from a proof archive -/
+
+/-- Given the join of all accepted ((left, right), proof) trees, discard
+the proof once, then use the left term to select all possible right terms. -/
+def classes (archive : Term) := (Archive.forget archive ▹ .bottom).comp Action.matcher
+
+section
+open Observation.Completion (embed)
+open Observation (Behavior)
+local notation "val" => (Algebra.denote (D := Behavior))
+local infixl:70 " ◇ " => Observation.Behavior.app
+
+theorem classes_at {archive : Term} {P : QuotedTree → Prop} (h : embed (val archive) = row P)
+    {R : QuotedTree → QuotedTree → Prop} (spec : ∀ x y, R x y ↔ ∃ w, P (.node (.node x y) w)) :
+    Action.Classifies R (classes archive) := by
+  intro t
+  have step : val (classes archive) ◇ Behavior.quoteTree t = val (advance t (Archive.forget archive)) := by
+    rw [classes,KernelQuote.comp_apply,Action.match_at]
+    rfl
+  rw [step,advance_value,Archive.forget_value,h,Archive.erase_row,after_row,same]
+  exact fun y => (spec t y).symm
+
+/-- A concrete controller supplies the whole compiler. It need only
+recognize proofs of equality. No choice of an enumerator remains. -/
+theorem controller {n : Nat} (d : Tape.Controller n)
+    {R : QuotedTree → QuotedTree → Prop}
+    (spec : ∀ x y, R x y ↔ ∃ w, d.Accepts (Wire.bits (.node (.node x y) w))) :
+    Action.Classifies R (classes (Archive.library d)) :=
+  classes_at (Archive.library_exact d) spec
+
+end
+
 /-- Work over canonical expressions in one environment. Related terms
 must have compatible types. Ill-typed terms need not be self-related. -/
 structure Theory where
@@ -169,11 +201,19 @@ def emit (p : Term) : QuotedTree → Term
 theorem emit_app (p : Term) (a : Spells s t x) (u : QuotedTree) :
     emit p (.node t u) = emit p t ▹ emit p u := by cases a <;> rfl
 
+/-- A judgment on canonical expressions presented by any two cuts.
+Both spellings must be valid, including the spelling of an offered proof. -/
+def present (s : Signature) (P : Lean.Expr → Lean.Expr → Prop) (t u : QuotedTree) :=
+  ∃ x y, Spells s t x ∧ Spells s u y ∧ P x y
+
+/-- Existence of a proof with all dependencies available in this signature. -/
+def provable (s : Signature) (P : Lean.Expr → Lean.Expr → Prop) (x : Lean.Expr) :=
+  ∃ u y, Spells s u y ∧ P x y
+
 namespace Theory
 variable (T : Theory)
 
-def relation (s : Signature) (t u : QuotedTree) :=
-  ∃ x y, Spells s t x ∧ Spells s u y ∧ T.eq x y
+def relation (s : Signature) := present s T.eq
 
 theorem relation_iff (a : Spells s t x) (b : Spells s u y) :
     T.relation s t u ↔ T.eq x y := by
@@ -271,6 +311,56 @@ theorem maximal (a : Spells s t x) (d : Spells s u y) (ox : T.eq x x) (oy : T.eq
   intro missing
   exact l (le_bot_iff.mp ((Observation.Behavior.app_mono le_rfl bound).trans missing.le))
 
+
+/-! ## Three uses of the same representation -/
+
+omit i j in
+/-- Search for a deduction of equality in the translated Horn theory itself. -/
+theorem self (a : Spells s t x) (d : Spells s u y) (ox : T.eq x x) (oy : T.eq y y) :
+    let l := Native.Quotient.laws p
+    Proves (base l) (Native.lookup l (.eq (emit p t) (emit p u))) ↔ T.eq x y := by
+  exact (Native.self _ (Native.Quotient.contains p) (certified h) _).trans
+    (faithful (List.Subset.refl _) (certified h) h a d ox oy).1
+
+variable {P : Lean.Expr → Lean.Expr → Prop} {c : Term}
+  (checker : Verifies identityTree identityTree (present s P) c)
+include checker
+
+/-- Check this particular proof. A new representative of either input
+must still be accepted without modifying the other. -/
+theorem check (stable : ∀ ⦃g w g' w'⦄, T.eq g g' → T.eq w w' → P g' w' → P g w)
+    (a : Spells s t x) (d : Spells s u y) (ox : T.eq x x) (oy : T.eq y y) :
+    Proves b (.nle (Action.check c ▹ emit p t ▹ emit p u) .bottom) ↔ P x y := by
+  have m := Proves.ap (Proves.ap (.refl (Action.check c)) (fold i j h a ox)) (fold i j h d oy)
+  have k := Action.check_iff h h checker (fun _ z => i (Native.Quotient.contains p z)) j t u
+  constructor
+  · intro ok
+    obtain ⟨_,⟨_,_,a₁,a₂,r⟩,_,⟨_,_,d₁,d₂,v⟩,_,_,a₃,d₃,w⟩ := k.mp (.nle ok m (.refl _))
+    cases a.unique a₁
+    cases d.unique d₁
+    cases a₂.unique a₃
+    cases d₂.unique d₃
+    exact stable r v w
+  intro ok
+  exact .nle (k.mpr ⟨t,⟨x,x,a,a,ox⟩,u,⟨y,y,d,d,oy⟩,x,y,a,d,ok⟩) (.symm m) (.refl _)
+
+/-- Search needs only transport of theoremhood. There is no equality
+assumption on proof bodies and no quotation policy to choose for them. -/
+theorem search (transport : ∀ ⦃g g'⦄, T.eq g g' → provable s P g' → provable s P g)
+    (a : Spells s t x) (ox : T.eq x x) :
+    Proves b (.nle (Action.find c ▹ emit p t) .bottom) ↔ provable s P x := by
+  have m := Proves.ap (.refl (Action.find c)) (fold i j h a ox)
+  have k := Action.find_iff h checker (fun _ z => i (Native.Quotient.contains p z)) j t
+  constructor
+  · intro ok
+    obtain ⟨_,⟨_,_,a₁,a₂,r⟩,_,_,_,a₃,d,w⟩ := k.mp (.nle ok m (.refl _))
+    cases a.unique a₁
+    cases a₂.unique a₃
+    exact transport r ⟨_,_,d,w⟩
+  rintro ⟨v,y,d,w⟩
+  exact .nle (k.mpr ⟨t,⟨x,x,a,a,ox⟩,v,x,y,a,d,w⟩) (.symm m) (.refl _)
+
+omit checker
 
 omit i j h in
 theorem realize (eff : T.Enumerable s) :
