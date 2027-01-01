@@ -151,6 +151,22 @@ theorem two_args (d f : Completion) : Separated (M •ₐ d •ₐ f) := (three 
 theorem one_arg (d : Completion) : Separated (M •ₐ d) := (two_args d BOT).before
 theorem machine_bounds : Separated M := (one_arg BOT).before
 
+/-- A candidate alternative name for the observer with the seed argument second. -/
+def observer := Term.c.comp machine
+
+theorem observer_at (d z f : Completion) :
+    value observer •ₐ d •ₐ z •ₐ f = M •ₐ d •ₐ f •ₐ z := by
+  rw [observer,DataTerms.value_comp,comp_apply,
+    show value Term.c = embed (Algebra.denote Term.c) by rfl,tran_apply]
+
+theorem observer_bounds (d z f : Completion) :
+    Separated (value observer) ∧ Separated (value observer •ₐ d) ∧
+      Separated (value observer •ₐ d •ₐ z) ∧ Separated (value observer •ₐ d •ₐ z •ₐ f) := by
+  have t : Separated (value observer •ₐ d •ₐ z •ₐ f) := by
+    rw [observer_at]
+    exact three ..
+  exact ⟨t.before.before.before,t.before.before,t.before,t⟩
+
 /-- The first transition can be read back by following one edge of the trace. -/
 theorem recover (d a x : Completion) :
     value first •ₐ (value second •ₐ (M •ₐ d •ₐ value .identity •ₐ x) •ₐ a) =

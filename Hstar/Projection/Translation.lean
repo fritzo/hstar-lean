@@ -374,11 +374,39 @@ unchanged. Doubling by addition is justified only on numeral inputs.
 -/
 namespace Compact
 
-def same := fold (Term.pair ▹ K ▹ (K ▹ F)) (post (C ▹ (C ▹ I ▹ F)))
+def same := fold (Term.pair ▹ K ▹ (K ▹ F)) (post (Term.pair ▹ F))
 def sq := Term.w ▹ multiply
 def twice := Term.w ▹ addition
-def doubled := twice ◆ sq ◆ R
-def rootTwo : Query := ⟨overNumbers,pre doubled ◆ same ◆ sq,K ▹ (K ▹ F)⟩
+
+/-- Hold the multiplier fixed and iterate addition of it, starting at zero. -/
+def product := Term.leastFixedPoint ◆ post (Term.pair ▹ K) ◆ Term.b ◆ addition
+
+theorem read_product (n m : ℕ) : value product •ₐ numeral n •ₐ numeral m = numeral (n*m) := by
+  let step := comp (value Term.pair •ₐ value K) (value Term.b •ₐ (value addition •ₐ numeral n))
+  let t := value Term.leastFixedPoint •ₐ step
+  have u (x : Completion) :
+      t •ₐ x = x •ₐ value K •ₐ (value Term.b •ₐ (value addition •ₐ numeral n) •ₐ t) := by
+    conv_lhs => rw [show t = step •ₐ t from UniqueFix.unfold step]
+    unfold step
+    rw [comp_apply]
+    exact Horn.pair_at ..
+  simp only [product,post,value_comp,value_app,comp_apply]
+  change t •ₐ numeral m = _
+  induction m with
+  | zero =>
+    rw [u,show numeral 0 = value K from rfl,vk,Nat.mul_zero]
+    rfl
+  | succ m ih =>
+    rw [u,select_succ,vb,ih,read_add,Nat.mul_succ,Nat.add_comm]
+
+def diagonal := Term.w ▹ product
+
+theorem read_diagonal (n : ℕ) : value diagonal •ₐ numeral n = numeral (n*n) := by
+  rw [diagonal,value_app,show value Term.w = embed (Algebra.denote Term.w) by rfl,
+    copy_apply,read_product]
+
+def doubled := twice ◆ diagonal ◆ R
+def rootTwo : Query := ⟨overNumbers,pre doubled ◆ same ◆ diagonal,K ▹ (K ▹ F)⟩
 
 theorem same_eq : value same = value sameNat := by
   have t : value (Term.pair ▹ K ▹ (K ▹ F)) = value (DataTerms.cases K (K ▹ F)) := by
@@ -388,8 +416,18 @@ theorem same_eq : value same = value sameNat := by
     change pair _ _ •ₐ x = _
     rw [Horn.pair_at]
     simp only [DataTerms.cases,value_comp,value_app,comp_apply,vc,vi]
-  unfold same sameNat fold
-  rw [value_app,value_app,value_comp,value_comp,value_app,t,value_app Term.pair]
+  have op : value (Term.pair ▹ F) = value (C ▹ (C ▹ I ▹ F)) := by
+    apply ext_app
+    intro r
+    apply ext_app
+    intro x
+    rw [value_app Term.pair]
+    change pair _ _ •ₐ x = _
+    rw [Horn.pair_at]
+    simp only [value_app,vc,vi]
+  unfold same sameNat fold post
+  rw [value_app,value_app,value_comp,value_comp,value_app,t,value_app Term.pair,
+    value_app Term.b,op,value_app Term.b]
 
 theorem square_eq : value sq = value square := by
   apply ext_app
@@ -404,34 +442,12 @@ theorem read_twice (n : ℕ) :
 
 theorem read_doubled (n : ℕ) :
     value doubled •ₐ numeral n = numeral (2*((n+1)*(n+1))) := by
-  rw [doubled,value_comp,value_comp,comp_apply,comp_apply,succ_at,square_eq,
-    read_square,read_twice]
+  rw [doubled,value_comp,value_comp,comp_apply,comp_apply,succ_at,read_diagonal,read_twice]
 
 theorem agrees : Valid (value rootTwo.project) ↔ Valid (value irrational.project) := by
   rw [rootTwo,irrational,on_numbers,on_numbers]
   refine forall_congr' fun m => forall_congr' fun n => ?_
-  simp only [pre,value_comp,value_app,comp_apply,vc,vb,square_eq,same_eq,read_double,read_doubled]
-
-/-- Hold the multiplier fixed and iterate addition of it, starting at zero. -/
-def product := C ▹ (Term.leastFixedPoint ◆ post (Term.pair ▹ K) ◆ Term.b ◆ addition)
-
-theorem read_product (m n : ℕ) : value product •ₐ numeral m •ₐ numeral n = numeral (m*n) := by
-  let step := comp (value Term.pair •ₐ value K) (value Term.b •ₐ (value addition •ₐ numeral n))
-  let t := value Term.leastFixedPoint •ₐ step
-  have u (x : Completion) :
-      t •ₐ x = x •ₐ value K •ₐ (value Term.b •ₐ (value addition •ₐ numeral n) •ₐ t) := by
-    conv_lhs => rw [show t = step •ₐ t from UniqueFix.unfold step]
-    unfold step
-    rw [comp_apply]
-    exact Horn.pair_at ..
-  simp only [product,post,value_comp,value_app,vc,comp_apply]
-  change t •ₐ numeral m = _
-  induction m with
-  | zero =>
-    rw [u,show numeral 0 = value K from rfl,vk,Nat.zero_mul]
-    rfl
-  | succ m ih =>
-    rw [u,select_succ,vb,ih,read_add,Nat.succ_mul,Nat.add_comm]
+  simp only [pre,value_comp,value_app,comp_apply,vc,vb,read_diagonal,read_square,same_eq,read_double,read_doubled]
 
 end Compact
 

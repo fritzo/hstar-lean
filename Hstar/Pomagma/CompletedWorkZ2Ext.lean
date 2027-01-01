@@ -451,6 +451,11 @@ theorem meaning (f g e : Completion) :
     exact .short _ _
   exact ⟨fun ⟨_,u,k⟩ => u.unique d ▸ k,fun k => ⟨_,d,k⟩⟩
 
+theorem valid (f g : Completion) :
+    (∀ e, TrueAt (comp B (SUBS(comp PAIR f, g))) e) ↔ f = g := by
+  simp only [meaning]
+  exact ⟨ext_app,fun h _ => by rw [h]⟩
+
 end ShortEquality
 
 /-! ## Conservative extension of `CompletedWorkZ2` -/

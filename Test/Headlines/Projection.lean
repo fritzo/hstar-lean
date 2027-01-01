@@ -456,6 +456,46 @@ info: 'Hstar.Observation.Completion.Projection.Unified.migrate' depends on axiom
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Unified.migrate
 /--
+info: Hstar.Observation.Completion.Projection.Unified.observer_at : ∀ (d z f : Hstar.Observation.Completion),
+  (((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.Unified.observer).app d).app
+          z).app
+      f =
+    (((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.TraceTest.machine).app d).app f).app z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Unified.observer_at
+/--
+info: 'Hstar.Observation.Completion.Projection.Unified.observer_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Unified.observer_at
+/--
+info: Hstar.Observation.Completion.Projection.Unified.observer_bounds : ∀ (d z f : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Projection.Unified.Separated
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.Unified.observer) ∧
+    Hstar.Observation.Completion.Projection.Unified.Separated
+        ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.Unified.observer).app
+          d) ∧
+      Hstar.Observation.Completion.Projection.Unified.Separated
+          (((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.Unified.observer).app
+                d).app
+            z) ∧
+        Hstar.Observation.Completion.Projection.Unified.Separated
+          ((((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.Unified.observer).app
+                    d).app
+                z).app
+            f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Unified.observer_bounds
+/--
+info: 'Hstar.Observation.Completion.Projection.Unified.observer_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Unified.observer_bounds
+/--
 info: Hstar.Observation.Completion.Projection.Unified.three : ∀ (d f x : Hstar.Observation.Completion),
   Hstar.Observation.Completion.Projection.Unified.Separated
     ((((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.TraceTest.machine).app d).app f).app
@@ -2652,11 +2692,26 @@ info: 'Hstar.Observation.Completion.Projection.Compact.agrees' depends on axioms
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Compact.agrees
 /--
-info: Hstar.Observation.Completion.Projection.Compact.read_product : ∀ (m n : ℕ),
-  ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.Compact.product).app
-          (Hstar.Observation.Completion.Cut.numeral m)).app
+info: Hstar.Observation.Completion.Projection.Compact.read_diagonal : ∀ (n : ℕ),
+  (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.Compact.diagonal).app
       (Hstar.Observation.Completion.Cut.numeral n) =
-    Hstar.Observation.Completion.Cut.numeral (m * n)
+    Hstar.Observation.Completion.Cut.numeral (n * n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Compact.read_diagonal
+/--
+info: 'Hstar.Observation.Completion.Projection.Compact.read_diagonal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Compact.read_diagonal
+/--
+info: Hstar.Observation.Completion.Projection.Compact.read_product : ∀ (n m : ℕ),
+  ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.Compact.product).app
+          (Hstar.Observation.Completion.Cut.numeral n)).app
+      (Hstar.Observation.Completion.Cut.numeral m) =
+    Hstar.Observation.Completion.Cut.numeral (n * m)
 -/
 #guard_msgs in
 #check @Hstar.Observation.Completion.Projection.Compact.read_product

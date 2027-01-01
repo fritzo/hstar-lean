@@ -1150,6 +1150,24 @@ info: 'Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.meaning' depends on axioms
 -/
 #guard_msgs in
 #print axioms Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.meaning
+/--
+info: Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.valid : ∀ (f g : Hstar.Observation.Completion),
+  (∀ (e : Hstar.Observation.Completion),
+      Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.TrueAt
+        ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b)).comp
+          (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app
+                ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.pair)).comp f)).app
+            g))
+        e) ↔
+    f = g
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.valid
+/--
+info: 'Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedWorkZ2Ext.ShortEquality.valid
 
 /-! ## Hstar.Pomagma.Family -/
 

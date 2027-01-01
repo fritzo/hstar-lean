@@ -80,7 +80,7 @@ assignment in the full completion, and `allowed` checks the variable limit.
 | 19–21 | Fixed-point respect, annihilator comprehension, separation |
 | 22 | A closed assertion of callable sets, stages and eight nested universes |
 | 23–28 | Import and export equality, order and failure of order |
-| 29–31 | Trace transport, argument exchange and output relabeling |
+| 29–31 | Trace transport, its self-transition case and output relabeling |
 | 32–33 | Convert between validity and a sequent with true antecedent |
 
 `local_in` preserves the first sprint's deductions. `no_false` excludes
@@ -89,10 +89,10 @@ projected falsehood. Neither theory adds an axiom to Lean.
 ## Representation costs
 
 The [alternative presentation](../Hstar/Projection/Certificates.lean)
-replaces positions 29 and 30 by closed assertions of the same laws on
-independent variables. `state_valid` and `swap_valid` prove the underlying
-three- and four-variable implications over the completion. Only the
-closed certificates enter the rule list. `migrate` transfers every
+replaces position 29 by a closed assertion about independent transitions.
+`state_valid` proves the three-variable implication over the completion.
+The self-transition case takes two variables. The unconditional
+output equation also gives argument exchange by congruence. `migrate` transfers every
 deduction of the first presentation to the second, including signed
 inferences. Logical specialization can still construct tuples internally.
 The theorem establishes one direction of transfer.
@@ -133,17 +133,17 @@ adds the arithmetic and list representation assertions.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | List composition | 52 / 38 | 16 | 2 | 1 | 4 |
 | Vector lookup after two maps | 48 / 34 | 15 | 2 | 1 | 2 |
-| Addition | 36 / 22 | 73 | 7 | 5 | 19 |
+| Addition | 36 / 22 | 61 | 6 | 2 | 11 |
 | Square root of two | 69 / 55 | — | — | — | — |
 
 Pair roots count distinct arguments of the form `PAIR x y` in the two
 slots of conditional equation steps. Extra applications include their
 fields and exclude subterms already in the goal. Conversions are certified
-open equations counted once each in the 103, 87 or 371 high-level steps.
+open equations counted once each in the 103, 87 or 301 high-level steps.
 
 | Logical payload | Existing names | With machine named | Fully expanded |
 | --- | ---: | ---: | ---: |
-| Both alternative trace certificates together | 91 | 77 | 147 |
+| State certificate | 63 | 49 | 119 |
 | Unlinked eight-level premise | 656 | 656 | 714 |
 | Substitution conclusion | 630 | 630 | 673 |
 | Premise and conclusion together | 704 | 704 | 762 |

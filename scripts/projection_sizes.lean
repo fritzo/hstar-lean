@@ -212,7 +212,7 @@ def benchmarks : List (String × Term) :=
   let f := Term.inl
   let g := Term.inr
   [("machine",TraceTest.machine),("same",sameNat),("same-pair",Compact.same),
-   ("square",square),("square-w",Compact.sq),("mul-iterate",Compact.product),
+   ("square",square),("square-w",Compact.sq),("diagonal",Compact.diagonal),("mul-iterate",Compact.product),
    ("double",multiply ▹ Projection.two),("double-w",Compact.twice),
    ("sqrt2-compact",Compact.rootTwo.project),
    ("map",mapList f),("bot-map",Streams.botMap f),("add",addition),("mul",multiply),
