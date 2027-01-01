@@ -2,11 +2,11 @@ module
 
 public import Hstar.ExprQuotient
 public import Hstar.KernelQuote.Verifier
-import Hstar.KernelQuote.Profiles
-import Hstar.Oracle.CompletedLimits
+import Hstar.KernelQuote.Action
 import Hstar.TopSequential
+import Mathlib.Computability.Halting
 
-/-! # A limit on literal Boolean values
+/-! # Limits on literal Boolean values and functions
 
 A computable translation matching both ordinary selectors on settled machine
 outputs must sometimes erase the distinction between a question and its
@@ -161,41 +161,94 @@ theorem forced_bottom (p : Machine → Term) (hp : ComputableFamily p)
   by_contra hn
   exact (cover _ hn).elim hl hr
 
-open Observation (Completion)
-open Observation.Completion (embed app_embed embedding)
-open ExprQuotient (classOf guard guard_self guard_ne guard_iSup matchTerm)
+/-! ## Equality of total Boolean functions on the natural numbers -/
+
+/-- A total Boolean function. Its argument bounds a finite simulation. -/
+def bounded (c : Machine) (n : Nat) := (Nat.Partrec.Code.evaln n c 0).isSome
+
+theorem zero_iff (c : Machine) : (∀ n, bounded c n = false) ↔ ¬ (eval c 0).Dom := by
+  rw [Part.dom_iff_mem]
+  simp only [Nat.Partrec.Code.evaln_complete]
+  constructor
+  · rintro h ⟨a,n,k⟩
+    have e := h n
+    rw [bounded,Option.mem_def.mp k] at e
+    contradiction
+  intro h n
+  unfold bounded
+  cases k : Nat.Partrec.Code.evaln n c 0 with
+  | none => rfl
+  | some a => exact (h ⟨a,n,k⟩).elim
+
+/-- A sound enumerable proof search misses some true equality to zero.
+This quantifies over proof searches, without assuming soundness of Lean. -/
+theorem missed {P : Machine → Prop} (eff : REPred P)
+    (sound : ∀ c, P c → ∀ n, bounded c n = false) :
+    ∃ c, (∀ n, bounded c n = false) ∧ ¬ P c := by
+  by_contra bad
+  apply ComputablePred.halting_problem_not_re 0
+  refine eff.of_eq fun c => (Iff.intro (sound c) ?_).trans (zero_iff c)
+  intro h
+  by_contra k
+  exact bad ⟨c,h,k⟩
+
+/-- A graph on just the literal inputs is insufficient if semantic
+equality must imply provability. Even an uncomputable translation must
+preserve some difference on a nonliteral input. -/
+theorem off_domain {P : Machine → Prop} (eff : REPred P)
+    (sound : ∀ c, P c → ∀ n, bounded c n = false)
+    (p : Machine → Behavior) (z : Behavior) (arg : Nat → Behavior)
+    (run : ∀ c n, bounded c n = false → p c ◇ arg n = z ◇ arg n)
+    (reflect : ∀ c, p c = z → P c) :
+    ∃ c, (∀ n, bounded c n = false) ∧ ¬ P c ∧
+      (∀ n, p c ◇ arg n = z ◇ arg n) ∧ ∃ x ∉ Set.range arg, p c ◇ x ≠ z ◇ x := by
+  obtain ⟨c,h,k⟩ := missed eff sound
+  have e (n : Nat) := run c n (h n)
+  have d := mt (reflect c) k
+  obtain ⟨x,l⟩ := not_forall.mp (mt Behavior.ext d)
+  refine ⟨c,h,k,e,x,?_,l⟩
+  rintro ⟨n,rfl⟩
+  exact l (e n)
+
+/-- A positive probe accepting zero and rejecting every nonzero function
+already forces the obstruction. There is no source proof predicate here. -/
+theorem probe_off_domain {p : Machine → Term} (eff : ComputableFamily p)
+    (z d : Behavior) (arg : Nat → Behavior)
+    (run : ∀ c n, bounded c n = false → val (p c) ◇ arg n = z ◇ arg n)
+    (live : d ◇ z ≠ ⊥) (sound : ∀ c, d ◇ val (p c) ≠ ⊥ → ∀ n, bounded c n = false) :
+    ∃ c, (∀ n, bounded c n = false) ∧ d ◇ val (p c) = ⊥ ∧
+      ∃ x ∉ Set.range arg, val (p c) ◇ x ≠ z ◇ x := by
+  let q (c : Machine) := ClosedLambda.termOf d ▹ p c
+  have hq : ComputableFamily q := Primrec.nat_add.to_comp.comp
+    (Primrec₂.natPair.to_comp.comp (Computable.const _) eff) (Computable.const 3)
+  have re : REPred fun c => d ◇ val (p c) ≠ ⊥ := by
+    have a := probe hq .top .top
+    refine a.of_eq fun c => ?_
+    unfold q
+    rw [app_value,ClosedLambda.denote_termOf]
+    exact ⟨fun k e => k (by rw [e,bot_apply,bot_apply]),
+      fun k => by rw [denote_top]; exact app_top_ne_bot (app_top_ne_bot k)⟩
+  obtain ⟨c,h,k,_,a⟩ := off_domain re sound (fun c => val (p c)) z arg run
+    (fun _ e => e.symm ▸ live)
+  exact ⟨c,h,not_not.mp k,a⟩
+
+
+open Observation.Completion (embed embedding)
+open ExprQuotient (classOf matchTerm)
 
 /-- Return a supplied value for a match in the class. -/
 def pick (t : QuotedTree) (v : Term) := Term.c ▹ matchTerm t ▹ v
 
-private theorem pick_at (t : QuotedTree) (v : Term) :
-    embed (val (pick t v)) = guard t (embed (val v)) := by
-  rw [ExprQuotient.guard,app_embed,app_embed]
-  rfl
-
 private theorem run {R : QuotedTree → QuotedTree → Prop} {x : QuotedTree} {b : Behavior}
     (hb : embed b = classOf R x) (t : QuotedTree) (v : Term) [Decidable (R x t)] :
     val (pick t v) ◇ b = if R x t then val v else ⊥ := by
-  apply embedding.injective
-  change embed _ = embed _
-  rw [← app_embed,pick_at,hb]
-  apply le_antisymm
-  · rw [classOf,guard_iSup]
-    refine iSup_le fun u => ?_
-    rw [guard_iSup]
-    refine iSup_le fun hu => ?_
-    by_cases e : u = t
-    · subst u
-      rw [guard_self,ite_eq_left hu]
-    rw [guard_ne e]
-    exact bot_le
+  have m := Action.inspect (P := R x) hb t
+  rw [Action.match_at] at m
+  have flip : val (pick t v) ◇ b = val (matchTerm t) ◇ b ◇ val v := Algebra.c_apply _ _ _
+  rw [flip,m]
   split
-  · next h =>
-    have m := Observation.Completion.app_mono (le_refl (guard t (embed (val v))))
-      ((ExprQuotient.denote_le_classOf_iff R x t).mpr h)
-    rwa [guard_self] at m
-  rw [bottom_embed]
-  exact bot_le
+  · exact Behavior.identity_apply _
+  exact bot_apply _
 
 /-- Read two distinguished trees using the first and second selectors. -/
 def selectorOf (t f : QuotedTree) := (pick t .k).join (pick f (.app .k .identity))
@@ -210,11 +263,8 @@ theorem realize {R : QuotedTree → QuotedTree → Prop} (e : Equivalence R)
            (R x t → b = T) ∧ (R x f → b = F) ∧
            (¬ R x t → ¬ R x f → b = ⊥) := by
   classical
-  obtain ⟨p,k⟩ := profile_finite identityTree R identityTree h
-  have a (x : QuotedTree) : embed (val p ◇ quoteTree x) = classOf R x := by
-    have w := k x
-    simp only [profile,identityTree,id_eq,exists_eq_left] at w
-    exact w
+  obtain ⟨p,k⟩ := Action.classify h
+  have a (x : QuotedTree) : embed (val p ◇ quoteTree x) = classOf R x := k x
   refine ⟨p,fun x y => ?_,fun x => ?_⟩
   · rw [← embedding.injective.eq_iff]
     change embed _ = embed _ ↔ _

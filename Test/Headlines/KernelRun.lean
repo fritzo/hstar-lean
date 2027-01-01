@@ -6,6 +6,7 @@ import Hstar.KernelRun.Compiler
 import Hstar.KernelRun.Erasure
 import Hstar.KernelRun.Index
 import Hstar.KernelRun.Laws
+import Hstar.KernelRun.LeanEquality
 import Hstar.KernelRun.Machine
 import Hstar.KernelRun.Monotonicity
 import Hstar.KernelRun.Quotient
@@ -641,6 +642,110 @@ info: 'Hstar.KernelRun.Native.Structural.ok' depends on axioms: [propext, Quot.s
 -/
 #guard_msgs in
 #print axioms Hstar.KernelRun.Native.Structural.ok
+
+/-! ## Hstar.KernelRun.LeanEquality -/
+
+/--
+info: @Hstar.KernelRun.LeanEquality.Theory.maximal : ∀ {s : Hstar.KernelQuote.Signature} {t u : Hstar.QuotedTree}
+  {x y : Lean.Expr} {T : Hstar.KernelRun.LeanEquality.Theory} {p : Hstar.Term}
+  {b : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelRun.Native.base (Hstar.KernelRun.Native.Quotient.laws p) ⊆ b →
+    Hstar.Observation.Completion.Reflection.Work.Certified b →
+      Hstar.KernelQuote.Action.Classifies (T.relation s) p →
+        Hstar.KernelRun.LeanEquality.Spells s t x →
+          Hstar.KernelRun.LeanEquality.Spells s u y →
+            T.eq x x →
+              T.eq y y →
+                ∀ {c : Hstar.Observation.Completion.Reflection.Work.Bundle},
+                  Hstar.KernelQuote.Head.rules ⊆ c →
+                    Hstar.Observation.Completion.Reflection.Work.Certified c →
+                      ∀ (q : Lean.Expr → Hstar.Term) (test : Hstar.Term),
+                        (∀ (z : Lean.Expr),
+                            T.eq z z →
+                              (Hstar.Observation.Completion.Reflection.Work.Proves c
+                                  (Hstar.Observation.Completion.Reflection.Work.Claim.nle (test.app (q z))
+                                    Hstar.Term.bottom) ↔
+                                T.eq x z)) →
+                          Hstar.Observation.Completion.DataTerms.value (q x) ≤
+                              Hstar.Observation.Completion.DataTerms.value (q y) →
+                            Hstar.Observation.Completion.Reflection.Work.Proves b
+                              (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+                                (Hstar.KernelRun.LeanEquality.emit p t) (Hstar.KernelRun.LeanEquality.emit p u))
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.LeanEquality.Theory.maximal
+/--
+info: 'Hstar.KernelRun.LeanEquality.Theory.maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.LeanEquality.Theory.maximal
+/--
+info: @Hstar.KernelRun.LeanEquality.Theory.probe : ∀ {s : Hstar.KernelQuote.Signature} {t u : Hstar.QuotedTree}
+  {x y : Lean.Expr} {T : Hstar.KernelRun.LeanEquality.Theory} {p : Hstar.Term}
+  {b : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelRun.Native.base (Hstar.KernelRun.Native.Quotient.laws p) ⊆ b →
+    Hstar.Observation.Completion.Reflection.Work.Certified b →
+      Hstar.KernelQuote.Action.Classifies (T.relation s) p →
+        Hstar.KernelRun.LeanEquality.Spells s t x →
+          Hstar.KernelRun.LeanEquality.Spells s u y →
+            T.eq x x →
+              T.eq y y →
+                (Hstar.Observation.Completion.Reflection.Work.Proves b
+                    (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                      ((Hstar.KernelQuote.Action.compare.app (Hstar.KernelRun.LeanEquality.emit p t)).app
+                        (Hstar.KernelRun.LeanEquality.emit p u))
+                      Hstar.Term.bottom) ↔
+                  T.eq x y)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.LeanEquality.Theory.probe
+/--
+info: 'Hstar.KernelRun.LeanEquality.Theory.probe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.LeanEquality.Theory.probe
+/--
+info: @Hstar.KernelRun.LeanEquality.Theory.realize : ∀ {s : Hstar.KernelQuote.Signature}
+  {T : Hstar.KernelRun.LeanEquality.Theory},
+  T.Enumerable s →
+    ∃ p,
+      Hstar.Observation.Completion.Reflection.Work.Certified
+          (Hstar.KernelRun.Native.base (Hstar.KernelRun.Native.Quotient.laws p)) ∧
+        ∀ {x y : Lean.Expr} {t u : Hstar.QuotedTree} {f g : Lean.Expr → Bool},
+          Hstar.KernelRun.LeanEquality.cut s f x = some t →
+            Hstar.KernelRun.LeanEquality.cut s g y = some u →
+              T.eq (Hstar.KernelQuote.canonical x) (Hstar.KernelQuote.canonical x) →
+                T.eq (Hstar.KernelQuote.canonical y) (Hstar.KernelQuote.canonical y) →
+                  (Hstar.Observation.Completion.Reflection.Work.Proves
+                        (Hstar.KernelRun.Native.base (Hstar.KernelRun.Native.Quotient.laws p))
+                        (Hstar.Observation.Completion.Reflection.Work.Claim.eq (Hstar.KernelRun.LeanEquality.emit p t)
+                          (Hstar.KernelRun.LeanEquality.emit p u)) ↔
+                      T.eq (Hstar.KernelQuote.canonical x) (Hstar.KernelQuote.canonical y)) ∧
+                    (Hstar.Observation.Completion.DataTerms.value (Hstar.KernelRun.LeanEquality.emit p t) =
+                          Hstar.Observation.Completion.DataTerms.value (Hstar.KernelRun.LeanEquality.emit p u) ↔
+                        T.eq (Hstar.KernelQuote.canonical x) (Hstar.KernelQuote.canonical y)) ∧
+                      (Hstar.Observation.Completion.DataTerms.value (Hstar.KernelRun.LeanEquality.emit p t) ≤
+                          Hstar.Observation.Completion.DataTerms.value (Hstar.KernelRun.LeanEquality.emit p u) ↔
+                        T.eq (Hstar.KernelQuote.canonical x) (Hstar.KernelQuote.canonical y))
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.LeanEquality.Theory.realize
+/--
+info: 'Hstar.KernelRun.LeanEquality.Theory.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.LeanEquality.Theory.realize
+/--
+info: Hstar.KernelRun.LeanEquality.accepts : ∀ (s : Hstar.KernelQuote.Signature) (literal : Lean.Expr → Bool) (e : Lean.Expr),
+  (Hstar.KernelRun.LeanEquality.cut s literal e).isSome = (s.quote e).isSome
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.LeanEquality.accepts
+/--
+info: 'Hstar.KernelRun.LeanEquality.accepts' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.LeanEquality.accepts
 
 /-! ## Hstar.KernelRun.Machine -/
 

@@ -51,6 +51,18 @@ info: 'Hstar.KernelQuote.Action.Classifies.apply' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms Hstar.KernelQuote.Action.Classifies.apply
 /--
+info: @Hstar.KernelQuote.Action.classifies_iff : ∀ {R : Hstar.QuotedTree → Hstar.QuotedTree → Prop},
+  (∃ p, Hstar.KernelQuote.Action.Classifies R p) ↔
+    Hstar.KernelQuote.Effective Hstar.KernelQuote.identityTree Hstar.KernelQuote.identityTree R
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Action.classifies_iff
+/--
+info: 'Hstar.KernelQuote.Action.classifies_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Action.classifies_iff
+/--
 info: Hstar.KernelQuote.Action.read : ∀ (p : Hstar.Term) (c : Hstar.Observation.Behavior),
   ((Hstar.Algebra.denote (Hstar.KernelQuote.Action.pack p)).app c).app
       (Hstar.Algebra.denote Hstar.KernelQuote.Action.key) =
@@ -154,6 +166,47 @@ info: 'Hstar.KernelQuote.Boolean.no_comparison' depends on axioms: [propext, Cla
 -/
 #guard_msgs in
 #print axioms Hstar.KernelQuote.Boolean.no_comparison
+/--
+info: @Hstar.KernelQuote.Boolean.off_domain : ∀ {P : Hstar.KernelQuote.Boolean.Machine → Prop},
+  REPred P →
+    (∀ (c : Hstar.KernelQuote.Boolean.Machine), P c → ∀ (n : ℕ), Hstar.KernelQuote.Boolean.bounded c n = false) →
+      ∀ (p : Hstar.KernelQuote.Boolean.Machine → Hstar.Observation.Behavior) (z : Hstar.Observation.Behavior)
+        (arg : ℕ → Hstar.Observation.Behavior),
+        (∀ (c : Hstar.KernelQuote.Boolean.Machine) (n : ℕ),
+            Hstar.KernelQuote.Boolean.bounded c n = false → (p c).app (arg n) = z.app (arg n)) →
+          (∀ (c : Hstar.KernelQuote.Boolean.Machine), p c = z → P c) →
+            ∃ c,
+              (∀ (n : ℕ), Hstar.KernelQuote.Boolean.bounded c n = false) ∧
+                ¬P c ∧ (∀ (n : ℕ), (p c).app (arg n) = z.app (arg n)) ∧ ∃ x ∉ Set.range arg, (p c).app x ≠ z.app x
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Boolean.off_domain
+/--
+info: 'Hstar.KernelQuote.Boolean.off_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Boolean.off_domain
+/--
+info: @Hstar.KernelQuote.Boolean.probe_off_domain : ∀ {p : Hstar.KernelQuote.Boolean.Machine → Hstar.Term},
+  Hstar.KernelQuote.Boolean.ComputableFamily p →
+    ∀ (z d : Hstar.Observation.Behavior) (arg : ℕ → Hstar.Observation.Behavior),
+      (∀ (c : Hstar.KernelQuote.Boolean.Machine) (n : ℕ),
+          Hstar.KernelQuote.Boolean.bounded c n = false → (Hstar.Algebra.denote (p c)).app (arg n) = z.app (arg n)) →
+        d.app z ≠ ⊥ →
+          (∀ (c : Hstar.KernelQuote.Boolean.Machine),
+              d.app (Hstar.Algebra.denote (p c)) ≠ ⊥ → ∀ (n : ℕ), Hstar.KernelQuote.Boolean.bounded c n = false) →
+            ∃ c,
+              (∀ (n : ℕ), Hstar.KernelQuote.Boolean.bounded c n = false) ∧
+                d.app (Hstar.Algebra.denote (p c)) = ⊥ ∧
+                  ∃ x ∉ Set.range arg, (Hstar.Algebra.denote (p c)).app x ≠ z.app x
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Boolean.probe_off_domain
+/--
+info: 'Hstar.KernelQuote.Boolean.probe_off_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Boolean.probe_off_domain
 /--
 info: @Hstar.KernelQuote.Boolean.realize : ∀ {R : Hstar.QuotedTree → Hstar.QuotedTree → Prop},
   Equivalence R →

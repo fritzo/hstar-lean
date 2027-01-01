@@ -5,6 +5,7 @@ import Hstar.Pair.JoinObstruction
 public import Hstar.KernelQuote.Row
 public import Hstar.KernelQuote.Verifier
 import Hstar.KernelQuote.Profiles
+import Hstar.KernelQuote.Criterion
 
 /-! # Literal application for an enumerable quotient of syntax
 
@@ -164,6 +165,26 @@ theorem classify (h : Effective identityTree identityTree R) :
   have v := hp t
   simp only [profile,identityTree,id_eq,exists_eq_left] at v
   exact v
+
+/-- Read one raw candidate out of an entire class. -/
+def verify (p : Term) := Expr.closeFin
+  (.const matcher ⋆ v0 ⋆ (.const p ⋆ v1)).bindFin.bindFin
+
+theorem classifies_iff :
+    (∃ p, Classifies R p) ↔ Effective identityTree identityTree R := by
+  refine ⟨?_,classify⟩
+  rintro ⟨p,h⟩
+  apply (effective_iff ..).mpr
+  refine ⟨verify p,fun i j x t => ?_⟩
+  have step (u v : Behavior) : val (verify p) ◇ u ◇ v = val matcher ◇ v ◇ (val p ◇ u) := by
+    simp only [verify,Expr.denote_closeFin,Expr.eval_bindFin_apply,Algebra.eval]
+    rfl
+  rw [Head.exact i j,app_value,app_value,step]
+  change val matcher ◇ quoteTree t ◇ (val p ◇ quoteTree x) ≠ ⊥ ↔
+    ∃ y, y = t ∧ R x y
+  rw [match_at,exists_eq_left]
+  exact read_row _ _ (p ▹ Q x) (h x)
+
 
 theorem Classifies.eq (h : Classifies R p) (e : Congruence R)
     {x y : QuotedTree} (r : R x y) : val p ◇ quoteTree x = val p ◇ quoteTree y := by
