@@ -400,3 +400,72 @@ example :
     JointSearch.certified (fun h => (no h).elim) false rfl (.refl I) _,no⟩
 
 end Example
+
+/-! ## Optional spelling audit with `lake env lean --run scripts/kernel_quote.lean`
+
+Count applications before rewriting. Intern child identifiers to share
+identical syntax. Process quotation bottom up so the expanded copy is
+never allocated. This does not simulate saturation or estimate runtime.
+-/
+
+namespace Footprint
+open GuardedEquality
+
+structure Graph where
+  ids : Std.HashMap (Nat × Nat) Nat := {}
+  apps : Array (Nat × Nat) := #[]
+
+def record (a b : Nat) : StateM Graph Nat := do
+  let g ← get
+  if let some n := g.ids[(a,b)]? then return n
+  let n := g.apps.size + 3
+  set (Graph.mk (g.ids.insert (a,b) n) (g.apps.push (a,b)))
+  return n
+
+def intern : Hstar.Term → StateM Graph Nat
+  | .s => pure 0
+  | .k => pure 1
+  | .j => pure 2
+  | .app f x => do record (← intern f) (← intern x)
+
+/-- Measure f applied to the quotation of its code. Entries for S, K
+and J are respectively a leaf, a pair of leaves, and a leaf paired
+with the code of K. An application adds two internal tree nodes. -/
+def diagonalSize (f : Hstar.Term) : StateM Graph Nat := do
+  let u ← intern f
+  let body := (← get).apps
+  let uses := fun i => u == i || body.any fun (a,b) => a == i || b == i
+  let q ← if body.isEmpty && u == 0 then pure 0 else intern .quotedNode
+  let pack := fun (x y : Nat) => do record (← record q x) y
+  let k ← if uses 1 || uses 2 then pack 1 1 else pure 0
+  let j ← if uses 2 then pack 1 k else pure 0
+  let mut quoted := #[1,k,j]
+  let mut counts := #[0,1,2]
+  for (x,y) in body do
+    quoted := quoted.push (← pack (← pack quoted[x]! quoted[y]!) 1)
+    counts := counts.push (2 + counts[x]! + counts[y]!)
+  let _ ← record u quoted[u]!
+  return 1 + f.appCount + (Hstar.Term.quotedNode.appCount + 2) * counts[u]!
+
+def measure (f : Hstar.Term) : Nat × Nat := (f.appCount,((intern f).run {}).2.apps.size)
+
+def diagonalCount (f : Hstar.Term) : Nat × Nat :=
+  let (n,g) := (diagonalSize f).run {}
+  (n,g.apps.size)
+
+def report : IO Unit := do
+  for t in [Hstar.Term.s,Hstar.Term.k,Hstar.Term.j,Hstar.Term.identity,Hstar.Term.div] do
+    unless diagonalCount t == measure (t.app (Hstar.Term.quoteTree (Transport.code t))) do
+      throw (IO.userError "shared quotation disagrees with direct expansion")
+  let m := Horn.checker (Native.compile JointSearch.laws)
+  let f := (driver m [Mask.probe]).comp diagonal
+  IO.println "expanded and distinct syntactic applications"
+  IO.println s!"Boolean wrapper with S as placeholder {measure (SubtypeCompiler.Optional.restrict Cases.bool Bool.not .s)}"
+  IO.println s!"checker {measure m.program}"
+  IO.println s!"joint search {measure (JointSearch.engine m.loop)}"
+  IO.println s!"before self-quotation {measure f}"
+  IO.println s!"after self-quotation {diagonalCount f}"
+
+end Footprint
+
+def main : IO Unit := Footprint.report

@@ -281,6 +281,26 @@ and skip work on success. The raw search space still makes direct
 replay a poor strategy. The [checked short compiler](kernel-quotation.md#which-questions-survive-a-merge)
 can use supplied evidence instead.
 
+The optional spelling audit counts ordinary syntactic applications
+for the eleven rules. The two searches share the same verifier. The
+self-referential version also watches `Mask.probe` and constructs its
+own quotation. The last two rows exclude the pair of input goals.
+
+| Program | Fully expanded | Distinct applications |
+| --- | ---: | ---: |
+| Boolean restriction with `S` standing in for the shared test | 1,114 | 86 |
+| Ordinary verifier | 835,965 | 1,622 |
+| Joint search engine before supplying the two initializers | 839,706 | 1,760 |
+| Driver composed with the diagonal program | 1,484,321 | 2,069 |
+| Same program applied to its quoted code | 670,543,541 | 8,651 |
+
+Run `lake env lean --run scripts/kernel_quote.lean` after building
+`Hstar.KernelRun.SubtypeCompiler` and `Hstar.Diffusion.LeafEdit`.
+The script computes quotation sizes from shared subterms and checks
+the method against direct expansion on five smaller inputs. These are
+separate syntax counts before rewriting. They say nothing about how
+many classes a saturated graph needs to find a proof.
+
 ## When do the calls suffice?
 
 [Trials.recoverable](../Hstar/KernelRun/Trials.lean) connects this
