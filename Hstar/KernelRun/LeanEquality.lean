@@ -59,7 +59,8 @@ structure Theory where
   symm : ∀ {x y}, eq x y → eq y x
   trans : ∀ {x y z}, eq x y → eq y z → eq x z
   parts : ∀ {f x}, eq (.app f x) (.app f x) → eq f f ∧ eq x x
-  sub : ∀ {f x g y}, eq f g → eq x y → eq (.app f x) (.app f x) → eq (.app f x) (.app g y)
+  sub : ∀ {f x g y}, eq f g → eq x y → eq (.app f x) (.app f x) →
+    eq (.app g y) (.app g y) → eq (.app f x) (.app g y)
 
 /-- One nameless quotation under the fixed linker. The extra leaf
 distinguishes a quotation from an application of two representations. -/
@@ -230,9 +231,10 @@ theorem congruence (s : Signature) : Action.Congruence (T.relation s) where
     cases b.unique c
     exact ⟨_,_,a,d,T.trans h k⟩
   sub := by
-    rintro _ _ _ _ ⟨_,_,a,b,h⟩ ⟨_,_,c,d,k⟩ j
+    rintro _ _ _ _ ⟨_,_,a,b,h⟩ ⟨_,_,c,d,k⟩ j m
     exact (T.relation_iff (.app a c) (.app b d)).mpr
-      (T.sub h k ((T.relation_iff (.app a c) (.app a c)).mp j))
+      (T.sub h k ((T.relation_iff (.app a c) (.app a c)).mp j)
+        ((T.relation_iff (.app b d) (.app b d)).mp m))
 
 /-- The single effectiveness assumption includes rejection of malformed
 raw trees. It is separate from the source equality laws. -/

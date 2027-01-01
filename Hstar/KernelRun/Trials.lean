@@ -86,7 +86,7 @@ theorem check_at (h : Classifies R p) (a : α)
 
 def filter (p : Term) : List α → Term
   | [] => Expr.closeFin
-    (.const matcher ⋆ v0 ⋆ (.const p ⋆ v0) ⋆ v0).bindFin.bindFin
+    (.const matcher ⋆ v0 ⋆ (.const p ⋆ v0) ⋆ (.const p ⋆ v0)).bindFin.bindFin
   | a :: xs => Expr.closeFin
     (.const (check A args a) ⋆ v1 ⋆ v0 ⋆ (.const (filter p xs) ⋆ v1 ⋆ v0)).bindFin.bindFin
 
@@ -96,12 +96,12 @@ def Fits (R : Rel) (f g : QuotedTree) (xs : List α) :=
 open Classical in
 theorem filter_at (h : Classifies R p) (xs : List α) :
     val (filter A args p xs) ◇ val (table A args p f) ◇ quoteTree g =
-      if Fits args R f g xs then quoteTree g else ⊥ := by
+      if Fits args R f g xs then val p ◇ quoteTree g else ⊥ := by
   classical
   induction xs with
   | nil =>
     have t (x y : Behavior) : val (filter A args p []) ◇ x ◇ y =
-        val matcher ◇ y ◇ (val p ◇ y) ◇ y := by
+        val matcher ◇ y ◇ (val p ◇ y) ◇ (val p ◇ y) := by
       simp only [filter,Expr.denote_closeFin,Expr.eval_bindFin_apply,Algebra.eval]
       rfl
     rw [t,inspect (h _)]
@@ -116,19 +116,14 @@ theorem filter_at (h : Classifies R p) (xs : List α) :
       simp [Fits,k,Behavior.identity_apply,bot_apply]
     congr 1
 
-theorem fits_iff (e : Congruence R) (legal : ∀ a, R (args a) (args a))
-    (sep : Determines args R) (ok : Ready args R f) :
-    Fits args R f g (Cases.inputs A.tree) ↔ R f g := by
-  constructor
-  · rintro ⟨valid,cells⟩
-    have m : Agree args R f g := fun a => cells a (A.covers a)
-    exact sep f g ok ⟨valid,fun a => e.trans (e.symm (m a)) (m a)⟩ m
-  intro k
-  exact ⟨e.trans (e.symm k) k, fun a _ => e.sub k (legal a) (ok.2 a)⟩
+theorem fits_related (e : Congruence R) (sep : Determines args R) (ok : Ready args R f)
+    (k : Fits args R f g (Cases.inputs A.tree)) : R f g := by
+  have m : Agree args R f g := fun a => k.2 a (A.covers a)
+  exact sep f g ok ⟨k.1,fun a => e.trans (e.symm (m a)) (m a)⟩ m
 
 def restore (p : Term) := (Action.pack p).comp (search (filter A args p (Cases.inputs A.tree)))
 
-theorem restore_at (h : Classifies R p) (e : Congruence R) (legal : ∀ a, R (args a) (args a))
+theorem restore_at (h : Classifies R p) (e : Congruence R)
     (sep : Determines args R) (ok : Ready args R f) :
     val (restore A args p) ◇ val (table A args p f) = val (Action.code p f) := by
   classical
@@ -136,25 +131,23 @@ theorem restore_at (h : Classifies R p) (e : Congruence R) (legal : ∀ a, R (ar
   apply congrArg (app _)
   apply embedding.injective
   change embed _ = embed _
-  rw [search,KernelQuote.comp_apply,h]
+  rw [search,KernelQuote.comp_apply]
   apply le_antisymm
   · rw [Generate.all_le]
     intro g
     rw [filter_at A args h]
     split
-    · next k => exact (member _ _).mpr ((fits_iff A args e legal sep ok).mp k)
+    · next k => rw [h.eq e (fits_related A args e sep ok k)]
     exact Observation.Completion.embed_bot_le _
-  rw [row_le]
-  intro g k
   have m := (Generate.all_le (val (filter A args p (Cases.inputs A.tree)) ◇
-    val (table A args p f)) _).mp le_rfl g
-  rw [filter_at A args h,ite_eq_left ((fits_iff A args e legal sep ok).mpr k)] at m
+    val (table A args p f)) _).mp le_rfl f
+  have k : Fits args R f f (Cases.inputs A.tree) := ⟨ok.1,fun a _ => ok.2 a⟩
+  rw [filter_at A args h,ite_eq_left k] at m
   exact m
 
 /-- Literal tables suffice exactly when these calls separate the classes.
 Even an arbitrary function of the target behavior cannot help on failure. -/
-theorem recoverable (h : Classifies R p) (e : Congruence R)
-    (legal : ∀ a, R (args a) (args a)) :
+theorem recoverable (h : Classifies R p) (e : Congruence R) :
     (∃ d : Behavior → Behavior, ∀ f, Ready args R f →
       d (val (table A args p f)) = val (Action.code p f)) ↔ Determines args R := by
   constructor
@@ -162,7 +155,7 @@ theorem recoverable (h : Classifies R p) (e : Congruence R)
     apply (h.equal e a.1).mp
     rw [← k f a,← k g b,(equal A args h e a).mpr u]
   intro sep
-  exact ⟨app (val (restore A args p)),fun _ => restore_at A args h e legal sep⟩
+  exact ⟨app (val (restore A args p)),fun _ => restore_at A args h e sep⟩
 
 
 /-! ## Let the table return ordinary literals
@@ -200,7 +193,7 @@ theorem relabel_proved {b : Bundle} (i : Native.base (Native.Quotient.laws p) �
     (.symm (Spine.reduce k (relabel_run A B name p run)))
 
 theorem restore_literal (h : Classifies R p) (e : Congruence R)
-    (legal : ∀ a, R (args a) (args a)) (sep : Determines args R) (ok : Ready args R f)
+    (sep : Determines args R) (ok : Ready args R f)
     (run : A.Computes (fun _ => B) F r) (ans : ∀ a, R (.node f (args a)) (name (F a))) :
     val ((restore A args p).comp (relabel A B name p)) ◇ val r =
       val (Action.code p f) := by
@@ -208,19 +201,19 @@ theorem restore_literal (h : Classifies R p) (e : Congruence R)
   have d := relabel_proved A args B name (List.Subset.refl _) j h run ans
   have m : val (table A args p f) = val (relabel A B name p ▹ r) :=
     embedding.injective (d.sound j)
-  rw [KernelQuote.comp_apply,← app_value,← m,restore_at A args h e legal sep ok]
+  rw [KernelQuote.comp_apply,← app_value,← m,restore_at A args h e sep ok]
 
 /-- Every positive question about the original class has exactly the same
 deductions after replacing it by the short implementation and its adapter. -/
 theorem replace {b : Bundle} (i : Head.rules ⊆ b) (j : Certified b)
     (h : Classifies R p) (e : Congruence R)
-    (legal : ∀ a, R (args a) (args a)) (sep : Determines args R) (ok : Ready args R f)
+    (sep : Determines args R) (ok : Ready args R f)
     (run : A.Computes (fun _ => B) F r) (ans : ∀ a, R (.node f (args a)) (name (F a)))
     (test : Term) :
     Proves b (.nle (test ▹ ((restore A args p).comp (relabel A B name p) ▹ r)) .bottom) ↔
       Proves b (.nle (test ▹ Action.code p f) .bottom) := by
   rw [Head.exact i j,Head.exact i j,app_value,app_value,app_value,
-    restore_literal A args B name h e legal sep ok run ans]
+    restore_literal A args B name h e sep ok run ans]
 
 end
 

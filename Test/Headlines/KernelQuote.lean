@@ -109,6 +109,33 @@ info: 'Hstar.KernelQuote.Action.from_checker' depends on axioms: [propext, Class
 #guard_msgs in
 #print axioms Hstar.KernelQuote.Action.from_checker
 /--
+info: @Hstar.KernelQuote.Action.literal_iff : ∀ {R : Hstar.QuotedTree → Hstar.QuotedTree → Prop},
+  Hstar.KernelQuote.Effective Hstar.KernelQuote.identityTree Hstar.KernelQuote.identityTree R →
+    (∀ {x y : Hstar.QuotedTree}, R x y → R y x) →
+      (∀ {x y z : Hstar.QuotedTree}, R x y → R y z → R x z) →
+        (Hstar.KernelQuote.Action.Congruence R ↔
+          ∃ q,
+            (∀ (x y : Hstar.QuotedTree),
+                R x x →
+                  R y y →
+                    (Hstar.Algebra.denote (q.app (Hstar.Term.quoteTree x)) =
+                        Hstar.Algebra.denote (q.app (Hstar.Term.quoteTree y)) ↔
+                      R x y)) ∧
+              ∀ (f x : Hstar.QuotedTree),
+                R f f →
+                  R x x →
+                    R (f.node x) (f.node x) →
+                      Hstar.Algebra.denote ((q.app (Hstar.Term.quoteTree f)).app (q.app (Hstar.Term.quoteTree x))) =
+                        Hstar.Algebra.denote (q.app (Hstar.Term.quoteTree (f.node x))))
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Action.literal_iff
+/--
+info: 'Hstar.KernelQuote.Action.literal_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Action.literal_iff
+/--
 info: Hstar.KernelQuote.Action.read : ∀ (p : Hstar.Term) (c : Hstar.Observation.Behavior),
   ((Hstar.Algebra.denote (Hstar.KernelQuote.Action.pack p)).app c).app
       (Hstar.Algebra.denote Hstar.KernelQuote.Action.key) =

@@ -45,6 +45,8 @@ def replayTest (name : Lean.Name) : CoreM Unit := do
 #eval replayTest ``Hstar.KernelRun.Native.checks_itself
 
 -- Equal propositions can have incompatible raw proof requests.
+theorem through (p : Prop) (h : p) : p := h
+
 theorem duplicateTrue : True = (True ∧ True) :=
   propext ⟨fun h => ⟨h,h⟩, And.left⟩
 
@@ -54,7 +56,8 @@ theorem transportedTrue : True ∧ True := Eq.mp duplicateTrue True.intro
   let .thmInfo d ← getConstInfo ``transportedTrue | throwError "missing proof"
   let h : Lean.ConstantVal := ⟨`Wire.fresh,[],mkConst ``True⟩
   let t := mkConst ``True.intro
-  let s := interface h [d.type,t,d.value]
+  let call := fun g w => mkApp2 (mkConst ``through) g w
+  let s := interface h [d.type,t,d.value,call h.type t]
   let some a := s.quote h.type | throwError "missing first goal"
   let some b := s.quote d.type | throwError "missing second goal"
   let some x := s.quote t | throwError "missing original proof"
@@ -62,6 +65,11 @@ theorem transportedTrue : True ∧ True := Eq.mp duplicateTrue True.intro
   let ok := s.replay (← getEnv).toKernelEnv 10000000 4096
   unless ok a x && !(ok b x) && !(ok a y) && ok b y do
     throwError "unexpected proof transport verdicts"
+  let some callLeft := s.quote (call h.type t) | throwError "missed first application"
+  let some bad := s.quote (call d.type t) | throwError "failed to link a closed application"
+  let some callRight := s.quote (call d.type d.value) | throwError "missed transported application"
+  unless ok a callLeft && !(ok a bad) && !(ok b bad) && ok b callRight do
+    throwError "unexpected dependent application verdicts"
   IO.println "equal propositions, distinct replay requests, explicit transport accepted"
 
 -- Check syntax and scope independently of typing.

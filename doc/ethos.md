@@ -29,7 +29,7 @@ identifies terms that give the same answers in every such context.
 | Fidelity | What must survive? | Where we stand |
 | --- | --- | --- |
 | Syntactic | Recover a canonical statement and proof for kernel replay. | [Nameless quotation](kernel-quotation.md) erases binder names, visibility and metadata. For checked declarations we can also [replay after substitution](kernel-quotation.md#when-can-a-definition-disappear) of local bindings and selected definitions. |
-| Logical | Preserve and reflect what the source theory proves. | For terms of one type in one context, preserving all provable predicates permits exactly provable equality. A general proof translation for Lean remains open. |
+| Logical | Preserve and reflect what the source theory proves. | At fixed type, retaining all predicates permits exactly provable equality. [The conditional construction](kernel-quotation.md#when-can-application-be-literal) realizes a chosen enumerable equality by program equality and application. Instantiating it for Lean remains open. |
 | Observational | Preserve the answers that clients of the representation can obtain. | [Contextual order](quoted-search.md#contexts-and-finite-questions) handles positive tests under closed application. For signed rules, [mutual local derivability](self-checking-rules.md#how-far-may-we-identify-rules) exactly preserves all deductions under future extensions. |
 
 The logical bound follows from asking “is this equal to the original
@@ -37,11 +37,13 @@ term?” Reflexivity gives one direction and equality substitution gives
 the other. Fewer questions may permit more erasure. Replaying a particular
 proof can require distinctions that theoremhood alone forgets.
 
-**A maximal quotient need not be cheap.** For an effectively enumerable
-equivalence on finite trees, [a finite program](kernel-literals.md#can-the-two-selectors-represent-every-classical-boolean)
-can represent the classes exactly. A separate program can extract a
-partial Boolean answer. How often can ordinary computation replace
-enumeration of proofs?
+**Keep proof checking separate from search.** Lean proves that `True`
+equals `True ∧ True`. Its kernel rejects the unchanged proof `True.intro`
+at the second goal. [A search](kernel-quotation.md#which-questions-survive-a-merge)
+may share these goals if proofs can be transported. Use the original
+quotation when replaying a particular input requires more information.
+Even logically safe merges need [extra checks](self-checking-rules.md#how-far-may-we-identify-rules)
+when coincident premises create new contrapositives in a signed rule.
 
 ## Strength and self-hosting
 
@@ -94,15 +96,14 @@ before growing again. Compare the first budget at which common goals
 appear, intermediate classes, merges, time and memory. [Proof width](narrow-proofs.md)
 and syntax size guide experiments. Full saturation tests their value.
 
-**Current limit.** Replacing terms by provably equal representatives
-preserves old deductions but can enable new contrapositives when premises
-merge. [The exact test](self-checking-rules.md#how-far-may-we-identify-rules)
-isolates those collisions. This concerns our signed deduction calculus.
-How the engine identifies premises also matters.
+**Current limit.** A general class can retain all provably equal spellings
+behind one reserved argument. Computing it may require proof search.
+[Finite calls](kernel-literals.md#when-do-the-calls-suffice) can replace
+that search when their answers distinguish the classes. Even all numeral
+calls can miss distinctions required by provable equality.
 
-**Next question.** Can we turn [the two-step elimination test](self-checking-rules.md#when-can-a-proof-forget-an-intermediate-fact)
-into a compiler for conditional Lean proofs? A concrete target is
-[`top_le_of_top_le_comp`](../Hstar/Oracle/CompletedOrder.lean). It chains
-application monotonicity, equations and transitivity to recover an
-ordinary order fact. Identify which premises can coincide and which
-additional background laws a conservative export needs.
+**Next question.** Can a compiler infer where transport is needed?
+Try a dependent application in which two equal inputs give different
+kernel types. Share the computation, recover a proof at the requested
+type and isolate the smallest residual quotation. Require a derivation
+for each new program equation used in an export.

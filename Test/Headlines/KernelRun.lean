@@ -1255,13 +1255,12 @@ info: @Hstar.KernelRun.Trials.recoverable : ∀ {α : Type} (A : Hstar.KernelQuo
   {R : Hstar.KernelRun.Trials.Rel} {p : Hstar.Term},
   Hstar.KernelQuote.Action.Classifies R p →
     Hstar.KernelQuote.Action.Congruence R →
-      (∀ (a : α), R (args a) (args a)) →
-        ((∃ d,
-            ∀ (f : Hstar.QuotedTree),
-              Hstar.KernelRun.Trials.Ready args R f →
-                d (Hstar.Algebra.denote (Hstar.KernelRun.Trials.table A args p f)) =
-                  Hstar.Algebra.denote (Hstar.KernelQuote.Action.code p f)) ↔
-          Hstar.KernelRun.Trials.Determines args R)
+      ((∃ d,
+          ∀ (f : Hstar.QuotedTree),
+            Hstar.KernelRun.Trials.Ready args R f →
+              d (Hstar.Algebra.denote (Hstar.KernelRun.Trials.table A args p f)) =
+                Hstar.Algebra.denote (Hstar.KernelQuote.Action.code p f)) ↔
+        Hstar.KernelRun.Trials.Determines args R)
 -/
 #guard_msgs in
 #check @Hstar.KernelRun.Trials.recoverable
@@ -1278,22 +1277,21 @@ info: @Hstar.KernelRun.Trials.replace : ∀ {α : Type} (A : Hstar.KernelQuote.C
     Hstar.Observation.Completion.Reflection.Work.Certified b →
       Hstar.KernelQuote.Action.Classifies R p →
         Hstar.KernelQuote.Action.Congruence R →
-          (∀ (a : α), R (args a) (args a)) →
-            Hstar.KernelRun.Trials.Determines args R →
-              Hstar.KernelRun.Trials.Ready args R f →
-                A.Computes (fun x => B) F r →
-                  (∀ (a : α), R (f.node (args a)) (name (F a))) →
-                    ∀ (test : Hstar.Term),
+          Hstar.KernelRun.Trials.Determines args R →
+            Hstar.KernelRun.Trials.Ready args R f →
+              A.Computes (fun x => B) F r →
+                (∀ (a : α), R (f.node (args a)) (name (F a))) →
+                  ∀ (test : Hstar.Term),
+                    Hstar.Observation.Completion.Reflection.Work.Proves b
+                        (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                          (test.app
+                            (((Hstar.KernelRun.Trials.restore A args p).comp
+                                  (Hstar.KernelRun.Trials.relabel A B name p)).app
+                              r))
+                          Hstar.Term.bottom) ↔
                       Hstar.Observation.Completion.Reflection.Work.Proves b
-                          (Hstar.Observation.Completion.Reflection.Work.Claim.nle
-                            (test.app
-                              (((Hstar.KernelRun.Trials.restore A args p).comp
-                                    (Hstar.KernelRun.Trials.relabel A B name p)).app
-                                r))
-                            Hstar.Term.bottom) ↔
-                        Hstar.Observation.Completion.Reflection.Work.Proves b
-                          (Hstar.Observation.Completion.Reflection.Work.Claim.nle
-                            (test.app (Hstar.KernelQuote.Action.code p f)) Hstar.Term.bottom)
+                        (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                          (test.app (Hstar.KernelQuote.Action.code p f)) Hstar.Term.bottom)
 -/
 #guard_msgs in
 #check @Hstar.KernelRun.Trials.replace
@@ -1308,16 +1306,14 @@ info: @Hstar.KernelRun.Trials.restore_literal : ∀ {α : Type} (A : Hstar.Kerne
   (name : β → Hstar.QuotedTree) {F : α → β} {r : Hstar.Term},
   Hstar.KernelQuote.Action.Classifies R p →
     Hstar.KernelQuote.Action.Congruence R →
-      (∀ (a : α), R (args a) (args a)) →
-        Hstar.KernelRun.Trials.Determines args R →
-          Hstar.KernelRun.Trials.Ready args R f →
-            A.Computes (fun x => B) F r →
-              (∀ (a : α), R (f.node (args a)) (name (F a))) →
-                (Hstar.Algebra.denote
-                        ((Hstar.KernelRun.Trials.restore A args p).comp
-                          (Hstar.KernelRun.Trials.relabel A B name p))).app
-                    (Hstar.Algebra.denote r) =
-                  Hstar.Algebra.denote (Hstar.KernelQuote.Action.code p f)
+      Hstar.KernelRun.Trials.Determines args R →
+        Hstar.KernelRun.Trials.Ready args R f →
+          A.Computes (fun x => B) F r →
+            (∀ (a : α), R (f.node (args a)) (name (F a))) →
+              (Hstar.Algebra.denote
+                      ((Hstar.KernelRun.Trials.restore A args p).comp (Hstar.KernelRun.Trials.relabel A B name p))).app
+                  (Hstar.Algebra.denote r) =
+                Hstar.Algebra.denote (Hstar.KernelQuote.Action.code p f)
 -/
 #guard_msgs in
 #check @Hstar.KernelRun.Trials.restore_literal

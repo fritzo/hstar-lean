@@ -1,10 +1,89 @@
-# A finite fragment with literal proof representations
+# Literal functions and finite proof tests
 
-Fix the questions that a piece of proof syntax must answer. It can be
-replaced by a join of ordinary projections, with provable equality
-**exactly** when the answers agree. This covers every Lean expression
-for those questions. Computing the original answers still calls the
-host checker.
+We can erase a function's syntax entirely when its chosen calls
+identify the required class. A separate [sampling method](#two-questions-four-possible-programs)
+keeps only the answers to selected questions about any proof. Sampling
+uses the host checker to compute those answers.
+
+## Literal functions
+
+[Cases](../Hstar/KernelQuote/Cases.lean) gives a direct compiler for
+functions with a finite input type. A case program accepts a literal
+argument and returns its branch by reduction. Branches may be arbitrary
+programs, including quotations. Thus we can lower an input without
+first lowering the rest of the theorem.
+
+* `exists_iff` characterizes finite types by a single finite template
+  capable of selecting **arbitrary independent** branches. Every input
+  must occur in the template. This imposes no bound on what an individual
+  program on an infinite type can compute.
+* `pi` builds another case program for dependent functions with finite
+  input and finite fibers. It calls the function at each input and
+  branches on the answers. This works recursively at higher types.
+  `piWith` allows any fixed implementation per function value.
+  `canonicalize` compiles a program that recovers that implementation
+  from any other one reducing correctly on the literal arguments.
+* `restrict` uses the answers on the input literals to rebuild a table.
+  Two restrictions are provably equal exactly when the corresponding
+  calls are provably equal. The analogous laws hold for semantic equality
+  and order. In a nontrivial extension of the four separation rules,
+  `interchangeable` recovers actual Lean equality of the implemented
+  functions. This concerns Lean values with correct implementations.
+  Relating arbitrary quoted expressions requires separate proofs.
+
+For example, represent the single value of `Unit` by identity `I`.
+Both `I` and the constant function `K I` implement the identity on
+that input. An untyped caller can distinguish them. Restricting to
+`Unit` sends both to `K I`.
+
+The [executable Boolean example](../scripts/kernel_quote.lean) uses
+`K` and `K I` for true and false. A higher-order caller accepts the
+short representatives. These counts measure applications in the raw
+expanded program. They exclude the case analysis in callers and do
+not measure saturation.
+
+| Lean function on Booleans | Table | Chosen implementation | Applications |
+| --- | ---: | --- | ---: |
+| Identity or double negation | 11 | `I` | 2 |
+| Conjunction with false | 14 | `K (K I)` | 4 |
+| Disjunction with true | 8 | `K K` | 1 |
+| Negation | 11 | Table | 11 |
+
+## When do the calls suffice?
+
+[Trials.recoverable](../Hstar/KernelRun/Trials.lean) connects this
+compiler to the [general quotient](kernel-quotation.md#when-can-application-be-literal).
+Choose finitely many valid arguments, possibly from an infinite type.
+Consider all valid functions for which those applications are valid.
+The table stores the **class** of each answer.
+
+The full function class is recoverable from the table exactly when
+agreement on the calls implies source equality. Necessity holds even
+for an unrestricted decoder. Sufficiency uses one finite program.
+Enumerate possible functions, retaining each one whose answers match
+at every selected argument. All checks use the same candidate. The join
+of the **classes** of the survivors is precisely the desired class.
+This includes equivalent spellings on which a chosen call is ill typed.
+
+`relabel_proved` replaces answer classes by a short implementation with
+an adapter when each literal result names the right class. `restore_literal`
+recovers the original behavior. `replace` preserves derivability of every
+positive convergence test. The decoder can be expensive, and we do not
+infer a Horn proof of the full decoder equation from semantic equality.
+
+**Even testing every numeral can miss a distinction.** Consider the
+total Boolean function reporting whether a machine has halted on input
+zero within the given number of steps. [Boolean.missed](../Hstar/KernelQuote/Boolean.lean)
+proves that any sound enumerable proof search for equality to constant
+false misses some true instance. Otherwise nonhalting would be enumerable.
+
+`off_domain` shows the consequence if equality of program behaviors
+must imply provability. For some machine, all numeral calls agree yet
+an argument outside the numeral image distinguishes the programs.
+`probe_off_domain` obtains a related obstruction from a computable
+translation and a sound positive test accepting the constant false
+program. Neither theorem requires this distinction when only derivable
+target equalities must reflect source proofs.
 
 ## Two questions, four possible programs
 

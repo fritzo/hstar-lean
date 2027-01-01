@@ -95,6 +95,121 @@ all deductions, including in future extensions of the nine rules.
 This checks the representation alone. It cannot decide whether a Lean
 type is inhabited or whether two terms are definitionally equal.
 
+## When can application be literal?
+
+[LeanEquality.cut](../Hstar/KernelRun/LeanEquality.lean) lets the compiler
+choose any closed application outside a quoted block. A block uses the
+existing nameless quotation. A selected application emits one ordinary
+application of the translated children. A binder still belongs to a
+block. `accepts` proves that every policy accepts exactly the expressions
+the linker accepts. Linking alone says nothing about typing.
+
+Fix a relation `R` on canonical expressions in this signature. Its domain
+consists of terms related to themselves. Assume symmetry, transitivity,
+valid parts of valid applications and the following substitution law.
+If `f` and `g` are related, `x` and `y` are related, and **both** `f x`
+and `g y` are valid, then the results are related. Extend `R` to pairs
+of representations by rejecting malformed inputs. Assume a machine can
+enumerate all related pairs.
+
+[Action.literal_iff](../Hstar/KernelQuote/Action.lean) proves the
+substitution law necessary and sufficient for literal application and
+faithful semantic equality on the valid part of an enumerable partial
+equivalence. Necessity follows by applying equality twice. The compiler
+below proves sufficiency. We can leave behavior on invalid calls unspecified.
+
+**[Theory.realize](../Hstar/KernelRun/LeanEquality.lean) identifies exactly
+the pairs in `R`.** For two domain terms and independently chosen quotation
+boundaries the following coincide.
+
+* The source relates the terms.
+* The target proves equality.
+* The programs have equal behavior.
+* The first program is below the second in the information order.
+
+`Theory.maximal` explains the scope. If another representation can test
+equality to each reference by convergence, then even semantic inclusion
+there implies a derivable equality here. A positive test is a program
+whose convergence certifies success. If only a smaller collection of
+tests matters, larger identifications may be possible.
+
+### What retains the missing information?
+
+One [reserved argument](../Hstar/KernelQuote/Action.lean) reads an
+entire equality class. Write `p x` for the join of all spellings related
+to the tree `x`. The wrapper `pack` turns that class into a function.
+Write `image x` for `pack p (p x)`. With `K` the first projection and
+`I` identity, set `key = K (K (K (K I)))`. Then `image x key = p x`.
+On a translated argument, the same function performs source application.
+It ranges over representatives of both classes and forms the class of
+the resulting application. Invalid pairs have empty classes. Every valid
+pair gives the required class, including the original pair. This makes
+application literal even when valid calls alone cannot determine equality.
+
+An equality proof archive supplies `p` directly. Each entry has shape
+`((x,y),proof)`. For an archive `a`, the compiler uses
+`p x = a BOT K BOT (matcher x)`. The first two arguments discard proofs.
+The next two select the right halves paired with `x`. Here `BOT` is
+divergence and `matcher x` recognizes `x`.
+`classes_at` and `controller` prove this construction from an exact archive
+and from a binary machine recognizing the requests, respectively.
+Alternatively `Action.from_checker` derives enumerability from a proof
+checker. Neither route supplies an instance for all of Lean.
+
+### Which rules are needed?
+
+[Four Horn laws](../Hstar/KernelRun/Quotient.lean) suffice over the
+[nine computation rules](quoted-search.md#the-nine-rules).
+The following abbreviations add no predicates. `tree x` is the equation
+`collect x = (fun k => k x)`, proved [exact](../Hstar/KernelQuote/TreeGuard.lean)
+on the entire completion. `hit x y` means `NLESS (matcher y (p x)) BOT`,
+a convergence test. `node` is the quoted binary constructor. Commas
+mean conjunction and `⇒` means the premises imply the conclusion.
+
+```text
+                                      ⇒ tree K
+tree x, tree y                        ⇒ tree (node x y)
+tree x, tree y, hit x y               ⇒ image x = image y
+tree x, tree y, hit x x, hit y y,
+  hit (node x y) (node x y)           ⇒ (image x) (image y) = image (node x y)
+```
+
+`Theory.self` shows that the resulting theory can search for its own
+deductions of translated equalities. The class construction and guards
+may be expensive. Four laws give an existence bound on rule count.
+
+## Which questions survive a merge?
+
+[Checking and search](../Hstar/KernelQuote/Action.lean) require different
+substitution laws. Start with an effectively enumerable judgment on
+a goal and a proof. Restrict to valid representatives.
+
+| Question | Exact condition for a positive test on classes |
+| --- | --- |
+| Does **this** proof check? | Changing the goal or proof independently within its class must preserve acceptance. The two quotients can differ (`checks_iff`). |
+| Does **some** proof check? | Changing the goal must preserve existence of a proof (`finds_iff`). The proof itself can change. |
+
+The construction tries alternatives within a class. Without the indicated
+invariance, success may refer to a different request. `Theory.check` and
+`Theory.search` apply these tests across independent quotation choices.
+They assume a verifier of the judgment on all mixed spellings. Search
+is relative to the available dependencies.
+
+For example, Lean proves `True = (True ∧ True)` by propositional
+extensionality. The [replay test](../scripts/kernel_quote.lean) accepts
+`True.intro` for the first goal and rejects it for the second. Transport
+with `Eq.mp` supplies a proof for the second. Thus even provable equality
+can be too coarse for unchanged replay. The same test uses
+`through`, which takes a proposition and a proof of it. Replacing
+only the proposition in `through True True.intro` makes the application
+ill typed. The kernel accepts the call with the transported argument.
+This explains the two validity hypotheses. An untyped program that
+accepts the original must behave the same after replacing its input
+with an equal one. It cannot also diagnose this type error from those
+inputs alone. Check validity before merging or retain a separate witness.
+A translation of general Lean provability must still justify transport
+and the source congruence assumptions.
+
 ## How binding works
 
 The [translator](../Hstar/KernelQuote/Expression.lean) uses higher-order
@@ -140,14 +255,16 @@ and [finite kernel tables](kernel-matrix.md), a smaller representation
 can keep only the selected answers.
 
 ```sh
-lake build Hstar.KernelRun.Uniform Hstar.KernelRun.Accelerate
+lake build Hstar.KernelRun.Uniform Hstar.KernelRun.Accelerate Hstar.Diffusion.LeafEdit
+lake build Hstar.KernelRun.LeanEquality Hstar.KernelRun.Trials Hstar.KernelQuote.Boolean
 lake env lean scripts/kernel_quote.lean
 ```
 
 The script replays a polymorphic list proof and the proof of
 `Native.checks_itself`. It checks binder renaming, distinguishes the
 two projections, rejects malformed inputs and tests the machine
-compiler separately on a two-state program.
+compiler separately on a two-state program. It also exercises application
+cuts, proof transport and [short function literals](kernel-literals.md).
 
 The transport uses a leaf for composition and carries quoted data trees
 directly. The permissive reader for raw combinators is shared with the

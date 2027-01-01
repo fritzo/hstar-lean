@@ -138,39 +138,40 @@ theorem lift_live {P : QuotedTree → Prop} {u : Behavior} (hu : embed u = row P
   rw [each_at hu]
   by_cases k : P t <;> simp [k]
 
+theorem lift_le {P : QuotedTree → Prop} {u : Behavior} (hu : embed u = row P)
+    (f : Behavior) (z : Completion) :
+    embed (val lift ◇ f ◇ u) ≤ z ↔ ∀ t, P t → embed (f ◇ quoteTree t) ≤ z := by
+  classical
+  rw [lift_def,Generate.all_le]
+  constructor
+  · intro k t a
+    simpa only [each_at hu,ite_eq_left a] using k t
+  intro k t
+  rw [each_at hu]
+  split
+  · exact k t ‹_›
+  exact Observation.Completion.embed_bot_le _
+
 theorem lift_at {P : QuotedTree → Prop} {u : Behavior} (hu : embed u = row P)
     (f z : Behavior) (witness : ∃ t, P t) (h : ∀ t, P t → f ◇ quoteTree t = z) :
     val lift ◇ f ◇ u = z := by
-  classical
-  have e (t : QuotedTree) : val each ◇ f ◇ u ◇ quoteTree t =
-      if P t then z else ⊥ := by
-    rw [each_at hu]
-    split
-    · exact h t ‹_›
-    rfl
-  rw [lift_def]
   apply embedding.injective
   change embed _ = embed _
   apply le_antisymm
-  · rw [Generate.all_le]
-    intro t
-    rw [e]
-    split
-    · exact le_rfl
-    exact Observation.Completion.embed_bot_le _
-  obtain ⟨t,ht⟩ := witness
-  have k := (Generate.all_le (val each ◇ f ◇ u) _).mp le_rfl t
-  rwa [e,ite_eq_left ht] at k
+  · exact (lift_le hu ..).mpr fun t k => (congrArg embed (h t k)).le
+  obtain ⟨t,k⟩ := witness
+  have a := (lift_le hu f _).mp le_rfl t k
+  rwa [h t k] at a
 
 /-! ## Substitution on classes -/
 
 /-- A partial equivalence. The well-formed expressions are those related
-to themselves. Application only has to respect equality where defined. -/
+to themselves. Equality need only be respected when both calls are valid. -/
 structure Congruence (R : QuotedTree → QuotedTree → Prop) : Prop where
   symm : ∀ {x y}, R x y → R y x
   trans : ∀ {x y z}, R x y → R y z → R x z
   sub : ∀ {f x g y}, R f g → R x y → R (.node f x) (.node f x) →
-    R (.node f x) (.node g y)
+    R (.node g y) (.node g y) → R (.node f x) (.node g y)
 
 def Classifies (R : QuotedTree → QuotedTree → Prop) (p : Term) :=
   ∀ t, embed (val p ◇ quoteTree t) = row (R t)
@@ -234,14 +235,21 @@ theorem Classifies.act_at (h : Classifies R p) (e : Congruence R)
     {f x : QuotedTree} (a : R f f) (b : R x x) (c : R (.node f x) (.node f x)) :
     val (act p) ◇ (val p ◇ quoteTree f) ◇ (val p ◇ quoteTree x) =
       val p ◇ quoteTree (.node f x) := by
-  rw [act,lift₂_at]
-  apply lift_at (h f) _ _ ⟨f,a⟩
-  intro g fg
-  rw [inner_at,app_value]
-  apply lift_at (h x) _ _ ⟨x,b⟩
-  intro y xy
-  rw [Generate.send_apply,← quoteTree_node]
-  exact (h.eq e (e.sub fg xy c)).symm
+  have bound (z : Completion) :
+      embed (val (act p) ◇ (val p ◇ quoteTree f) ◇ (val p ◇ quoteTree x)) ≤ z ↔
+        ∀ g, R f g → ∀ y, R x y → row (R (.node g y)) ≤ z := by
+    simp only [act,lift₂_at,lift_le (h f),inner_at,lift_le (h x),app_value,
+      Generate.send_apply,← quoteTree_node,h _]
+  apply embedding.injective
+  change embed _ = embed _
+  rw [h]
+  apply le_antisymm
+  · rw [bound]
+    intro g fg y xy
+    rw [inclusion]
+    intro t d
+    exact e.trans (e.sub fg xy c (e.trans d (e.symm d))) d
+  exact (bound _).mp le_rfl f a x b
 
 /-! ## One extra observation makes application literal -/
 
@@ -498,5 +506,29 @@ theorem realize (e : Congruence R) (h : Effective identityTree identityTree R) :
   intro s i j x y a
   rw [Head.exact i j,app_value,app_value,b,b]
   simpa only [Head.exact i j,app_value] using k.test e i j (y := y) a
+
+/-- For an enumerable partial equivalence, compatibility on pairs of
+valid calls is necessary and sufficient for literal application. A call
+outside the domain need not be sent to a distinguished error value. -/
+theorem literal_iff (eff : Effective identityTree identityTree R)
+    (symm : ∀ {x y}, R x y → R y x) (trans : ∀ {x y z}, R x y → R y z → R x z) :
+    Congruence R ↔ ∃ q : Term,
+      (∀ x y, R x x → R y y → (val (q ▹ Q x) = val (q ▹ Q y) ↔ R x y)) ∧
+      ∀ f x, R f f → R x x → R (.node f x) (.node f x) →
+        val (q ▹ Q f ▹ (q ▹ Q x)) = val (q ▹ Q (.node f x)) := by
+  constructor
+  · intro e
+    obtain ⟨q,_,k,a,_⟩ := realize e eff
+    exact ⟨q,fun x y h _ => k x y h,a⟩
+  rintro ⟨q,k,a⟩
+  refine ⟨symm,trans,?_⟩
+  intro f x g y fg xy fx gy
+  have ff := trans fg (symm fg)
+  have gg := trans (symm fg) fg
+  have xx := trans xy (symm xy)
+  have yy := trans (symm xy) xy
+  apply (k _ _ fx gy).mp
+  rw [← a _ _ ff xx fx,← a _ _ gg yy gy,app_value,app_value (q ▹ Q g),
+    (k _ _ ff gg).mpr fg,(k _ _ xx yy).mpr xy]
 
 end Hstar.KernelQuote.Action
