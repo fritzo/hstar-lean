@@ -12,6 +12,7 @@ import Hstar.KernelRun.Monotonicity
 import Hstar.KernelRun.Quotient
 import Hstar.KernelRun.Reflection
 import Hstar.KernelRun.Tape
+import Hstar.KernelRun.Trials
 import Hstar.KernelRun.Uniform
 
 /-! # Headline theorems: `Hstar.KernelRun`
@@ -1134,6 +1135,106 @@ info: 'Hstar.KernelRun.Wire.tape_apply' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.KernelRun.Wire.tape_apply
+
+/-! ## Hstar.KernelRun.Trials -/
+
+/--
+info: @Hstar.KernelRun.Trials.proved : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α) (args : α → Hstar.QuotedTree)
+  {R : Hstar.KernelRun.Trials.Rel} {p : Hstar.Term} {f g : Hstar.QuotedTree}
+  {b : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelRun.Native.base (Hstar.KernelRun.Native.Quotient.laws p) ⊆ b →
+    Hstar.Observation.Completion.Reflection.Work.Certified b →
+      Hstar.KernelQuote.Action.Classifies R p →
+        Hstar.KernelQuote.Action.Congruence R →
+          Hstar.KernelRun.Trials.Ready args R f →
+            (Hstar.Observation.Completion.Reflection.Work.Proves b
+                (Hstar.Observation.Completion.Reflection.Work.Claim.eq (Hstar.KernelRun.Trials.table A args p f)
+                  (Hstar.KernelRun.Trials.table A args p g)) ↔
+              Hstar.KernelRun.Trials.Agree args R f g)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Trials.proved
+/--
+info: 'Hstar.KernelRun.Trials.proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Trials.proved
+/--
+info: @Hstar.KernelRun.Trials.recoverable : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α) (args : α → Hstar.QuotedTree)
+  {R : Hstar.KernelRun.Trials.Rel} {p : Hstar.Term},
+  Hstar.KernelQuote.Action.Classifies R p →
+    Hstar.KernelQuote.Action.Congruence R →
+      (∀ (a : α), R (args a) (args a)) →
+        ((∃ d,
+            ∀ (f : Hstar.QuotedTree),
+              Hstar.KernelRun.Trials.Ready args R f →
+                d (Hstar.Algebra.denote (Hstar.KernelRun.Trials.table A args p f)) =
+                  Hstar.Algebra.denote (Hstar.KernelQuote.Action.code p f)) ↔
+          Hstar.KernelRun.Trials.Determines args R)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Trials.recoverable
+/--
+info: 'Hstar.KernelRun.Trials.recoverable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Trials.recoverable
+/--
+info: @Hstar.KernelRun.Trials.replace : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α) (args : α → Hstar.QuotedTree)
+  {R : Hstar.KernelRun.Trials.Rel} {p : Hstar.Term} {f : Hstar.QuotedTree} {β : Type} (B : Hstar.KernelQuote.Cases β)
+  (name : β → Hstar.QuotedTree) {F : α → β} {r : Hstar.Term} {b : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelQuote.Head.rules ⊆ b →
+    Hstar.Observation.Completion.Reflection.Work.Certified b →
+      Hstar.KernelQuote.Action.Classifies R p →
+        Hstar.KernelQuote.Action.Congruence R →
+          (∀ (a : α), R (args a) (args a)) →
+            Hstar.KernelRun.Trials.Determines args R →
+              Hstar.KernelRun.Trials.Ready args R f →
+                A.Computes (fun x => B) F r →
+                  (∀ (a : α), R (f.node (args a)) (name (F a))) →
+                    ∀ (test : Hstar.Term),
+                      Hstar.Observation.Completion.Reflection.Work.Proves b
+                          (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                            (test.app
+                              (((Hstar.KernelRun.Trials.restore A args p).comp
+                                    (Hstar.KernelRun.Trials.relabel A B name p)).app
+                                r))
+                            Hstar.Term.bottom) ↔
+                        Hstar.Observation.Completion.Reflection.Work.Proves b
+                          (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                            (test.app (Hstar.KernelQuote.Action.code p f)) Hstar.Term.bottom)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Trials.replace
+/--
+info: 'Hstar.KernelRun.Trials.replace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Trials.replace
+/--
+info: @Hstar.KernelRun.Trials.restore_literal : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α) (args : α → Hstar.QuotedTree)
+  {R : Hstar.KernelRun.Trials.Rel} {p : Hstar.Term} {f : Hstar.QuotedTree} {β : Type} (B : Hstar.KernelQuote.Cases β)
+  (name : β → Hstar.QuotedTree) {F : α → β} {r : Hstar.Term},
+  Hstar.KernelQuote.Action.Classifies R p →
+    Hstar.KernelQuote.Action.Congruence R →
+      (∀ (a : α), R (args a) (args a)) →
+        Hstar.KernelRun.Trials.Determines args R →
+          Hstar.KernelRun.Trials.Ready args R f →
+            A.Computes (fun x => B) F r →
+              (∀ (a : α), R (f.node (args a)) (name (F a))) →
+                (Hstar.Algebra.denote
+                        ((Hstar.KernelRun.Trials.restore A args p).comp
+                          (Hstar.KernelRun.Trials.relabel A B name p))).app
+                    (Hstar.Algebra.denote r) =
+                  Hstar.Algebra.denote (Hstar.KernelQuote.Action.code p f)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Trials.restore_literal
+/--
+info: 'Hstar.KernelRun.Trials.restore_literal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Trials.restore_literal
 
 /-! ## Hstar.KernelRun.Uniform -/
 

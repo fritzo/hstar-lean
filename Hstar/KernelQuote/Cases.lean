@@ -148,7 +148,6 @@ theorem idempotent (i : Spine.rules ⊆ s) (f : Term) :
     Proves s (.eq (A.restrict ▹ (A.restrict ▹ f)) (A.restrict ▹ f)) :=
   (A.restrict_proved i ..).mpr fun x => Spine.reduce i (A.restrict_apply f x)
 
-
 /-- On a subsingleton, erase the input entirely. -/
 def single [Subsingleton α] (a : α) : Cases α where
   lit _ := I
@@ -270,12 +269,17 @@ def arrow {γ : ι → Sort*} (q : ∀ x, γ x → Term) (f : ∀ x, γ x) : Ter
 theorem apply {γ : ι → Sort*} (q : ∀ x, γ x → Term) (f : ∀ x, γ x) (x : ι) :
     Reduces (D.arrow q f ▹ D.lit x) (q x (f x)) := D.run _ _
 
-theorem arrow_apart {f g : ∀ x, β x} (h : f ≠ g) :
-    Apart (D.arrow (fun x => (B x).lit) f) (D.arrow (fun x => (B x).lit) g) := by
+/-- Compiler correctness for one implementation, tested only on valid inputs. -/
+def Computes (f : ∀ x, β x) (r : Term) :=
+  ∀ x, Reduces (r ▹ D.lit x) ((B x).lit (f x))
+
+theorem arrow_apart {f g : ∀ x, β x} {r t : Term}
+    (fr : D.Computes B f r) (gs : D.Computes B g t) (h : f ≠ g) :
+    Apart r t := by
   obtain ⟨x,k⟩ := not_forall.mp (mt funext h)
   intro a b
   obtain ⟨p,l,r⟩ := (B x).apart k a b
-  exact ⟨D.lit x :: p,(spine_le (D.apply _ f x) p).trans l,(spine_le (D.apply _ g x) p).trans r⟩
+  exact ⟨D.lit x :: p,(spine_le (fr x) p).trans l,(spine_le (gs x) p).trans r⟩
 
 variable [DecidableEq ι]
 
@@ -290,10 +294,9 @@ def scan {δ : Type} : (xs : List ι) → ((∀ y, y ∈ xs → β y) → Expr �
     .app (.app (.const S) (.app (.app (.const S) (.app (.const K) next))
       (.const (atArg (D.lit x))))) (.const I)
 
-theorem scan_run {δ : Type} (env : δ → Term) (f : ∀ x, β x) (xs : List ι)
-    (v : (∀ y, y ∈ xs → β y) → Expr δ) :
-    Reduces ((D.scan B xs v).eval env ▹ D.arrow (fun x => (B x).lit) f)
-      ((v fun x _ => f x).eval env) := by
+theorem scan_run {δ : Type} (env : δ → Term) {f : ∀ x, β x} {r : Term}
+    (computes : D.Computes B f r) (xs : List ι) (v : (∀ y, y ∈ xs → β y) → Expr δ) :
+    Reduces ((D.scan B xs v).eval env ▹ r) ((v fun x _ => f x).eval env) := by
   induction xs with
   | nil =>
     rw [scan,show (fun (x : ι) (_ : x ∈ ([] : List ι)) => f x) = (fun _ h => nomatch h)
@@ -302,7 +305,7 @@ theorem scan_run {δ : Type} (env : δ → Term) (f : ∀ x, β x) (xs : List ι
   | cons x xs ih =>
     simp only [scan,Expr.eval,plug]
     refine .head (.s ..) ((Reduces.app ?_ (identity_apply _)).trans (ih (fun t => v (extend x (f x) t)) |>.trans ?_))
-    · refine .head (.s ..) (Reduces.app (.single (.k ..)) ((atArg_run ..).trans (D.apply _ f x)) |>.trans ?_)
+    · refine .head (.s ..) (Reduces.app (.single (.k ..)) ((atArg_run ..).trans (computes x)) |>.trans ?_)
       exact (B x).run _ _
     have e : extend (xs := xs) x (f x) (fun y _ => f y) = fun y _ => f y := by
       funext y _
@@ -312,20 +315,44 @@ theorem scan_run {δ : Type} (env : δ → Term) (f : ∀ x, β x) (xs : List ι
       rfl
     rw [e]
 
-/-- Reuse the same representation at the next higher type. The list
-affects the order of inspection, never the spelling of the input function. -/
-def piOn (xs : List ι) (all : ∀ x, x ∈ xs) : Cases (∀ x, β x) where
-  lit := D.arrow (fun x => (B x).lit)
-  tree := D.scan B xs fun t => .var fun x => t x (all x)
-  run v f := D.scan_run B v f xs _
-  apart := D.arrow_apart B
-
 end
 
-/-- The input case program already contains the entire interrogation list. -/
-def pi {β : α → Type} (B : ∀ x, Cases (β x)) : Cases (∀ x, β x) :=
+/-- Choose one implementation per *value*. The calling convention alone
+suffices for use at every higher type. No table need occur in the literal. -/
+def piWith {β : α → Type} (B : ∀ x, Cases (β x)) (impl : (∀ x, β x) → Term)
+    (correct : ∀ f, A.Computes B f (impl f)) : Cases (∀ x, β x) :=
   letI := A.decEq
-  A.piOn B (inputs A.tree) A.covers
+  { lit := impl
+    tree := A.scan B (inputs A.tree) fun t => .var fun x => t x (A.covers x)
+    run v f := A.scan_run B v (correct f) (inputs A.tree) _
+    apart := A.arrow_apart B (correct _) (correct _) }
+
+/-- A finite program can choose the canonical representative from the
+answers of any implementation. No source syntax or equality test is needed. -/
+theorem canonicalize {β : α → Type} (B : ∀ x, Cases (β x)) (impl : (∀ x, β x) → Term)
+    (correct : ∀ f, A.Computes B f (impl f)) {f : ∀ x, β x} {r : Term}
+    (a : A.Computes B f r) :
+    Reduces ((A.piWith B impl correct).tab impl ▹ r) (impl f) := by
+  let _ := A.decEq
+  exact A.scan_run B impl a (inputs A.tree) (fun t => .var fun x => t x (A.covers x))
+
+/-- The default implementation tabulates the answers. -/
+def pi {β : α → Type} (B : ∀ x, Cases (β x)) : Cases (∀ x, β x) :=
+  A.piWith B (A.arrow fun x => (B x).lit) (fun f => A.apply _ f)
+
+/-- Two implementations of one value agree after restriction even
+when the untyped programs have incompatible behavior elsewhere. -/
+theorem interchangeable {β : α → Type} (B : ∀ x, Cases (β x))
+    (i : Spine.rules ⊆ s) {f g : ∀ x, β x} {r t : Term}
+    (a : A.Computes B f r) (b : A.Computes B g t) (j : Nontrivial s) :
+    Proves s (.eq (A.restrict ▹ r) (A.restrict ▹ t)) ↔ f = g := by
+  rw [A.restrict_proved i]
+  constructor
+  · intro h
+    exact funext fun x => ((B x).proved i j _ _).mp
+      (.trans (.symm (Spine.reduce i (a x))) (.trans (h x) (Spine.reduce i (b x))))
+  rintro rfl x
+  exact .trans (Spine.reduce i (a x)) (.symm (Spine.reduce i (b x)))
 
 end Cases
 end Hstar.KernelQuote

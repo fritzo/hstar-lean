@@ -1,4 +1,7 @@
+import Hstar.Diffusion.LeafEdit
 import Hstar.KernelRun.Uniform
+import Hstar.KernelRun.LeanEquality
+import Hstar.KernelQuote.Cases
 import Hstar.KernelRun.Accelerate
 import Hstar.Oracle.SpineSK
 import Lean
@@ -79,6 +82,13 @@ def replayTest (name : Lean.Name) : CoreM Unit := do
   let expanded := Hstar.QuotedTree.node .leaf (.node (.node .leaf (.node .leaf .leaf))
     (Hstar.KernelQuote.Transport.code .b))
   if (program.check expanded).isSome then throwError "accepted expanded composition"
+  let pair := Lean.Expr.app (.const `Prod [u,v]) ty
+  let some (.node (.node .leaf _) (.node .leaf _)) :=
+    LeanEquality.cut s (fun _ => true) pair | throwError "missed literal application"
+  let some (.node .leaf _) := LeanEquality.cut s (fun _ => false) pair
+    | throwError "missed quotation block"
+  if (LeanEquality.cut s (fun _ => true) (.app pair (.bvar 0))).isSome then
+    throwError "literal application accepted an open term"
   IO.println s!"{cases.length} expression roundtrips and {invalid.length} scope rejections"
 
 /-- Skip the outer node, read the next bit, and accept if it is one. -/
@@ -92,3 +102,66 @@ def shape : Tape.Controller 2 where
   unless Hstar.Development.head 200000 t [.j] == some [] do
     throw (IO.userError "expected the compiled machine to return identity")
   IO.println "pure combinator reduction passed on a two-state controller"
+
+namespace Example
+
+open Hstar (Reduces identity_apply)
+local infixl:70 " ▹ " => Hstar.Term.app
+local notation "K" => Hstar.Term.k
+local notation "I" => Hstar.Term.identity
+
+/-- Compile by behavior. The constant and identity cases need no table. -/
+def unary (f : Bool → Bool) : Hstar.Term :=
+  if f true = f false then K ▹ Cases.bool.lit (f true)
+  else if f true then I else Cases.bool.arrow (fun _ => Cases.bool.lit) f
+
+theorem computes (f : Bool → Bool) :
+    Cases.bool.Computes (fun _ => Cases.bool) f (unary f) := by
+  intro x
+  unfold unary
+  split
+  · rename_i h
+    have e : f true = f x := by cases x; exact h; rfl
+    rw [e]
+    exact .single (.k ..)
+  split
+  · rename_i h k
+    have e : f x = x := by
+      cases x
+      · cases a : f false
+        · rfl
+        exact (h (k.trans a.symm)).elim
+      exact k
+    rw [e]
+    exact identity_apply _
+  exact Cases.bool.apply (fun _ => Cases.bool.lit) f x
+
+def endo := Cases.bool.piWith (fun _ => Cases.bool) unary computes
+
+example : endo.lit (fun b => !(!b)) = I := rfl
+example : endo.lit (fun b => b && false) = K ▹ (K ▹ I) := rfl
+
+-- A higher-order consumer accepts either a table or the short implementation.
+example : Reduces (endo.tab unary ▹ Cases.bool.arrow (fun _ => Cases.bool.lit)
+    (fun b => !(!b))) I :=
+  Cases.bool.canonicalize (fun _ => Cases.bool) unary computes
+    (Cases.bool.apply (fun _ => Cases.bool.lit) (fun b => !(!b)))
+
+example : Reduces (endo.arrow (fun _ => Cases.bool.lit) (fun f => f true) ▹ I) K :=
+  endo.apply (fun _ => Cases.bool.lit) (fun f => f true) id
+
+-- Agreeing on the one typed argument does not imply untyped equality.
+example : Apart I (K ▹ I) := by
+  intro a b
+  exact ⟨[K ▹ a,b], ((identity_apply _).app_left _).trans (.single (.k ..)),
+    .head (.app_left (.k ..) _) (identity_apply _)⟩
+
+example : Reduces ((Cases.single ()).restrict ▹ I) (K ▹ I) :=
+  ((Cases.single ()).restrict_run _).trans ((identity_apply _).app_right _)
+
+#eval show IO Unit from do
+  for f in [id,fun b => !(!b),fun b => b && false,fun b => b || true,Bool.not] do
+    let full := Cases.bool.arrow (fun _ => Cases.bool.lit) f
+    IO.println s!"{f true}/{f false} applications {full.appCount} -> {(unary f).appCount}"
+
+end Example
