@@ -6,11 +6,13 @@ import Hstar.Projection.Calculus
 import Hstar.Projection.Casts
 import Hstar.Projection.Certificates
 import Hstar.Projection.Coherence
+import Hstar.Projection.Computation
 import Hstar.Projection.Core
 import Hstar.Projection.Descent
 import Hstar.Projection.Export
 import Hstar.Projection.Handoff
 import Hstar.Projection.Induction
+import Hstar.Projection.ListTransfer
 import Hstar.Projection.Logic
 import Hstar.Projection.Polynomial
 import Hstar.Projection.Programs
@@ -561,6 +563,108 @@ info: 'Hstar.Observation.Completion.Projection.Unified.tests_replay' depends on 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Unified.tests_replay
+
+/-! ## Hstar.Projection.Computation -/
+
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Examples.addComm : Hstar.Observation.Completion.Projection.CIC.Derives
+    Hstar.Observation.Completion.Projection.CIC.numeric
+    (Hstar.Observation.Completion.Projection.CIC.proves
+      (Hstar.Observation.Completion.Projection.CIC.formula
+        Hstar.Observation.Completion.Projection.Representation.commutes)) →
+  Hstar.Observation.Completion.Projection.Arithmetic.Projects
+    Hstar.Observation.Completion.Projection.Representation.levels Hstar.Observation.Completion.Projection.sums
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Examples.addComm
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Examples.addComm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Examples.addComm
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Examples.sqrtTwo : Hstar.Observation.Completion.Projection.CIC.Derives
+    Hstar.Observation.Completion.Projection.CIC.numeric
+    (Hstar.Observation.Completion.Projection.CIC.proves
+      (Hstar.Observation.Completion.Projection.CIC.formula
+        Hstar.Observation.Completion.Projection.Representation.rootTwo)) →
+  Hstar.Observation.Completion.Projection.Arithmetic.Projects
+    Hstar.Observation.Completion.Projection.Representation.levels Hstar.Observation.Completion.Projection.irrational
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Examples.sqrtTwo
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Examples.sqrtTwo' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Examples.sqrtTwo
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Examples.zeroLeftReplay : Hstar.Observation.Completion.Projection.Arithmetic.Projects
+  Hstar.Observation.Completion.Projection.Representation.levels
+  Hstar.Observation.Completion.Projection.CIC.Examples.zeroLeft.query
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Examples.zeroLeftReplay
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Examples.zeroLeftReplay' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Examples.zeroLeftReplay
+/--
+info: Hstar.Observation.Completion.Projection.CIC.arithmetic : ∀
+  (p : Hstar.Observation.Completion.Projection.Representation.Identity),
+  Hstar.Observation.Completion.Projection.CIC.Derives Hstar.Observation.Completion.Projection.CIC.numeric
+      (Hstar.Observation.Completion.Projection.CIC.proves (Hstar.Observation.Completion.Projection.CIC.formula p)) →
+    Hstar.Observation.Completion.Projection.Arithmetic.Projects
+      Hstar.Observation.Completion.Projection.Representation.levels p.query
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.arithmetic
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.arithmetic
+/--
+info: @Hstar.Observation.Completion.Projection.CIC.decodes : ∀ {n : ℕ} {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A} {z d : A}
+  (h : Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Witness o z),
+  Hstar.Observation.Completion.Projection.Representation.Link o z d
+      (Hstar.Observation.Completion.Projection.CIC.model h).nat →
+    Hstar.Observation.Completion.Projection.Arithmetic.Laws o →
+      ∀ (p : Hstar.Observation.Completion.Projection.Representation.Poly)
+        {a b : Hstar.Observation.Completion.Projection.CIC.Exp n}
+        {v : Hstar.Observation.Completion.Projection.CIC.Env (Hstar.Observation.Completion.Projection.CIC.model h) n},
+        (Hstar.Observation.Completion.Projection.CIC.model h).e
+            (a.run (Hstar.Observation.Completion.Projection.CIC.model h) v)
+            (Hstar.Observation.Completion.Projection.CIC.model h).nat →
+          (Hstar.Observation.Completion.Projection.CIC.model h).e
+              (b.run (Hstar.Observation.Completion.Projection.CIC.model h) v)
+              (Hstar.Observation.Completion.Projection.CIC.model h).nat →
+            have t := (a.poly b p).run (Hstar.Observation.Completion.Projection.CIC.model h) v;
+            (Hstar.Observation.Completion.Projection.CIC.model h).e t
+                (Hstar.Observation.Completion.Projection.CIC.model h).nat ∧
+              Hstar.Observation.Completion.Projection.Representation.Poly.eval o
+                  (Hstar.Observation.Completion.Projection.Representation.decode o d
+                    (a.run (Hstar.Observation.Completion.Projection.CIC.model h) v))
+                  (Hstar.Observation.Completion.Projection.Representation.decode o d
+                    (b.run (Hstar.Observation.Completion.Projection.CIC.model h) v))
+                  p =
+                Hstar.Observation.Completion.Projection.Representation.decode o d t
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.decodes
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.decodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.decodes
 
 /-! ## Hstar.Projection.Core -/
 
@@ -1200,6 +1304,55 @@ info: 'Hstar.Observation.Completion.Projection.relabel_law' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.relabel_law
+
+/-! ## Hstar.Projection.ListTransfer -/
+
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Maps.mapMap : ∀ (f g : Hstar.Term),
+  Hstar.Observation.Completion.Projection.CIC.Derives Hstar.Observation.Completion.Projection.CIC.Maps.context
+      (Hstar.Observation.Completion.Projection.CIC.Maps.goal
+        (Hstar.Observation.Completion.Projection.CIC.Maps.Side.twice [true] [false])
+        (Hstar.Observation.Completion.Projection.CIC.Maps.Side.once [true, false])) →
+    Hstar.Observation.Completion.Projection.Arithmetic.Projects
+      Hstar.Observation.Completion.Projection.Representation.levels (Hstar.Observation.Completion.Projection.maps f g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Maps.mapMap
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Maps.mapMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Maps.mapMap
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Maps.project : ∀ (f g : Hstar.Term)
+  {p q : Hstar.Observation.Completion.Projection.CIC.Maps.Side},
+  Hstar.Observation.Completion.Projection.CIC.Derives Hstar.Observation.Completion.Projection.CIC.Maps.context
+      (Hstar.Observation.Completion.Projection.CIC.Maps.goal p q) →
+    Hstar.Observation.Completion.Projection.Arithmetic.Projects
+      Hstar.Observation.Completion.Projection.Representation.levels
+      (Hstar.Observation.Completion.Projection.CIC.Maps.query f g p q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Maps.project
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Maps.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Maps.project
+/--
+info: @Hstar.Observation.Completion.Projection.CIC.Maps.separate : ∀
+  {p q : Hstar.Observation.Completion.Projection.CIC.Maps.Side},
+  Hstar.Observation.Completion.Projection.CIC.Derives Hstar.Observation.Completion.Projection.CIC.Maps.context
+      (Hstar.Observation.Completion.Projection.CIC.Maps.goal p q) →
+    Hstar.Observation.Completion.Projection.CIC.Maps.word p = Hstar.Observation.Completion.Projection.CIC.Maps.word q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Maps.separate
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Maps.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Maps.separate
 
 /-! ## Hstar.Projection.Logic -/
 
