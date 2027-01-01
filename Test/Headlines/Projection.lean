@@ -10,6 +10,7 @@ import Hstar.Projection.Export
 import Hstar.Projection.Handoff
 import Hstar.Projection.Induction
 import Hstar.Projection.Logic
+import Hstar.Projection.Polynomial
 import Hstar.Projection.Programs
 import Hstar.Projection.Replays
 import Hstar.Projection.Representation
@@ -1210,6 +1211,108 @@ info: 'Hstar.Observation.Completion.Projection.Unified.valid_iff' depends on axi
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Unified.valid_iff
 
+/-! ## Hstar.Projection.Polynomial -/
+
+/--
+info: @Hstar.Observation.Completion.Projection.Representation.Identity.foundation : ∀ {A : Type}
+  (p : Hstar.Observation.Completion.Projection.Representation.Identity) (e : Hstar.Membership.Relations.Rel A),
+  Hstar.Membership.ZFC e → Hstar.Membership.holds e p.decreases → Hstar.Membership.holds e p.sentence
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Representation.Identity.foundation
+/--
+info: 'Hstar.Observation.Completion.Projection.Representation.Identity.foundation' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Representation.Identity.foundation
+/--
+info: Hstar.Observation.Completion.Projection.Representation.Identity.fromCore : ∀
+  (p : Hstar.Observation.Completion.Projection.Representation.Identity) {n : Fin 9}
+  (d : Hstar.Observation.Completion.Projection.Core.Derivation n (Hstar.Membership.Formula.shift p.sentence)),
+  Hstar.Observation.Completion.Projection.Arithmetic.Projects
+    Hstar.Observation.Completion.Projection.Representation.levels p.query
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Representation.Identity.fromCore
+/--
+info: 'Hstar.Observation.Completion.Projection.Representation.Identity.fromCore' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Representation.Identity.fromCore
+/--
+info: Hstar.Observation.Completion.Projection.Representation.Identity.transfer : ∀
+  (p : Hstar.Observation.Completion.Projection.Representation.Identity) {n : ℕ},
+  n ≤ 8 →
+    ∀ (d : Hstar.Membership.Hierarchy.Derivation (Hstar.Membership.Hierarchy.tower n) p.sentence),
+      Hstar.Observation.Completion.Projection.Arithmetic.Projects
+        Hstar.Observation.Completion.Projection.Representation.levels p.query
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Representation.Identity.transfer
+/--
+info: 'Hstar.Observation.Completion.Projection.Representation.Identity.transfer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Representation.Identity.transfer
+/--
+info: Hstar.Observation.Completion.Projection.Representation.distinct : ¬Hstar.Observation.Completion.Projection.Arithmetic.Projects
+    Hstar.Observation.Completion.Projection.Representation.levels
+    { equal := true, lhs := Hstar.Observation.Completion.Projection.Representation.Poly.x,
+        rhs := Hstar.Observation.Completion.Projection.Representation.Poly.y }.query
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Representation.distinct
+/--
+info: 'Hstar.Observation.Completion.Projection.Representation.distinct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Representation.distinct
+/--
+info: Hstar.Observation.Completion.Projection.Representation.internal_root : Hstar.Observation.Completion.Projection.Representation.Identity.Internal
+  Hstar.Observation.Completion.Projection.Representation.rootTwo.sentence
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Representation.internal_root
+/--
+info: 'Hstar.Observation.Completion.Projection.Representation.internal_root' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Representation.internal_root
+/--
+info: Hstar.Observation.Completion.Projection.Representation.irrational_replay : Hstar.Observation.Completion.Projection.Arithmetic.Projects
+  Hstar.Observation.Completion.Projection.Representation.levels Hstar.Observation.Completion.Projection.irrational
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Representation.irrational_replay
+/--
+info: 'Hstar.Observation.Completion.Projection.Representation.irrational_replay' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Representation.irrational_replay
+/--
+info: Hstar.Observation.Completion.Projection.Representation.sum_replay : Hstar.Observation.Completion.Projection.Arithmetic.Projects
+  Hstar.Observation.Completion.Projection.Representation.levels Hstar.Observation.Completion.Projection.sums
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Representation.sum_replay
+/--
+info: 'Hstar.Observation.Completion.Projection.Representation.sum_replay' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Representation.sum_replay
+
 /-! ## Hstar.Projection.Programs -/
 
 /--
@@ -1371,6 +1474,20 @@ info: 'Hstar.Observation.Completion.Projection.Representation.Lists.realize' dep
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Representation.Lists.realize
 /--
+info: Hstar.Observation.Completion.Projection.Representation.allowed : Hstar.Observation.Completion.Projection.Representation.draft.length =
+    33 ∧
+  Hstar.Observation.Completion.Projection.Representation.draft.all
+      Hstar.Observation.Completion.Projection.Schema.Clause.allowed =
+    true
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Representation.allowed
+/--
+info: 'Hstar.Observation.Completion.Projection.Representation.allowed' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Representation.allowed
+/--
 info: @Hstar.Observation.Completion.Projection.Representation.extends_levels : ∀ {A : Type}
   (o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A),
   Hstar.Observation.Completion.Projection.Representation.levels.true o →
@@ -1385,6 +1502,20 @@ info: 'Hstar.Observation.Completion.Projection.Representation.extends_levels' de
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Representation.extends_levels
+/--
+info: Hstar.Observation.Completion.Projection.Representation.holds_all : ∀ (σ : ℕ → Hstar.Observation.Completion),
+  List.Forall (Hstar.Observation.Completion.Projection.Schema.Clause.holds σ)
+    Hstar.Observation.Completion.Projection.Representation.draft
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Representation.holds_all
+/--
+info: 'Hstar.Observation.Completion.Projection.Representation.holds_all' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Representation.holds_all
 /--
 info: Hstar.Observation.Completion.Projection.Representation.levels_true : Hstar.Observation.Completion.Projection.Representation.levels.true
   Hstar.Observation.Completion.Reflection.FirstOrder.concrete

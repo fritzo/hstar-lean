@@ -3,6 +3,7 @@ import Hstar.Projection.Certificates
 import Hstar.Projection.Coherence
 import Hstar.Projection.Descent
 import Hstar.Projection.Streams
+import Hstar.Projection.Polynomial
 import Std.Data.HashMap
 
 /-! Measure exact application sharing before equational merging.
@@ -112,6 +113,19 @@ def logicalReport : IO Unit := do
   IO.println s!"sums-tests {cost [Reflection.FirstOrder.Key.term (tests sums)]}"
   IO.println s!"sqrt2-machine {sizeReport (TraceTest.machine :: names) irrational []}"
 
+def representationReport : IO Unit := do
+  let showForm (name : String) (p : Reflection.FirstOrder.Form 0) := do
+    let s := tally (TraceTest.machine :: names) (terms (Reflection.FirstOrder.Key.query p))
+    IO.println s!"{name} machine {s.leaves}/{s.nodes.size}"
+  showForm "basic" Arithmetic.basic
+  showForm "minimal" Arithmetic.minimal
+  showForm "elementary" Arithmetic.elementary
+  showForm "linked" Representation.levels
+  let p := Representation.rootTwo
+  showForm "internal-sqrt2" (Representation.Identity.assertion p.sentence)
+  IO.println s!"compiled-sqrt2 {cost [p.query.project]}"
+  IO.println s!"compiled-sums {cost [Representation.commutes.query.project]}"
+
 def descentReport : IO Unit := do
   let laws := terms Descent.splitLaw.certificate
   let cases := ((Descent.splitLaw.family Descent.inputs).inputs.take 3).map terms
@@ -173,5 +187,6 @@ def main : IO Unit := do
   traceReport "vectors" getEq (getMap f).valid
   traceReport "sums" (add.compare add.flip) addComm.valid
   logicalReport
+  representationReport
   descentReport
   streamReport

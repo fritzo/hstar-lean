@@ -73,8 +73,9 @@ conjunction and first-order consequence. `Core.project` exports every
 derivation concluding with a test. `Core.sum_project` uses the addition
 trace and returns the 24-application goal with the machine named.
 `Core.projectWith` permits a graph proof and a separate proof connecting
-its assertion to a test. Construction of that link for arbitrary
-computable arithmetic from the source derivation alone is open.
+its assertion to a test. The [arithmetic extension](lean-projection-arithmetic.md)
+supplies this link automatically for two-variable polynomial identities via
+`Representation.Identity.fromCore`. General computable tests remain open.
 
 `Unified.sum_independent` explains the missing hypothesis. A membership
 assertion uses only the bottom constant, together with unary actions and
@@ -89,14 +90,17 @@ still agree in the completion and the Horn theory proves their equality.
 
 [The descent reduction](../Hstar/Projection/Descent.lean) leaves exactly
 four sufficient inputs to `Descent.reduce`. All four hold semantically.
-Their Horn proofs remain open. No arithmetic rule was added to the theory.
+In the extended theory, `Arithmetic.cases_proved` derives the three
+parity identities and `Arithmetic.split_replay` uses the remaining closed
+certificate. `Representation.irrational_replay` independently discharges
+the goal by membership descent.
 
 Write `T(m,n)` for the Boolean test of whether the square of the numerator
 `m` equals twice the square of the positive denominator `n+1`. Write `F`
 for the false selector. The three equations below are guarded by traces
 on both arguments. Counts use distinct applications with `MACHINE` named.
 
-| Remaining input | Reason | Applications |
+| Input | Reason | Applications |
 | --- | --- | ---: |
 | `splitLaw.certificate` | For any two programs, agreement in the first two cases and invariance of both programs in the third imply agreement everywhere. The denominator decreases. | 121 |
 | `T(2m+1,n) = F` | An odd square is odd. | 65 |
@@ -167,6 +171,7 @@ and counts.
 
 ```sh
 lake build Hstar.Projection.Core Hstar.Projection.Descent Hstar.Projection.Handoff Hstar.Projection.Casts
+lake build Hstar.Projection.Streams Hstar.Projection.Polynomial
 lake env lean --run scripts/projection_rules.lean
 lake env lean --run scripts/projection_rules.lean --definitions
 lake env lean --run scripts/projection_sizes.lean

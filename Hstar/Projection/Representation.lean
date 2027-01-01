@@ -402,4 +402,22 @@ theorem extends_levels (o : Ops A) (i : levels.true o) : Unified.premise.true o 
   rw [Form.holds_ex]
   exact ⟨u,(Recursion.stages_iff ..).mpr l⟩
 
+
+open Schema in
+def draft : List Clause :=
+  let closed : Clause := ⟨[],.proof (.const (Formal.push Flat.Spell.top (Key.term levels)))⟩
+  Unified.basis ++ [closed] ++ (literals ++ traces) ++ Unified.exchange
+
+theorem exact_rules : draft.map Schema.Clause.family = bundle := by
+  rw [draft,List.map_append,List.map_append,List.map_append,Unified.exact_basis]
+  rfl
+
+theorem allowed : draft.length = 33 ∧ draft.all Schema.Clause.allowed = true := by decide
+
+theorem holds_all (σ : ℕ → Completion) : draft.Forall (Schema.Clause.holds σ) := by
+  have h := Unified.sound σ
+  rw [Unified.draft,List.forall_append,List.forall_append,List.forall_append] at h
+  rw [draft,List.forall_append,List.forall_append,List.forall_append]
+  exact ⟨⟨⟨h.1.1.1,fun _ => (Key.valid levels).mpr levels_true⟩,h.1.2⟩,h.2⟩
+
 end Hstar.Observation.Completion.Projection.Representation

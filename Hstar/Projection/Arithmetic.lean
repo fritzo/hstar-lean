@@ -189,7 +189,7 @@ def binary : Form 2 :=
   let a := add (b 2)
   let m := mul (b 2)
   valNum (a x y) &&&ₚ valNum (m x y) &&&ₚ
-  (a x y ≐ a y x) &&&ₚ (m x y ≐ m y x) &&&ₚ
+  ((a (zero (b 2)) x ≐ x) &&&ₚ (a x (zero (b 2)) ≐ x) &&&ₚ (a (s x) y ≐ s (a x y))) &&&ₚ (m x y ≐ m y x) &&&ₚ
   (m (s x) y ≐ a (m x y) y) &&&ₚ
   (a x (s y) ≐ s (a x y)) &&&ₚ
   (d (a x y) ≐ a (d x) (d y)) &&&ₚ
@@ -210,7 +210,8 @@ def Unary (o : Ops A) (x : A) :=
 
 def Binary (o : Ops A) (x y : A) :=
   Number o (add o x y) ∧ Number o (mul o x y) ∧
-  add o x y = add o y x ∧ mul o x y = mul o y x ∧
+  (add o (zero o) x = x ∧ add o x (zero o) = x ∧ add o (succ o x) y = succ o (add o x y)) ∧
+  mul o x y = mul o y x ∧
   mul o (succ o x) y = add o (mul o x y) y ∧
   add o x (succ o y) = succ o (add o x y) ∧
   twice o (add o x y) = add o (twice o x) (twice o y) ∧
@@ -254,8 +255,9 @@ theorem arithmetic_true : arithmetic.true concrete := by
   · intro x y i j
     obtain ⟨m,rfl⟩ := (number_iff _).mp i
     obtain ⟨n,rfl⟩ := (number_iff _).mp j
-    simp only [Binary,succ_at_num,twice_num,add_num,mul_num]
-    refine ⟨num_at _,num_at _,congrArg numeral (Nat.add_comm ..),congrArg numeral (Nat.mul_comm ..),
+    simp only [Binary,show zero concrete = numeral 0 from rfl,succ_at_num,twice_num,add_num,mul_num]
+    refine ⟨num_at _,num_at _,⟨congrArg numeral (Nat.zero_add _),rfl,congrArg numeral (Nat.succ_add ..)⟩,
+      congrArg numeral (Nat.mul_comm ..),
       congrArg numeral (Nat.succ_mul ..),rfl,congrArg numeral (Nat.mul_add ..),?_,?_,?_,?_⟩
     · exact fun h => congrArg numeral (Nat.eq_of_mul_eq_mul_left (by decide) (num_inj h))
     · intro h

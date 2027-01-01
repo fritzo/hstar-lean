@@ -4,7 +4,8 @@ Three universal equations have checked Horn deductions in
 `Hstar.Observation.Completion`, the completed order of observable program
 behaviors. All four measured statements shrink when we keep Scott programs
 raw and guard equality at the boundary. Irrationality of the square root of
-two has a checked interpretation and descent proof. Its Horn deduction is open.
+two has a checked interpretation and descent proof. The later
+[arithmetic extension](lean-projection-arithmetic.md) supplies a Horn deduction.
 
 ## What the translator accepts
 
@@ -38,7 +39,7 @@ final element type. Write `∘` for composition.
 | `(xs.map f).map g = xs.map (g ∘ f)` for `xs : List α` | `maps_replay` | `list_result` |
 | `m + n = n + m` for natural numbers `m, n` | `sums_replay` | `sums_meaning`, `sum_result` |
 | `(v.map f).get i = f (v.get i)` for lengths `n`, vectors `v : Vector α n` and positions `i : Fin n` | `vectors_replay` | `vector_result` |
-| `q ≠ 0 → p*p ≠ 2*(q*q)` for natural numbers `p, q` | Open | `irrational_meaning`, `irrational_valid` |
+| `q ≠ 0 → p*p ≠ 2*(q*q)` for natural numbers `p, q` | `Representation.irrational_replay` in the extended theory | `irrational_meaning`, `irrational_valid` |
 
 The [replays](../Hstar/Projection/Replays.lean) have no initial facts.
 List composition and vector lookup share fold fusion. A vector becomes a
@@ -143,7 +144,7 @@ Run the following commands from the repository root. The
 [headline checks](../Test/Headlines/Projection.lean) pin statements and axioms.
 
 ```sh
-lake build Hstar.Projection.Casts
+lake build Hstar.Projection.Casts Hstar.Projection.Streams Hstar.Projection.Polynomial
 lake env lean --run scripts/projection_sizes.lean
 lake env leanchecker --verbose Hstar.Projection
 lake test

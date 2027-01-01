@@ -31,6 +31,20 @@ structure Standard (e : Rel A) (w : A) (a : ℕ → A) : Prop where
   succ : ∀ n, Next e (a n) (a (n+1))
   all : ∀ x, e x w ↔ ∃ n, x = a n
 
+theorem predecessor (h : ZFC e) {w : A} (k : Least e w) (x : A) (v : e x w) :
+    Empty e x ∨ ∃ y, e y w ∧ Next e y x := by
+  obtain ⟨i,m⟩ := k
+  obtain ⟨z,j,t⟩ := i.1
+  obtain ⟨u,p⟩ := h.separation (n := 1)
+    (.or (empty 0) (Classes.someIn 1 (next 0 1))) (fun _ => w) w
+  change ∀ x, e x u ↔ e x w ∧ (Empty e x ∨ ∃ y, e y w ∧ Next e y x) at p
+  have l : InductiveSet e u := by
+    refine ⟨⟨z,(p _).mpr ⟨j,.inl t⟩,t⟩,fun x k => ?_⟩
+    have r := ((p _).mp k).1
+    obtain ⟨y,b,c⟩ := i.2 x r
+    exact ⟨y,(p _).mpr ⟨b,.inr ⟨x,r,c⟩⟩,c⟩
+  exact ((p _).mp (m u l x v)).2
+
 theorem standard (h : ZFC e) (wf : WellFounded e) : ∃ w a, Standard e w a := by
   obtain ⟨w,i,m⟩ := common h
   obtain ⟨z,j,t⟩ := i.1
@@ -41,18 +55,10 @@ theorem standard (h : ZFC e) (wf : WellFounded e) : ∃ w a, Standard e w a := b
   let s : ℕ → {x // e x w} := Nat.rec ⟨z,j⟩ (fun _ => f)
   let a := fun n => (s n).val
   refine ⟨w,a,⟨i,m⟩,t,fun n => g (s n),fun x => ⟨?_,?_⟩⟩
-  · obtain ⟨u,p⟩ := h.separation (n := 1)
-      (.or (empty 0) (Classes.someIn 1 (next 0 1))) (fun _ => w) w
-    change ∀ x, e x u ↔ e x w ∧ (Empty e x ∨ ∃ y, e y w ∧ Next e y x) at p
-    have l : InductiveSet e u := by
-      refine ⟨⟨z,(p _).mpr ⟨j,.inl t⟩,t⟩,fun x k => ?_⟩
-      have r := ((p _).mp k).1
-      obtain ⟨y,b,c⟩ := i.2 x r
-      exact ⟨y,(p _).mpr ⟨b,.inr ⟨x,r,c⟩⟩,c⟩
-    induction x using wf.induction with
+  · induction x using wf.induction with
     | h x ih =>
       intro v
-      rcases ((p _).mp (m u l x v)).2 with r | ⟨y,b,c⟩
+      rcases predecessor h ⟨i,m⟩ x v with r | ⟨y,b,c⟩
       · exact ⟨0,h.ext x z fun d => iff_of_false (r d) (t d)⟩
       obtain ⟨n,rfl⟩ := ih y ((c y).mpr (.inr rfl)) b
       exact ⟨n+1,h.ext _ _ fun d => (c d).trans (g (s n) d).symm⟩

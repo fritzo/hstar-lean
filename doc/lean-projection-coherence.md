@@ -157,6 +157,7 @@ Run these checks from the repository root.
 
 ```sh
 lake build Hstar.Projection.Casts Hstar.Projection.Coherence Hstar.Projection.Certificates
+lake build Hstar.Projection.Streams Hstar.Projection.Polynomial
 lake env lean --run scripts/projection_sizes.lean
 lake env leanchecker --verbose Hstar.Projection
 lake test
@@ -165,5 +166,6 @@ lake test
 The [bounded transfer results](lean-projection-transfer.md) extend this
 presentation with typed graph derivations, a binary rule inventory and
 a reduction of the square root of two problem to four Horn obligations.
-Automatic linking of graph proofs to computational tests and discovery
-costs at fixed carrier sizes remain open.
+The [linked arithmetic premise](lean-projection-arithmetic.md) gives
+automatic export for two-variable polynomial identities. Discovery costs
+at fixed carrier sizes remain open.
