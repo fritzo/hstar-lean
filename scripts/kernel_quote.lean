@@ -1,7 +1,7 @@
 import Hstar.Diffusion.LeafEdit
 import Hstar.KernelRun.Uniform
 import Hstar.KernelRun.LeanEquality
-import Hstar.KernelQuote.Cases
+import Hstar.KernelQuote.Subtype
 import Hstar.KernelRun.Accelerate
 import Hstar.Oracle.SpineSK
 import Lean
@@ -191,5 +191,97 @@ example : Reduces ((Cases.single ()).restrict ▹ I) (K ▹ I) :=
   for f in [id,fun b => !(!b),fun b => b && false,fun b => b || true,Bool.not] do
     let full := Cases.bool.arrow (fun _ => Cases.bool.lit) f
     IO.println s!"{f true}/{f false} applications {full.appCount} -> {(unary f).appCount}"
+
+/-! ## The predicate can disappear from data but affect function equality -/
+
+abbrev P (_ : Bool) := True
+abbrev Q (_ : Bool) := True ∧ True
+abbrev R (b : Bool) := b = true
+
+def wide := Cases.bool.subtype P
+def narrow := Cases.bool.subtype R
+
+example : wide.restrict = (Cases.bool.subtype Q).restrict := rfl
+example : wide.lit ⟨true,trivial⟩ = narrow.lit ⟨true,rfl⟩ := rfl
+example : Reduces ((Cases.bool.subtype (fun _ => False)).restrict ▹ I ▹ K) .bottom :=
+  Cases.bool.padded_apply (fun _ => False) I true
+
+example : Apart I (K ▹ K) := by
+  intro a b
+  exact ⟨[K ▹ (K ▹ a),b,b],
+    (((identity_apply _).app_left _).app_left _).trans (skip ..),
+    .head (.app_left (.app_left (.k ..) _) _) (.single (.k ..))⟩
+
+open Hstar.Observation.Completion.Reflection.Work
+
+example : Proves Spine.rules (.eq (narrow.restrict ▹ I) (narrow.restrict ▹ (K ▹ K))) := by
+  apply (narrow.restrict_proved (List.Subset.refl _) _ _).mpr
+  rintro ⟨b,h⟩
+  change b = true at h
+  subst b
+  exact Spine.reduce (List.Subset.refl _) (identity_apply K) |>.trans
+    (.symm (Spine.reduce (List.Subset.refl _) (.single (.k ..))))
+
+example : Proves Spine.rules (.nle wide.restrict narrow.restrict) := by
+  apply (Cases.bool.subtype_negative P R (List.Subset.refl _) Spine.certified).mpr
+  exact fun h => Bool.false_ne_true (h false trivial)
+
+-- The family and equality proof are needed only for the replay certificate.
+def move (p q : Bool → Prop) (h : p = q) (x : Subtype p) : Subtype q :=
+  cast (congrArg Subtype h) x
+
+def agrees (p : Bool → Prop) (x : Subtype p) (b : Bool) := x.val = b
+
+theorem move_agrees (p q : Bool → Prop) (h : p = q) (x : Subtype p)
+    (b : Bool) (ok : agrees p x b) : agrees q (move p q h x) b := by
+  subst q
+  exact ok
+
+/-- An untrusted syntax pass proposes a bit and a proof of the projection.
+A caller must check the proof against the original expression before use. -/
+def propose : Lean.Expr → Option (Bool × Lean.Expr)
+  | .app (.app (.app (.app (.const n _) a) p) b) x => do
+    if n == ``Subtype.mk then
+      let bit ← if b.isConstOf ``Bool.true then some true
+        else if b.isConstOf ``Bool.false then some false else none
+      return (bit,mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) b)
+    if n == ``move then
+      let (bit,cert) ← propose x
+      return (bit,mkApp6 (mkConst ``move_agrees) a p b x (toExpr bit) cert)
+    none
+  | _ => none
+
+def erase (env : Lean.Kernel.Environment) (p x : Lean.Expr) : Option Hstar.Term := do
+  let (bit,cert) ← propose x
+  let typ := mkApp3 (mkConst ``agrees) p x (toExpr bit)
+  let header : Lean.ConstantVal := ⟨`Wire.fresh,[],typ⟩
+  let s := interface header [cert]
+  let goal ← s.quote typ
+  let proof ← s.quote cert
+  guard (s.replay env 10000000 4096 goal proof)
+  return Cases.bool.lit bit
+
+theorem pq : P = Q := funext fun _ => duplicateTrue
+
+#eval show CoreM Unit from do
+  let env := (← getEnv).toKernelEnv
+  let p := mkConst ``P
+  let q := mkConst ``Q
+  let r := mkConst ``R
+  let mk := fun d (b : Bool) pr => mkApp4 (mkConst ``Subtype.mk [1]) (mkConst ``Bool) d (toExpr b) pr
+  let t := mkConst ``True.intro
+  let both := mkApp4 (mkConst ``And.intro) (mkConst ``True) (mkConst ``True) t t
+  let refl := mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (toExpr true)
+  for b in [false,true] do
+    let x := mk p b t
+    let y := mk q b both
+    let z := mkApp4 (mkConst ``move) p q (mkConst ``pq) x
+    let result := some (Cases.bool.lit b)
+    unless erase env p x == result && erase env q y == result && erase env q z == result do
+      throwError "erasure or explicit transport failed"
+    if (erase env q x).isSome then throwError "accepted an untransported argument"
+  unless erase env r (mk r true refl) == some K do throwError "lost singleton"
+  if (erase env r (mk r false refl)).isSome then throwError "dropped an invalid proof"
+  IO.println "subtypes share both Boolean literals, with transport and rejection checked"
 
 end Example

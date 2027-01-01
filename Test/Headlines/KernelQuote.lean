@@ -20,6 +20,7 @@ import Hstar.KernelQuote.Selection
 import Hstar.KernelQuote.Selectors
 import Hstar.KernelQuote.Separation
 import Hstar.KernelQuote.Signed
+import Hstar.KernelQuote.Subtype
 import Hstar.KernelQuote.TreeGuard
 import Hstar.KernelQuote.Verifier
 
@@ -1984,6 +1985,124 @@ info: 'Hstar.KernelQuote.Table.signed' depends on axioms: [propext, Classical.ch
 -/
 #guard_msgs in
 #print axioms Hstar.KernelQuote.Table.signed
+
+/-! ## Hstar.KernelQuote.Subtype -/
+
+/--
+info: @Hstar.KernelQuote.Cases.guard_eq : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α) (P : α → Prop) [inst : DecidablePred P]
+  (t : Hstar.Term),
+  (∀ (x : α), Hstar.Algebra.denote (t.app (A.lit x)) = if P x then Hstar.Algebra.denote Hstar.Term.identity else ⊥) →
+    Hstar.Observation.Completion.DataTerms.value (A.guard t) =
+      Hstar.Observation.Completion.DataTerms.value (A.subtype P).restrict
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Cases.guard_eq
+/--
+info: 'Hstar.KernelQuote.Cases.guard_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Cases.guard_eq
+/--
+info: @Hstar.KernelQuote.Cases.intersection : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α) (P Q : α → Prop)
+  [inst : DecidablePred P] [inst_1 : DecidablePred Q] {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Spine.rules ⊆ s →
+    ∀ (f : Hstar.Term),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+          ((A.subtype P).restrict.app ((A.subtype Q).restrict.app f)) ((A.subtype fun x => P x ∧ Q x).restrict.app f))
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Cases.intersection
+/--
+info: 'Hstar.KernelQuote.Cases.intersection' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Cases.intersection
+/--
+info: @Hstar.KernelQuote.Cases.subtype_inclusion : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α) (P Q : α → Prop)
+  [inst : DecidablePred P] [inst_1 : DecidablePred Q] {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Spine.rules ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Certified s →
+      (Hstar.Observation.Completion.Reflection.Work.Proves s
+          (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+            ((A.subtype P).restrict.app ((A.subtype Q).restrict.app (Hstar.Term.k.app Hstar.Term.identity)))
+            ((A.subtype P).restrict.app (Hstar.Term.k.app Hstar.Term.identity))) ↔
+        ∀ (x : α), P x → Q x)
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Cases.subtype_inclusion
+/--
+info: 'Hstar.KernelQuote.Cases.subtype_inclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Cases.subtype_inclusion
+/--
+info: @Hstar.KernelQuote.Cases.subtype_negative : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α) (P Q : α → Prop)
+  [inst : DecidablePred P] [inst_1 : DecidablePred Q] {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Spine.rules ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Certified s →
+      (Hstar.Observation.Completion.Reflection.Work.Proves s
+          (Hstar.Observation.Completion.Reflection.Work.Claim.nle (A.subtype P).restrict (A.subtype Q).restrict) ↔
+        ¬∀ (x : α), P x → Q x)
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Cases.subtype_negative
+/--
+info: 'Hstar.KernelQuote.Cases.subtype_negative' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Cases.subtype_negative
+/--
+info: @Hstar.KernelQuote.Cases.subtype_order : ∀ {α : Type} (A : Hstar.KernelQuote.Cases α) (P Q : α → Prop)
+  [inst : DecidablePred P] [inst_1 : DecidablePred Q],
+  Hstar.Observation.Completion.DataTerms.value (A.subtype P).restrict ≤
+      Hstar.Observation.Completion.DataTerms.value (A.subtype Q).restrict ↔
+    ∀ (x : α), P x → Q x
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Cases.subtype_order
+/--
+info: 'Hstar.KernelQuote.Cases.subtype_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Cases.subtype_order
+/--
+info: @Hstar.KernelQuote.cannot_share_both : ∀ {β : Type u_1} (full only : (Bool → Bool) → β),
+  (∀ (f g : Bool → Bool), full f = full g ↔ f = g) →
+    (∀ (f g : Bool → Bool), only f = only g ↔ f true = g true) →
+      full id = only id → ((full fun x => true) = only fun x => true) → False
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.cannot_share_both
+/--
+info: 'Hstar.KernelQuote.cannot_share_both' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.cannot_share_both
+/--
+info: Hstar.KernelQuote.happ_iff : Hstar.KernelQuote.HApp ↔ Hstar.KernelQuote.PiInjective
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.happ_iff
+/--
+info: 'Hstar.KernelQuote.happ_iff' depends on axioms: [Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.happ_iff
+/--
+info: @Hstar.KernelQuote.recovers_domain : ∀ {α : Type} {P Q : α → Prop} {β : Type u_1} (encode : (α → Prop) → (α → Bool) → β)
+  (same : β → β → Prop),
+  (∀ (D : α → Prop) (f g : α → Bool), same (encode D f) (encode D g) ↔ ∀ (x : α), D x → f x = g x) →
+    ((∀ (x : α), P x → Q x) ↔
+      ∀ (f : α → Bool), same (encode Q f) (encode Q fun x => false) → same (encode P f) (encode P fun x => false))
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.recovers_domain
+/--
+info: 'Hstar.KernelQuote.recovers_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.recovers_domain
 
 /-! ## Hstar.KernelQuote.TreeGuard -/
 
