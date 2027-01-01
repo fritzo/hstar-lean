@@ -1,6 +1,7 @@
 module
 
 public import Hstar.Projection.Certificates
+public import Hstar.Projection.Representation
 import Hstar.Oracle.CompletedOrder
 import Hstar.Oracle.CompletedLimits
 
@@ -48,8 +49,8 @@ def accepts (σ : ℕ → Completion) (r : Clause) :=
 theorem equivalent (σ : ℕ → Completion) (r : Clause) : accepts σ r ↔ r.holds σ := by
   simp only [accepts,Clause.holds,List.forall_iff_forall_mem,agrees]
 
-theorem sound (σ : ℕ → Completion) : draft.Forall (accepts σ) := by
-  simpa only [List.forall_iff_forall_mem,equivalent] using Unified.sound σ
+theorem sound (σ : ℕ → Completion) : Representation.draft.Forall (accepts σ) := by
+  simpa only [List.forall_iff_forall_mem,equivalent] using Representation.holds_all σ
 
 /-- Mutual entailment permits replacement in either slot of a sequent. -/
 def Same (p q : Completion) := Z2SEQ p q ∧ Z2SEQ q p
@@ -70,14 +71,26 @@ theorem neg {p : Completion} (h : Z2FORM p) :
     Same (app Pomagma.CompletedWorkZ2.ZNEG p) (comp (value .inl) p) :=
   ⟨z2_seq_neg_to_inl h,z2_seq_inl_to_neg h⟩
 
-def levelsTerm := FirstOrder.Key.term premise
+theorem exact_rules : Representation.draft.map Clause.family = Representation.bundle :=
+  Representation.exact_rules
+
+def closed := closedTraces Representation.levels
+
+theorem certified : Certified closed :=
+  closedTraces_ok ((FirstOrder.Key.sound true _).mpr Representation.levels_true)
+
+theorem migrate {p : Claim} (d : Proves Representation.bundle p) : Proves closed p :=
+  migrateTraces Representation.levels d
+
+def levelsTerm := FirstOrder.Key.term Representation.levels
 
 theorem from_query (p : FirstOrder.Form 0) (h : (FirstOrder.Key.query p).True) :
     Z2VALID (value (FirstOrder.Key.term p)) := by
   rw [FirstOrder.Key.query,proof_iff] at h
   exact flat_valid_to_ext ((Projection.validity _).mp h)
 
-theorem named : Z2VALID (value levelsTerm) := from_query premise levels
+theorem named : Z2VALID (value levelsTerm) :=
+  from_query Representation.levels ((FirstOrder.Key.valid _).mpr Representation.levels_true)
 
 theorem applied (x : Completion) : Separated (app (value levelsTerm) x) := by
   constructor

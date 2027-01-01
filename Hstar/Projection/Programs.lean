@@ -29,11 +29,12 @@ local notation "R" => Term.inr
 theorem read_fold (z h : Term) (x : Completion) :
     value (fold z h) •ₐ x = x •ₐ value z •ₐ (value h •ₐ value (fold z h)) := by
   have k : value (fold z h) =
-      value ((Term.s ▹ (C ▹ I ▹ z)) ◆ K ◆ h) •ₐ value (fold z h) := by
+      value ((Term.pair ▹ z) ◆ h) •ₐ value (fold z h) := by
     rw [fold,value_app]
     exact UniqueFix.unfold _
   conv_lhs => rw [k]
-  simp only [value_comp,value_app,comp_apply,vs,vc,vi,vk]
+  rw [value_comp,comp_apply,value_app]
+  exact Horn.pair_at ..
 
 theorem read_cell (z op : Term) (a t : Completion) :
     value (listFold z op) •ₐ put a t =

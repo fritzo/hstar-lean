@@ -24,7 +24,7 @@ local notation "R" => Term.inr
 local notation "v(" t ")" => (Algebra.denote t : Audit.Open)
 
 def fold (z h : Term) :=
-  Term.leastFixedPoint ▹ ((Term.s ▹ (C ▹ I ▹ z)) ◆ K ◆ h)
+  Term.leastFixedPoint ▹ ((Term.pair ▹ z) ◆ h)
 
 def listFold (z op : Term) := fold z (pre op ◆ (C ▹ B))
 def mapList (f : Term) := listFold K (cons ◆ f)
@@ -42,8 +42,7 @@ theorem unroll (z h : Term) (x : Audit.Open) :
     v(fold z h) ⬝ x = x ⬝ v(z) ⬝ (v(h) ⬝ v(fold z h)) := by
   unfold fold
   conv_lhs => rw [Audit.act,Audit.unfold_fixed]
-  simp only [Audit.act,Audit.compose,Algebra.s_apply,Algebra.k_apply,Algebra.c_apply,
-    Algebra.identity_apply]
+  simp only [Audit.act,Audit.compose,Algebra.pair_apply]
 
 theorem start (z h : Term) : v(fold z h) ⬝ v(K) = v(z) := by
   rw [unroll,Algebra.k_apply]
@@ -82,8 +81,7 @@ def foldFusion (z op f : Term) :
   rw [change,after,cell]
 
 def foldOp (z : Term) (k : Eqn f g) : Eqn (listFold z f) (listFold z g) :=
-  ((Deduction.refl _).comp ((Deduction.refl K).comp
-    ((k.arg (C ▹ B)).comp (.refl (C ▹ B))))).arg Term.leastFixedPoint
+  ((Deduction.refl _).comp ((k.arg (C ▹ B)).comp (.refl (C ▹ B)))).arg Term.leastFixedPoint
 
 def mapComp (f g : Term) :
     Eqn (lists ▹ (mapList g ◆ mapList f)) (lists ▹ mapList (g ◆ f)) := by

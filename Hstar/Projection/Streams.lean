@@ -235,6 +235,50 @@ theorem botMap_meaning (f g : Term) :
   rw [← validity,valid_atom,value_app,value_app,botStreams_iff]
   simp only [value_comp,comp_apply]
 
+/-! ## Dependent observation at a position of a vector -/
+
+section
+variable {α β γ : Type*} {a : α → Completion} {b : β → Completion} {c : γ → Completion}
+  {f : α → β} {g : β → γ}
+
+def inputs (a : α → Completion) : Inputs (Position α) where
+  domain := overBotStreams
+  supply x u := u •ₐ encode (value .bottom) (x.2.1.toList.map a) •ₐ numeral x.2.2.val
+  respect u v h x := congrArg (app · (numeral x.2.2.val))
+    ((botStreams_iff u v).mp ((Domain.exact overBotStreams u v).mpr h) _)
+
+theorem mapped (p : Realizer a b f) {n : ℕ} (xs : Vector α n) :
+    value (botMap p.term) •ₐ encode (value .bottom) (xs.toList.map a) =
+      encode (value .bottom) ((xs.map f).toList.map b) := by
+  rw [read_botMap,Vector.toList_map,List.map_map,List.map_map]
+  exact congrArg (fun t => encode (value .bottom) (xs.toList.map t)) (funext p.run)
+
+/-- The mapped vector itself answers every in-bounds index. -/
+def index (p : Realizer a b f) :
+    Operation (inputs a) b (fun x => f (x.2.1.get x.2.2)) where
+  term := botMap p.term
+  run x := by
+    change value (botMap p.term) •ₐ _ •ₐ _ = _
+    rw [read_bot_vec_get_map p.term a x.2.1 x.2.2,encode_vec_get,p.run]
+
+def afterMap (p : Realizer a b f) (q : Realizer b c g) :
+    Operation (inputs a) c (fun x => g ((x.2.1.map f).get x.2.2)) where
+  term := botMap q.term ◆ botMap p.term
+  run x := by
+    change value (botMap q.term ◆ botMap p.term) •ₐ _ •ₐ _ = _
+    rw [value_comp,comp_apply,mapped p]
+    exact (index q).run ⟨x.1,x.2.1.map f,x.2.2⟩
+
+theorem position_result (p : Realizer a b f) (q : Realizer b c g) (hc : Function.Injective c)
+    {n : ℕ} (xs : Vector α n) (i : Fin n) : g ((xs.map f).get i) = g (f (xs.get i)) :=
+  (afterMap p q).conclude (index (q.comp p)) hc (botMap_replay p.term q.term) ⟨n,xs,i⟩
+
+theorem vector_result (p : Realizer a b f) (hb : Function.Injective b)
+    {n : ℕ} (xs : Vector α n) (i : Fin n) : (xs.map f).get i = f (xs.get i) :=
+  position_result p (.id b) hb xs i
+
+end
+
 /-! ## `F`-terminated `PAIR` streams for general lists and vectors -/
 
 theorem fStream_separated (a t : Completion) :

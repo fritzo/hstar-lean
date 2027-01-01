@@ -47,12 +47,13 @@ theorem swap_valid : swap.valid := by
 
 def certificates : Bundle := [assume state.certificate,assume swap.certificate,changeOutput]
 
-def alternative := FirstOrder.Key.compact true premise ++ (bridges ++ certificates) ++
+def closedTraces (p : FirstOrder.Form 0) := FirstOrder.Key.compact true p ++ (bridges ++ certificates) ++
   exchange.map Schema.Clause.family
 
-theorem alternative_ok : Certified alternative := by
-  have k : Certified (FirstOrder.Key.compact true premise) :=
-    certified.sub fun _ m => List.mem_append_left _ (List.mem_append_left _ m)
+def alternative := closedTraces premise
+
+theorem closedTraces_ok {p : FirstOrder.Form 0} (k : Certified (FirstOrder.Key.compact true p)) :
+    Certified (closedTraces p) := by
   have l : Certified (exchange.map Schema.Clause.family) :=
     certified.sub fun _ m => List.mem_append_right _ m
   apply Certified.append _ l
@@ -62,8 +63,13 @@ theorem alternative_ok : Certified alternative := by
   apply certified_cons (fun _ _ => swap.exact_meaning.mpr swap_valid)
   exact rows_sound.sub fun _ m => .tail _ (.tail _ m)
 
-theorem alt_core : core true ⊆ alternative :=
+theorem alternative_ok : Certified alternative :=
+  closedTraces_ok (certified.sub fun _ m => List.mem_append_left _ (List.mem_append_left _ m))
+
+theorem trace_core (p : FirstOrder.Form 0) : core true ⊆ closedTraces p :=
   fun _ m => List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ m))
+
+theorem alt_core : core true ⊆ alternative := trace_core premise
 
 theorem linked_eq_of {s : Bundle} (d : core true ⊆ s) (x y : Term) : reading.Linked s (.eq x y) := by
   intro t i a m
@@ -80,39 +86,47 @@ theorem linked_eq_of {s : Bundle} (d : core true ⊆ s) (x y : Term) : reading.L
 theorem linked_eq (x y : Term) : reading.Linked alternative (.eq x y) :=
   linked_eq_of alt_core x y
 
-theorem evidence (r : Family) (m : r ∈ rows) (σ : ℕ → Term) :
-    reading.Evidence alternative (r σ) := by
-  have k : certificates ⊆ alternative :=
+theorem trace_evidence (u : FirstOrder.Form 0) (r : Family) (m : r ∈ rows) (σ : ℕ → Term) :
+    reading.Evidence (closedTraces u) (r σ) := by
+  have k : certificates ⊆ (closedTraces u) :=
     fun _ j => List.mem_append_left _ (List.mem_append_right _ (List.mem_append_right _ j))
   rcases List.mem_cons.mp m with rfl | m
-  · refine ⟨?_,linked_eq _ _,fun p j => ?_⟩
-    · have h : Proves alternative state.certificate :=
+  · refine ⟨?_,linked_eq_of (trace_core u) _ _,fun p j => ?_⟩
+    · have h : Proves (closedTraces u) state.certificate :=
         .fire (k (.head _)) (fun _ => .k) (fun _ i => nomatch i)
-      exact state.instantiate alt_core h
+      exact state.instantiate (trace_core u) h
         (fun | 0 => first ▹ σ 0 | 1 => second ▹ σ 0 | _ => σ 1)
     obtain rfl := List.mem_singleton.mp j
-    exact linked_eq _ _
+    exact linked_eq_of (trace_core u) _ _
   rcases List.mem_cons.mp m with rfl | m
-  · refine ⟨?_,linked_eq _ _,fun p j => ?_⟩
-    · have h : Proves alternative swap.certificate :=
+  · refine ⟨?_,linked_eq_of (trace_core u) _ _,fun p j => ?_⟩
+    · have h : Proves (closedTraces u) swap.certificate :=
         .fire (k (.tail _ (.head _))) (fun _ => .k) (fun _ i => nomatch i)
-      exact swap.instantiate alt_core h
+      exact swap.instantiate (trace_core u) h
         (fun | 0 => first ▹ σ 0 | 1 => second ▹ σ 0 | 2 => first ▹ σ 1 | _ => second ▹ σ 1)
     obtain rfl := List.mem_singleton.mp j
-    exact linked_eq _ _
+    exact linked_eq_of (trace_core u) _ _
   obtain rfl := List.mem_singleton.mp m
-  refine ⟨?_,linked_eq _ _,fun _ j => nomatch j⟩
-  exact (linked_eq _ _ _ (List.Subset.refl _) _ (.inl rfl)).mp
+  refine ⟨?_,linked_eq_of (trace_core u) _ _,fun _ j => nomatch j⟩
+  exact (linked_eq_of (trace_core u) _ _ _ (List.Subset.refl _) _ (.inl rfl)).mp
     (.fire (k (.tail _ (.tail _ (.head _)))) σ (fun _ i => nomatch i))
 
-theorem migrate {p : Claim} (d : Proves bundle p) : Proves alternative p := by
-  have k : Handles (Proves alternative) rows :=
-    fun r m σ _ _ dir => Reading.apply_rule alt_core (List.Subset.refl _) (evidence r m σ) dir
+theorem migrateTraces (u : FirstOrder.Form 0) {p : Claim}
+    (d : Proves (FirstOrder.Key.compact true u ++ (bridges ++ rows) ++
+      exchange.map Schema.Clause.family) p) : Proves (closedTraces u) p := by
+  have k : Handles (Proves (closedTraces u)) rows :=
+    fun r m σ _ _ dir => Reading.apply_rule (trace_core u) (List.Subset.refl _) (trace_evidence u r m σ) dir
   refine replay (((native ?_).append ((native ?_).append k)).append (native ?_)) d
   · exact fun _ m => List.mem_append_left _ (List.mem_append_left _ m)
   · exact fun _ m => List.mem_append_left _ (List.mem_append_right _ (List.mem_append_left _ m))
   exact fun _ m => List.mem_append_right _ m
 
+
+theorem evidence (r : Family) (m : r ∈ rows) (σ : ℕ → Term) :
+    reading.Evidence alternative (r σ) := trace_evidence premise r m σ
+
+theorem migrate {p : Claim} (d : Proves bundle p) : Proves alternative p :=
+  migrateTraces premise d
 
 /-! ## Arity of the trace machine
 
