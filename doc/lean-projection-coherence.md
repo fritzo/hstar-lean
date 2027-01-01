@@ -162,7 +162,8 @@ lake env leanchecker --verbose Hstar.Projection
 lake test
 ```
 
-The remaining tasks include transfer for a full source calculus with
-dependent products, choice and quotients, a Horn deduction of irrationality
-of the square root of two, and comparison of discovery costs at fixed
-carrier sizes.
+The [bounded transfer results](lean-projection-transfer.md) extend this
+presentation with typed graph derivations, a binary rule inventory and
+a reduction of the square root of two problem to four Horn obligations.
+Automatic linking of graph proofs to computational tests and discovery
+costs at fixed carrier sizes remain open.

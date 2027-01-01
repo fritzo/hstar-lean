@@ -426,4 +426,167 @@ theorem projectWith {q : Query} (d : Derivation n p)
 theorem sum_project : Proves bundle (truth sums.project) :=
   (project (n := 8) (.trace sums addComm)).1
 
+
+/-! ## Typed abstraction and application
+
+Bound variables are numbered from zero, newest first. Application takes
+a named argument. A dependent family is a relation with a common output
+bound. Its fiber at an argument consists of the outputs in that row.
+-/
+
+namespace Typed
+
+inductive Ty (k : ℕ)
+  | set (a : Fin k)
+  | pi (d b r : Fin k)
+  | fiber (b r x : Fin k)
+
+def Ty.check : Ty k → Formula (k + 1)
+  | .set a => .mem 0 a.succ
+  | .pi d b r => piAt d.succ b.succ r.succ 0
+  | .fiber b r x => .and (.mem 0 b.succ) (Rows.cell r.succ x.succ 0)
+
+inductive Tm : ℕ → Type
+  | var {k : ℕ} (x : Fin k) : Tm k
+  | lam {k : ℕ} (d : Fin k) (t : Tm (k + 1)) : Tm k
+  | app {k : ℕ} (t : Tm k) (x : Fin k) : Tm k
+
+def Tm.graph : {k : ℕ} → Tm k → Formula (k + 1)
+  | _, .var x => .eq 0 x.succ
+  | _, .app t x => .ex (.and (t.graph.rename (Fin.cases 0 fun i => i.succ.succ))
+      (Rows.cell 0 x.succ.succ 1))
+  | _, .lam d t => every d.succ (.ex (.and
+      (t.graph.rename (Fin.cases 0 (Fin.cases 1 fun i => i.succ.succ.succ)))
+      (.and (Rows.cell 2 1 0) (.all (.imp (Rows.cell 3 2 0) (.eq 0 1))))))
+
+def has (t : Tm k) (a : Ty k) := Formula.ex (.and t.graph a.check)
+
+def Eval (e : Rel A) (v : Fin k → A) (t : Tm k) (y : A) :=
+  t.graph.trueAt e (Fin.cases y v)
+
+theorem application (v : Fin k → A) (t : Tm k) (x : Fin k) (y : A) :
+    Eval e v (.app t x) y ↔ ∃ f, Eval e v t f ∧ Rows.Cell e f (v x) y := by
+  apply exists_congr
+  intro f
+  apply and_congr _ Iff.rfl
+  rw [Hstar.Membership.Source.rename_truth,Eval]
+  apply iff_of_eq
+  apply congrArg (fun w => t.graph.trueAt e w)
+  funext i
+  cases i using Fin.cases <;> rfl
+
+theorem abstraction (v : Fin k → A) (t : Tm (k + 1)) (d : Fin k) (f : A) :
+    Eval e v (.lam d t) f ↔ ∀ x, e x (v d) →
+      ∃ y, Eval e (Fin.cases x v) t y ∧ Rows.Cell e f x y ∧ ∀ z, Rows.Cell e f x z → z = y := by
+  apply forall_congr'
+  intro x
+  apply imp_congr_right
+  intro _
+  apply exists_congr
+  intro y
+  apply and_congr _ Iff.rfl
+  rw [Hstar.Membership.Source.rename_truth,Eval]
+  apply iff_of_eq
+  apply congrArg (fun w => t.graph.trueAt e w)
+  funext i
+  cases i using Fin.cases with
+  | zero => rfl
+  | succ i => cases i using Fin.cases <;> rfl
+
+theorem beta {v : Fin k → A} {d : Fin k} {t : Tm (k + 1)} {x : Fin k} {y : A}
+    (i : e (v x) (v d)) (h : Eval e v (.app (.lam d t) x) y) :
+    Eval e (Fin.cases (v x) v) t y := by
+  obtain ⟨f,l,r⟩ := (application ..).mp h
+  obtain ⟨z,u,_,a⟩ := (abstraction ..).mp l _ i
+  exact (a y r).symm ▸ u
+
+theorem lambda (g : SelectionLaws e ok) (v : Fin k → A) (d b r : Fin k)
+    (t : Tm (k + 1)) (a : ∀ x, e x (v d) →
+      (has t (.fiber b.succ r.succ 0)).trueAt e (Fin.cases x v)) :
+    (has (.lam d t) (.pi d b r)).trueAt e v := by
+  have h := g.universeOf
+  have m := h.closed_of_limit h.maps h.limit
+  have o : ok (Rows.Cell e (v r)) :=
+    m.represents (n := 1) (Rows.cell 2 0 1) (fun _ => v r)
+  have l : ok (fun _ x => e x (v b)) := transport (h.comp (h.point (v b)) h.rows) (by simp)
+  have j : ok (fun x y => Eval e (Fin.cases x v) t y) := h.converse (m.represents t.graph v)
+  obtain ⟨q,u,i,_⟩ := g.select (h.meet j (h.meet l o))
+  obtain ⟨f,w,c⟩ := canonical_graph h u i.single (v d)
+  have atArg (x) (hx : e x (v d)) : ∃ y, q x y := by
+    obtain ⟨y,k⟩ := a x hx
+    exact i.hit x y k
+  have unique (x y) (hy : q x y) (z) (hz : Rows.Cell e f x z) : z = y :=
+    i.single x z y ((w x z).mp hz).2 hy
+  change ∃ f, Eval e v (.lam d t) f ∧ Section e (v d) (v b) (v r) f
+  refine ⟨f,(abstraction ..).mpr (fun x hx => ?_),fun x hx => ?_,fun z hz => ?_⟩
+  · obtain ⟨y,hy⟩ := atArg x hx
+    exact ⟨y,(i.sub _ _ hy).1,(w x y).mpr ⟨hx,hy⟩,unique x y hy⟩
+  · obtain ⟨y,hy⟩ := atArg x hx
+    exact ⟨y,(i.sub _ _ hy).2.1,(i.sub _ _ hy).2.2,(w x y).mpr ⟨hx,hy⟩,unique x y hy⟩
+  obtain ⟨x,y,a',hx,hy,k⟩ := c z hz
+  exact ⟨x,hx,y,(i.sub _ _ hy).2.1,a',k⟩
+
+
+/-- A lambda checks its body in the extended context. Application
+returns the named fiber. Local side conditions use natural deduction. -/
+inductive Typing : {k : ℕ} → Formula k → Tm k → Ty k → Type where
+  | var {k : ℕ} {Γ : Formula k} {a : Ty k} {x : Fin k} :
+      Hstar.Membership.Proof [Γ] (a.check.fill x) → Typing Γ (.var x) a
+  | lam {k : ℕ} {Γ : Formula k} {d b r : Fin k} {t : Tm (k + 1)} :
+      Typing (.and (.mem 0 d.succ) Γ.shift) t (.fiber b.succ r.succ 0) →
+      Typing Γ (.lam d t) (.pi d b r)
+  | app {k : ℕ} {Γ : Formula k} {d b r x : Fin k} {t : Tm k} :
+      Typing Γ t (.pi d b r) → Hstar.Membership.Proof [Γ] (.mem x d) →
+      Typing Γ (.app t x) (.fiber b r x)
+
+theorem sound [Nonempty A] (g : SelectionLaws e ok)
+    {Γ : Formula k} {t : Tm k} {a : Ty k} (d : Typing Γ t a) (v : Fin k → A)
+    (h : Γ.trueAt e v) : (has t a).trueAt e v := by
+  induction d with
+  | @var k Γ a x p =>
+    exact ⟨v x,rfl,(Hstar.Membership.Source.fill_truth e a.check v x).mp
+      (Hstar.Membership.Source.sound p (fun _ i => (List.mem_singleton.mp i).symm ▸ h))⟩
+  | @lam k Γ d b r t _ ih =>
+    exact lambda g v d b r t fun x i =>
+      ih _ ⟨i,(Hstar.Membership.Source.shift_truth e Γ v x).mpr h⟩
+  | @app k Γ d b r x t _ p ih =>
+    have j : (Formula.mem x d).trueAt e v :=
+      Hstar.Membership.Source.sound p (fun _ i => (List.mem_singleton.mp i).symm ▸ h)
+    obtain ⟨f,l,m⟩ := ih v h
+    have k : Section e (v d) (v b) (v r) f := m
+    obtain ⟨y,i,u,w,_⟩ := k.1 (v x) j
+    exact ⟨y,(application ..).mpr ⟨f,l,w⟩,i,u⟩
+
+def conclusion {j : ℕ} (Γ : Formula (1 + j)) (t : Tm (1 + j)) (a : Ty (1 + j)) :=
+  statement (close j (.imp Γ (has t a)))
+
+theorem transfer {j : ℕ} {Γ : Formula (1 + j)} {t : Tm (1 + j)} {a : Ty (1 + j)}
+    (d : Typing Γ t a) :
+    Proves bundle (truth (FirstOrder.Key.term (conclusion Γ t a))) := by
+  apply Unified.introduce
+  intro A e table v g
+  rw [FirstOrder.Indexed.Rule.ofFormula_iff]
+  have : Nonempty A := ⟨v 0⟩
+  exact generalize e j (.imp Γ (has t a)) (sound g.ambient d) v
+
+/-- On a reflexive family of rows the identity section lands in its
+argument's own fiber. The domain, bound and family are independent. -/
+def reflexive : Formula 3 := every 0 (.and (.mem 0 2) (Rows.cell 3 0 0))
+
+def identity : Typing reflexive (.lam 0 (.var 0)) (.pi 0 1 2) :=
+  .lam (.var (.impE (.allE 0 (.andR .hyp)) (.andL .hyp)))
+
+theorem replay :
+    Proves bundle (truth (FirstOrder.Key.term
+      (conclusion (j := 2) reflexive (.lam 0 (.var 0)) (.pi 0 1 2)))) :=
+  transfer (j := 2) identity
+
+def useIdentity : Typing
+    (.and (Formula.mem (n := 4) 3 0) (every 0 (.and (.mem 0 2) (Rows.cell 3 0 0))))
+    (.app (.lam 0 (.var 0)) 3) (.fiber 1 2 3) :=
+  .app (d := 0) (.lam (.var (.impE (.allE 0 (.andR (.andR .hyp))) (.andL .hyp))))
+    (.andL .hyp)
+
+end Typed
+
 end Hstar.Observation.Completion.Projection.Core

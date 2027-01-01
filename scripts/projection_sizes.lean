@@ -1,6 +1,7 @@
 import Hstar.Projection.Casts
 import Hstar.Projection.Certificates
 import Hstar.Projection.Coherence
+import Hstar.Projection.Descent
 import Std.Data.HashMap
 
 /-! Measure exact application sharing before equational merging.
@@ -110,6 +111,14 @@ def logicalReport : IO Unit := do
   IO.println s!"sums-tests {cost [Reflection.FirstOrder.Key.term (tests sums)]}"
   IO.println s!"sqrt2-machine {sizeReport (TraceTest.machine :: names) irrational []}"
 
+def descentReport : IO Unit := do
+  let laws := terms Descent.splitLaw.certificate
+  let cases := ((Descent.splitLaw.family Descent.inputs).inputs.take 3).map terms
+  IO.println s!"descent {cost laws}"
+  for (ts,i) in cases.zipIdx 1 do
+    IO.println s!"parity-{i} {cost ts}"
+  IO.println s!"descent-with-cases-and-goal {cost (irrational.project :: laws ++ cases.flatten)}"
+
 def main : IO Unit := do
   IO.println s!"rules {theory.length}"
   IO.println "goal steps named-leaves apps extra expanded-leaves apps extra"
@@ -130,3 +139,4 @@ def main : IO Unit := do
   traceReport "vectors" getEq (getMap f).valid
   traceReport "sums" (add.compare add.flip) addComm.valid
   logicalReport
+  descentReport

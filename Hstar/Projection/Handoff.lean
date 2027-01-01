@@ -88,4 +88,40 @@ theorem applied (x : Completion) : Separated (app (value levelsTerm) x) := by
 
 theorem bounds : Separated (value levelsTerm) := (applied (value .k)).before
 
+
+/-- Dropping the reconstruction equation would accept arbitrary programs
+whose two projections happen to form a sequent. -/
+theorem unpack (z : Completion) : Flat.Exchange.meaning z ↔
+    z = concrete.push (comp concrete.hd z) (comp concrete.tl z) ∧
+      seq (comp concrete.hd z) (comp concrete.tl z) := by
+  rw [← packed_iff]
+  constructor
+  · rintro ⟨p,q,rfl,i⟩
+    change _ = concrete.push (concrete.dot concrete.hd _) (concrete.dot concrete.tl _) ∧
+      seq (concrete.dot concrete.hd _) (concrete.dot concrete.tl _)
+    rw [concrete.hd_push,concrete.tl_push]
+    exact ⟨rfl,i⟩
+  exact fun ⟨h,i⟩ => ⟨_,_,h,i⟩
+
+theorem extended (p q : Completion) : Z2PROOF (concrete.push p q) ↔ Z2SEQ p q :=
+  ⟨z2_seq_of_push,z2_push_of_seq⟩
+
+/-- The only joins with a third variable use two positive sequents or
+test both target formulas before substitution. -/
+theorem sparse (p q r : Completion) :
+    (Z2SEQ p q → Z2SEQ q r → Z2SEQ p r) ∧
+    (Z2SEQ p q → Z2SEQ p r → Z2SEQ p (concrete.push q r)) ∧
+    (Z2SEQ p q → Z2FORM (comp p r) → Z2FORM (comp q r) → Z2SEQ (comp p r) (comp q r)) :=
+  ⟨z2_seq_trans,z2_seq_pair,fun h _ _ => z2_seq_pull h⟩
+
+theorem guarded (p q r : Completion) :
+    seq p q ↔ seq p q ∧ Flat.Form (comp p r) ∧ Flat.Form (comp q r) :=
+  ⟨fun h => ⟨h,h.1.pull r,h.2.1.pull r⟩,And.left⟩
+
+theorem shortNeg {p : Completion} (h : Z2FORM p) :
+    Same (Flat.Semantic.neg p) (comp (value .inl) p) := by
+  have k := neg h
+  rw [Pomagma.CompletedWorkZ2.zneg_eq] at k
+  exact k
+
 end Hstar.Observation.Completion.Projection.Handoff

@@ -207,7 +207,7 @@ private theorem zdeny_eq (p : Completion) : app ZDENY p = Basis.concrete.all p :
 theorem zneg_apply (p : Completion) : app ZNEG p = app ZDENY (comp p ZTL) := by
   rw [ZNEG, Completion.comp_apply, cb_app_app]
 
-private theorem zneg_eq (p : Completion) :
+theorem zneg_eq (p : Completion) :
     app ZNEG p = Basis.concrete.all (comp p Basis.concrete.tl) := by
   rw [zneg_apply, zdeny_eq, ztl_eq]
 

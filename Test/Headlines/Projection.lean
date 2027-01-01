@@ -385,6 +385,73 @@ info: 'Hstar.Observation.Completion.Projection.Unified.tests_replay' depends on 
 /-! ## Hstar.Projection.Core -/
 
 /--
+info: @Hstar.Observation.Completion.Projection.Core.Typed.beta : ∀ {A : Type} {e : Hstar.Membership.Relations.Rel A} {k : ℕ}
+  {v : Fin k → A} {d : Fin k} {t : Hstar.Observation.Completion.Projection.Core.Typed.Tm (k + 1)} {x : Fin k} {y : A},
+  e (v x) (v d) →
+    Hstar.Observation.Completion.Projection.Core.Typed.Eval e v
+        ((Hstar.Observation.Completion.Projection.Core.Typed.Tm.lam d t).app x) y →
+      Hstar.Observation.Completion.Projection.Core.Typed.Eval e (fun i => Fin.cases (v x) v i) t y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Core.Typed.beta
+/--
+info: 'Hstar.Observation.Completion.Projection.Core.Typed.beta' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Core.Typed.beta
+/--
+info: Hstar.Observation.Completion.Projection.Core.Typed.replay : Hstar.Observation.Completion.Reflection.Work.Proves
+  Hstar.Observation.Completion.Projection.Unified.bundle
+  (Hstar.Observation.Completion.Reflection.Work.truth
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Key.term
+      (Hstar.Observation.Completion.Projection.Core.Typed.conclusion
+        Hstar.Observation.Completion.Projection.Core.Typed.reflexive
+        (Hstar.Observation.Completion.Projection.Core.Typed.Tm.lam 0
+          (Hstar.Observation.Completion.Projection.Core.Typed.Tm.var 0))
+        (Hstar.Observation.Completion.Projection.Core.Typed.Ty.pi 0 1 2))))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Core.Typed.replay
+/--
+info: 'Hstar.Observation.Completion.Projection.Core.Typed.replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Core.Typed.replay
+/--
+info: @Hstar.Observation.Completion.Projection.Core.Typed.sound : ∀ {A : Type} {e : Hstar.Membership.Relations.Rel A}
+  {ok : Hstar.Membership.Relations.Rel A → Prop} {k : ℕ} [Nonempty A],
+  Hstar.Membership.Relations.SelectionLaws e ok →
+    ∀ {Γ : Hstar.Membership.Formula k} {t : Hstar.Observation.Completion.Projection.Core.Typed.Tm k}
+      {a : Hstar.Observation.Completion.Projection.Core.Typed.Ty k}
+      (d : Hstar.Observation.Completion.Projection.Core.Typed.Typing Γ t a) (v : Fin k → A),
+      Hstar.Membership.Formula.trueAt e v Γ →
+        Hstar.Membership.Formula.trueAt e v (Hstar.Observation.Completion.Projection.Core.Typed.has t a)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Core.Typed.sound
+/--
+info: 'Hstar.Observation.Completion.Projection.Core.Typed.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Core.Typed.sound
+/--
+info: @Hstar.Observation.Completion.Projection.Core.Typed.transfer : ∀ {j : ℕ} {Γ : Hstar.Membership.Formula (1 + j)}
+  {t : Hstar.Observation.Completion.Projection.Core.Typed.Tm (1 + j)}
+  {a : Hstar.Observation.Completion.Projection.Core.Typed.Ty (1 + j)}
+  (d : Hstar.Observation.Completion.Projection.Core.Typed.Typing Γ t a),
+  Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.Projection.Unified.bundle
+    (Hstar.Observation.Completion.Reflection.Work.truth
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Key.term
+        (Hstar.Observation.Completion.Projection.Core.Typed.conclusion Γ t a)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Core.Typed.transfer
+/--
+info: 'Hstar.Observation.Completion.Projection.Core.Typed.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Core.Typed.transfer
+/--
 info: @Hstar.Observation.Completion.Projection.Core.applied : ∀ {n : Fin 9}
   {r : Hstar.Observation.Completion.Reflection.FirstOrder.Form 0}
   (d : Hstar.Observation.Completion.Projection.Core.Applied n r),
@@ -727,6 +794,32 @@ info: 'Hstar.Observation.Completion.Projection.Handoff.bounds' depends on axioms
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Handoff.bounds
 /--
+info: Hstar.Observation.Completion.Projection.Handoff.extended : ∀ (p q : Hstar.Observation.Completion),
+  Hstar.Pomagma.CompletedWorkZ2Ext.Z2PROOF (Hstar.Observation.Completion.Shallow.Basis.concrete.push p q) ↔
+    Hstar.Pomagma.CompletedWorkZ2Ext.Z2SEQ p q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Handoff.extended
+/--
+info: 'Hstar.Observation.Completion.Projection.Handoff.extended' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Handoff.extended
+/--
+info: Hstar.Observation.Completion.Projection.Handoff.guarded : ∀ (p q r : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Projection.Handoff.seq p q ↔
+    Hstar.Observation.Completion.Projection.Handoff.seq p q ∧
+      Hstar.Observation.Completion.Reflection.Flat.Form (p.comp r) ∧
+        Hstar.Observation.Completion.Reflection.Flat.Form (q.comp r)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Handoff.guarded
+/--
+info: 'Hstar.Observation.Completion.Projection.Handoff.guarded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Handoff.guarded
+/--
 info: @Hstar.Observation.Completion.Projection.Handoff.neg : ∀ {p : Hstar.Observation.Completion},
   Hstar.Pomagma.CompletedWorkZ2Ext.Z2FORM p →
     Hstar.Observation.Completion.Projection.Handoff.Same (Hstar.Pomagma.CompletedWorkZ2.ZNEG.app p)
@@ -753,6 +846,19 @@ info: 'Hstar.Observation.Completion.Projection.Handoff.replace' depends on axiom
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Handoff.replace
 /--
+info: @Hstar.Observation.Completion.Projection.Handoff.shortNeg : ∀ {p : Hstar.Observation.Completion},
+  Hstar.Pomagma.CompletedWorkZ2Ext.Z2FORM p →
+    Hstar.Observation.Completion.Projection.Handoff.Same (Hstar.Observation.Completion.Reflection.Flat.Semantic.neg p)
+      ((Hstar.Observation.Completion.DataTerms.value Hstar.Term.inl).comp p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Handoff.shortNeg
+/--
+info: 'Hstar.Observation.Completion.Projection.Handoff.shortNeg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Handoff.shortNeg
+/--
 info: Hstar.Observation.Completion.Projection.Handoff.sound : ∀ (σ : ℕ → Hstar.Observation.Completion),
   List.Forall (Hstar.Observation.Completion.Projection.Handoff.accepts σ)
     Hstar.Observation.Completion.Projection.Unified.draft
@@ -764,6 +870,43 @@ info: 'Hstar.Observation.Completion.Projection.Handoff.sound' depends on axioms:
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Handoff.sound
+/--
+info: Hstar.Observation.Completion.Projection.Handoff.sparse : ∀ (p q r : Hstar.Observation.Completion),
+  (Hstar.Pomagma.CompletedWorkZ2Ext.Z2SEQ p q →
+      Hstar.Pomagma.CompletedWorkZ2Ext.Z2SEQ q r → Hstar.Pomagma.CompletedWorkZ2Ext.Z2SEQ p r) ∧
+    (Hstar.Pomagma.CompletedWorkZ2Ext.Z2SEQ p q →
+        Hstar.Pomagma.CompletedWorkZ2Ext.Z2SEQ p r →
+          Hstar.Pomagma.CompletedWorkZ2Ext.Z2SEQ p (Hstar.Observation.Completion.Shallow.Basis.concrete.push q r)) ∧
+      (Hstar.Pomagma.CompletedWorkZ2Ext.Z2SEQ p q →
+        Hstar.Pomagma.CompletedWorkZ2Ext.Z2FORM (p.comp r) →
+          Hstar.Pomagma.CompletedWorkZ2Ext.Z2FORM (q.comp r) →
+            Hstar.Pomagma.CompletedWorkZ2Ext.Z2SEQ (p.comp r) (q.comp r))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Handoff.sparse
+/--
+info: 'Hstar.Observation.Completion.Projection.Handoff.sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Handoff.sparse
+/--
+info: Hstar.Observation.Completion.Projection.Handoff.unpack : ∀ (z : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Reflection.Flat.Exchange.meaning z ↔
+    z =
+        Hstar.Observation.Completion.Shallow.Basis.concrete.push
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.hd.comp z)
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.tl.comp z) ∧
+      Hstar.Observation.Completion.Projection.Handoff.seq
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.hd.comp z)
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.tl.comp z)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Handoff.unpack
+/--
+info: 'Hstar.Observation.Completion.Projection.Handoff.unpack' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Handoff.unpack
 /--
 info: Hstar.Observation.Completion.Projection.Handoff.zero : ∀ (f : Hstar.Observation.Completion),
   Hstar.Observation.Completion.Projection.Handoff.Same

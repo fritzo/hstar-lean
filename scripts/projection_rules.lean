@@ -32,14 +32,16 @@ def expr : E → String
     if b == Term.b then s!"COMP {expr g} {expr x}" else s!"APP APP {term b} {expr g} {expr x}"
   | .app f x => s!"APP {expr f} {expr x}"
 
-def lit : Literal → IO String
+def lit (guarded : Bool := false) : Literal → IO String
   | .eq x y => pure s!"EQUAL {expr x} {expr y}"
   | .le x y => pure s!"LESS {expr x} {expr y}"
   | .nle x y => pure s!"NLESS {expr x} {expr y}"
   | .valid x => pure s!"LVALID {expr x}"
   | .proof (.app (.app (.const .s) (.app (.app (.const b) (.const a)) p)) q) =>
     if b == Term.b && a == Term.pair then
-      if p == q then pure s!"LFORM {expr p}" else pure s!"LSEQ {expr p} {expr q}"
+      if p == q then pure s!"LFORM {expr p}"
+      else if guarded then pure s!"LFORM {expr p}, LFORM {expr q}, LSEQ {expr p} {expr q}"
+      else pure s!"LSEQ {expr p} {expr q}"
     else throw (IO.userError "unexpected sequent head")
   | .proof _ => throw (IO.userError "unrecognized sequent")
 
@@ -54,10 +56,17 @@ def line (i : Nat) (r : Clause) : IO String := do
   | 29 => return closedLaw state
   | 30 => return closedLaw swap
   | _ =>
-    let h ← r.premises.mapM lit
-    return (if h.isEmpty then "" else String.intercalate ", " h ++ " |- ") ++ (← lit r.conclusion)
+    let h ← r.premises.mapM (lit (i == 17 || i == 19))
+    return (if h.isEmpty then "" else String.intercalate ", " h ++ " |- ") ++ (← lit false r.conclusion)
 
-def main : IO Unit := do
+def main (args : List String) : IO Unit := do
+  if args == ["--definitions"] then
+    match TraceTest.machine with
+    | .app f x => IO.println s!"EQUAL MACHINE APP {term f} {term x}"
+    | _ => throw (IO.userError "expected an application")
+    IO.println s!"EQUAL LEVELS {term Handoff.levelsTerm}"
+    return
+  unless draft.length == 33 do throw (IO.userError "review changed rule positions")
   for (r,i) in draft.zipIdx 1 do
     IO.println s!"{i}. {← line i r}"
   IO.println "34. LSEQ COMP K APP APP S COMP PAIR x APP K BOT COMP INR x"
@@ -69,3 +78,10 @@ def main : IO Unit := do
   IO.println "39. NLESS LEVELS BOT"
   IO.println "40. NLESS TOP APP LEVELS x"
   IO.println "41. NLESS APP LEVELS x BOT"
+  IO.println "42. NLESS TOP MACHINE"
+  IO.println "43. NLESS MACHINE BOT"
+  IO.println "44. NLESS TOP APP MACHINE x"
+  IO.println "45. NLESS APP MACHINE x BOT"
+  IO.println "46. NLESS TOP APP APP MACHINE x y"
+  IO.println "47. NLESS APP APP MACHINE x y BOT"
+  IO.println "48. LESS APP MACHINE x APP MACHINE y |- LESS x y"
