@@ -15,6 +15,7 @@ import Hstar.Projection.Handoff
 import Hstar.Projection.Induction
 import Hstar.Projection.ListTransfer
 import Hstar.Projection.Logic
+import Hstar.Projection.MapProof
 import Hstar.Projection.Polynomial
 import Hstar.Projection.Programs
 import Hstar.Projection.Quotient
@@ -1540,6 +1541,61 @@ info: 'Hstar.Observation.Completion.Projection.Unified.valid_iff' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Unified.valid_iff
+
+/-! ## Hstar.Projection.MapProof -/
+
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Maps.checked : Hstar.Observation.Completion.Projection.CIC.Raw.Proved
+  Hstar.Observation.Completion.Projection.CIC.Maps.context Hstar.Observation.Completion.Projection.CIC.Maps.equation
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Maps.checked
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Maps.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Maps.checked
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Maps.derivation : Hstar.Observation.Completion.Projection.CIC.Derives
+  Hstar.Observation.Completion.Projection.CIC.Maps.context
+  (Hstar.Observation.Completion.Projection.CIC.Maps.goal
+    (Hstar.Observation.Completion.Projection.CIC.Maps.Side.twice [true] [false])
+    (Hstar.Observation.Completion.Projection.CIC.Maps.Side.once [true, false]))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Maps.derivation
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Maps.derivation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Maps.derivation
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Maps.replay : ∀ (f g : Hstar.Term),
+  Hstar.Observation.Completion.Projection.Arithmetic.Projects
+    Hstar.Observation.Completion.Projection.Representation.levels (Hstar.Observation.Completion.Projection.maps f g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Maps.replay
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Maps.replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Maps.replay
+/--
+info: Hstar.Observation.Completion.Projection.CIC.Maps.universal : Hstar.Observation.Completion.Reflection.Work.Proves
+  Hstar.Observation.Completion.Projection.Unified.bundle
+  (Hstar.Observation.Completion.Reflection.Work.truth
+    (Hstar.Observation.Completion.Projection.CIC.target Hstar.Observation.Completion.Projection.CIC.Maps.context
+      (Hstar.Observation.Completion.Projection.CIC.proves
+        Hstar.Observation.Completion.Projection.CIC.Maps.equation.emit)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.CIC.Maps.universal
+/--
+info: 'Hstar.Observation.Completion.Projection.CIC.Maps.universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.CIC.Maps.universal
 
 /-! ## Hstar.Projection.Polynomial -/
 
