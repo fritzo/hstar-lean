@@ -60,15 +60,24 @@ theorem realize (B : DataPrograms A) (c : A → Rel A) (m : A) :
 
 universe u
 
-theorem intended :
-    ∃ z, Witness concrete z ∧ Addresses z ∧
+theorem wellFoundedModel :
+    ∃ z, Witness concrete z ∧ Addresses z ∧ WellFounded (edge concrete z) ∧
       ∀ p, holds (edge concrete z) p ↔ holds (belongs Domain.mem.{u}) p := by
-  obtain ⟨e,c,h⟩ := Indexed.Selection.presentation.{u}
+  obtain ⟨e,c,wf,h⟩ := Indexed.Selection.wellFoundedPresentation.{u}
   obtain ⟨m,k⟩ := ((Indexed.Selection.iff ..).mp h.1).rows
   obtain ⟨z,f,r,j,a,l⟩ := realize (DataPrograms.iterates Shallow.Splits.identity) c m
   rw [k] at a
   have b := Indexed.Selection.transport f a l h
-  exact ⟨z,⟨j,fun _ i => b.1 _ (subset i)⟩,r,b.2⟩
+  refine ⟨z,⟨j,fun _ i => b.1 _ (subset i)⟩,r,?_,b.2⟩
+  apply (InvImage.wf f.symm wf).mono
+  intro x y i
+  exact (a (f.symm x) (f.symm y)).mp (by simpa using i)
+
+theorem intended :
+    ∃ z, Witness concrete z ∧ Addresses z ∧
+      ∀ p, holds (edge concrete z) p ↔ holds (belongs Domain.mem.{u}) p := by
+  obtain ⟨z,h,a,_,k⟩ := wellFoundedModel.{u}
+  exact ⟨z,h,a,k⟩
 
 theorem sound (b : Bool) : Work.Certified (theory b) := by
   obtain ⟨z,m,_⟩ := intended.{0}

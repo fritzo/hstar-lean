@@ -31,8 +31,9 @@ theorem transport {B : Type} {e : Rel A} {c : A → Rel A} {r : Rel B} {d : B �
     ((Rule.ofFormula_iff _ d _ p).symm.trans (m _)).trans
       ((Rule.ofFormula_iff ..).trans (g.2 p))⟩
 
-theorem presentation : ∃ (e : Rel ℕ) (c : ℕ → Rel ℕ), Good.{u} e c := by
-  obtain ⟨r,_,_,k⟩ := Domain.elementary.{u}
+theorem wellFoundedPresentation :
+    ∃ (e : Rel ℕ) (c : ℕ → Rel ℕ), WellFounded e ∧ Good.{u} e c := by
+  obtain ⟨r,wf,_,k⟩ := Domain.elementary.{u}
   have h : models r Rows.theory := fun p i => (k p).mpr (Rows.model p i)
   have u := (Rows.theory_iff r).mp h
   have l := u.universeOf
@@ -57,9 +58,14 @@ theorem presentation : ∃ (e : Rel ℕ) (c : ℕ → Rel ℕ), Good.{u} e c := 
     exact ⟨l.toBasis,l.limit,l.mix,Rows.selection u ((Rows.selectRule_iff _).mp
       ((k _).mpr Rows.model_select))⟩
   refine ⟨fun a b => belongs r (f.symm a) (f.symm b),
-    fun a b z => c (f.symm a) (f.symm b) (f.symm z),transport f ?_ ?_ g⟩
+    fun a b z => c (f.symm a) (f.symm b) (f.symm z),InvImage.wf (fun x => (f.symm x).val) wf,
+    transport f ?_ ?_ g⟩
   · simp
   simp
+
+theorem presentation : ∃ (e : Rel ℕ) (c : ℕ → Rel ℕ), Good.{u} e c := by
+  obtain ⟨e,c,_,h⟩ := wellFoundedPresentation.{u}
+  exact ⟨e,c,h⟩
 
 theorem intended :
     ∃ z, accepts concrete z (point concrete z) ∧ Addresses z ∧

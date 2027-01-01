@@ -12,6 +12,7 @@ import Hstar.Projection.Induction
 import Hstar.Projection.Logic
 import Hstar.Projection.Programs
 import Hstar.Projection.Replays
+import Hstar.Projection.Representation
 import Hstar.Projection.Streams
 import Hstar.Projection.Translation
 import Hstar.Projection.Validity
@@ -1345,6 +1346,88 @@ info: 'Hstar.Observation.Completion.Projection.mapComp' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.mapComp
+
+/-! ## Hstar.Projection.Representation -/
+
+/--
+info: @Hstar.Observation.Completion.Projection.Representation.Lists.realize : ∀ {z : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Witness
+      Hstar.Observation.Completion.Reflection.FirstOrder.concrete z →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Addresses z →
+      WellFounded
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Applying.edge
+            Hstar.Observation.Completion.Reflection.FirstOrder.concrete z) →
+        ∃ l,
+          Hstar.Observation.Completion.Projection.Representation.Lists.Link
+            Hstar.Observation.Completion.Reflection.FirstOrder.concrete z l
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Representation.Lists.realize
+/--
+info: 'Hstar.Observation.Completion.Projection.Representation.Lists.realize' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Representation.Lists.realize
+/--
+info: @Hstar.Observation.Completion.Projection.Representation.extends_levels : ∀ {A : Type}
+  (o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A),
+  Hstar.Observation.Completion.Projection.Representation.levels.true o →
+    Hstar.Observation.Completion.Projection.Unified.premise.true o
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Representation.extends_levels
+/--
+info: 'Hstar.Observation.Completion.Projection.Representation.extends_levels' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Representation.extends_levels
+/--
+info: Hstar.Observation.Completion.Projection.Representation.levels_true : Hstar.Observation.Completion.Projection.Representation.levels.true
+  Hstar.Observation.Completion.Reflection.FirstOrder.concrete
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Representation.levels_true
+/--
+info: 'Hstar.Observation.Completion.Projection.Representation.levels_true' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Representation.levels_true
+/--
+info: @Hstar.Observation.Completion.Projection.Representation.link_iff : ∀ {A : Type}
+  (o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A) (z : A),
+  Hstar.Observation.Completion.Reflection.FirstOrder.Form.holds o
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.single z)
+      Hstar.Observation.Completion.Projection.Representation.link ↔
+    ∃ d w, Hstar.Observation.Completion.Projection.Representation.Link o z d w
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Representation.link_iff
+/--
+info: 'Hstar.Observation.Completion.Projection.Representation.link_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Representation.link_iff
+/--
+info: Hstar.Observation.Completion.Projection.Representation.sound : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Projection.Representation.bundle
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Representation.sound
+/--
+info: 'Hstar.Observation.Completion.Projection.Representation.sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Representation.sound
 
 /-! ## Hstar.Projection.Streams -/
 
