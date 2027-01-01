@@ -3,7 +3,7 @@
 The power needed to **observe every true instance** of a principle
 can exceed the power needed to **translate every supplied proof**.
 A third question is how soon those proofs become discoverable in a
-growing [equivalence graph](ethos.md). We have a sharp example for
+growing [equivalence graph](extensional-atlas.md). We have a sharp example for
 the first question and an open research problem for the third.
 The [search boundary](search-boundary.md) treats arbitrary completed
 inputs and shows why even a completed comparison oracle has limits.

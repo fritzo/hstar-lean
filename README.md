@@ -89,8 +89,6 @@ Beyond the paper, checked Lean 4 results are organized into ten areas
   presentations use order and vanishing tests respectively for membership.
   The [working rule sets](doc/working-theory.md) include direct substitution,
   [signed bridges](doc/working-logic.md) and [checked replays](doc/working-replays.md).
-  See the [research goals](doc/ethos.md) for how proof translation and
-  theorem discovery fit together.
 - **[Dependent types and Lean folds](doc/dependent-research.md)** connect
   [three-valued tests](doc/guarded-substitution.md) to Scott closures on
   observations. A [dependent proof translation](doc/dependent-transfer.md)

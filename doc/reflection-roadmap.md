@@ -9,7 +9,7 @@ All other expressions are programs built from application, substitution
 `S`, constant formation `K` and join `J`. No new binary symbols are needed.
 The remaining design question is which presentation makes useful
 consequences easy to discover in a growing graph of program equalities.
-See [the goals of the project](ethos.md). For the annihilator candidates,
+For the annihilator candidates,
 start with the [working specification](working-theory.md). It includes
 the exact rule lists, signed extensions and concrete proof replays.
 

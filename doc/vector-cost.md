@@ -60,7 +60,7 @@ constant for each requested answer would change the question.
 The selected family uses classical choice. The result gives no
 exponential lower bound for an efficiently specified Lean operation.
 It also leaves open whether an oracle helps discover many short proofs
-in a growing [equivalence graph](ethos.md). A single stored class can
+in a growing [equivalence graph](extensional-atlas.md). A single stored class can
 admit many descriptions and a single lemma can cover many operations.
 
 ## A structured control

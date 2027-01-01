@@ -2,10 +2,6 @@
 
 ## Establish the target
 
-- For work on foundations, Lean translation or self-hosting, start with
-  `doc/ethos.md`. Keep it a one- or two-page overview. When goals, constraints
-  or prospects change, replace stale claims in place. Keep history in Git
-  and link to focused notes for technical details.
 - Read `README.md`, `doc/todo.md`, and target definitions; run
   `python3 scripts/module_index.py` to generate a local module index.
 - State the exact Lean target, hypotheses, and semantic scope. Distinguish
