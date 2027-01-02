@@ -1,9 +1,9 @@
-import Hstar.Projection.Handoff
+import Hstar.HOL.Transfer
 
 /-! Print the linked inventory in prefix order. The delta uses the existing
 five-tag vocabulary. Pass --local for conditional trace rules, --delta for
 only the additional rules, or --definitions for MACHINE. The --hol option
-selects the local layer of higher-order logic, omitting the level premise and bounds. -/
+selects higher-order logic with the shared zero-universe premise and its projections. -/
 
 open Hstar Hstar.Observation.Completion
 open Reflection Projection Schema Unified
@@ -107,30 +107,32 @@ example : [9,10,13,18,19].map (fun i => Representation.draft[i]?) =
 
 example : Representation.draft[21]? =
     some ⟨[],.proof (.const (Formal.push Flat.Spell.top Handoff.levelsTerm))⟩ := rfl
+example : HOL.draft[21]? =
+    some ⟨[],.proof (.const (Formal.push Flat.Spell.top HOL.modelTerm))⟩ := rfl
 example : Representation.draft[28]? = Schema.traces[0]? := rfl
 example : Representation.draft[29]?.map Clause.family = some sameState := rfl
 example : Representation.draft[30]?.map Clause.family = some changeOutput := rfl
 
-def line (direct : Bool) (i : Nat) (r : Clause) : IO String := do
+def line (model : String) (direct : Bool) (i : Nat) (r : Clause) : IO String := do
   match i with
   | 10 => return "Z2SEQ x y, Z2SEQ y z |- Z2SEQ x z"
   | 11 => return "Z2SEQ x y, Z2SEQ x z |- Z2SEQ x APP APP ZPUSH y z"
   | 14 => return "Z2SEQ x y, Z2FORM COMP x z, Z2FORM COMP y z |- Z2SEQ COMP x z COMP y z"
   | 19 => return splitKey "APP APP ZPRE x y" ++ " |- " ++ splitKey "APP APP ZPOST x y"
   | 20 => return "Z2FORM x |- " ++ splitKey "APP ZREQUEST x"
-  | 22 => return "Z2VALID LEVELS"
+  | 22 => return s!"Z2VALID {model}"
   | 29 => if !direct then return closedLaw state
   | _ => pure ()
   let h ← r.premises.mapM lit
   return (if h.isEmpty then "" else String.intercalate ", " h ++ " |- ") ++ (← lit r.conclusion)
 
-def rest := [
+def rest (model : String) := [
   "Z2SEQ APP APP ZEQ x APP K BOT COMP INR x",
   "Z2SEQ COMP INR x APP APP ZEQ x APP K BOT",
   "Z2FORM x |- Z2SEQ APP ZNEG x COMP INL x",
   "Z2FORM x |- Z2SEQ COMP INL x APP ZNEG x",
-  "NLESS TOP LEVELS", "NLESS LEVELS BOT",
-  "NLESS TOP APP LEVELS x", "NLESS APP LEVELS x BOT",
+  s!"NLESS TOP {model}", s!"NLESS {model} BOT",
+  s!"NLESS TOP APP {model} x", s!"NLESS APP {model} x BOT",
   "NLESS TOP MACHINE", "NLESS MACHINE BOT",
   "NLESS TOP APP MACHINE x", "NLESS APP MACHINE x BOT",
   "NLESS TOP APP APP MACHINE x y", "NLESS APP APP MACHINE x y BOT",
@@ -152,9 +154,11 @@ def main (args : List String) : IO Unit := do
     return
   unless args.all (["--local","--delta","--hol"].contains ·) do
     throw (IO.userError "expected --definitions or [--local] [--delta] [--hol]")
-  unless Representation.draft.length == 33 do throw (IO.userError "review changed rule positions")
+  let hol := args.contains "--hol"
+  let model := if hol then "HOLMODEL" else "LEVELS"
+  let clauses := if hol then HOL.draft else Representation.draft
+  unless clauses.length == 33 do throw (IO.userError "review changed rule positions")
   let emit (i : Nat) (s : String) : IO Unit := do
-    if args.contains "--hol" && (i == 22 || (38 ≤ i && i ≤ 41)) then return
     if args.contains "--delta" then
       if origin i == "delta" || origin i == "shortcut" then
         IO.println ""
@@ -168,6 +172,9 @@ def main (args : List String) : IO Unit := do
         | [_] => IO.println s
         | _ => throw (IO.userError "malformed rule")
     else IO.println s!"{i}. [{origin i}] {s}"
-  for (r,i) in Representation.draft.zipIdx 1 do
-    emit i (← line (args.contains "--local") i r)
-  for (s,i) in rest.zipIdx 34 do emit i s
+  for (r,i) in clauses.zipIdx 1 do
+    emit i (← line model (args.contains "--local") i r)
+  for (s,i) in (rest model).zipIdx 34 do emit i s
+  if hol then
+    emit 51 "Z2VALID COMP ZHD HOLMODEL"
+    emit 52 "Z2VALID COMP ZTL HOLMODEL"

@@ -126,8 +126,11 @@ def representationReport : IO Unit := do
   showForm "elementary" Arithmetic.elementary
   showForm "shared" Representation.linked
   showForm "linked" Representation.levels
-  let t := tally (TraceTest.machine :: names) [Reflection.FirstOrder.Key.term Representation.levels]
-  IO.println s!"levels-term machine {t.leaves}/{t.nodes.size}"
+  let showTerm (name : String) (p : Reflection.FirstOrder.Form 0) := do
+    let s := tally (TraceTest.machine :: names) [Reflection.FirstOrder.Key.term p]
+    IO.println s!"{name}-term machine {s.leaves}/{s.nodes.size}"
+  showTerm "shared" Representation.linked
+  showTerm "levels" Representation.levels
   let p := Representation.rootTwo
   showForm "internal-sqrt2" (Representation.Identity.assertion p.sentence)
   IO.println s!"compiled-sqrt2 {cost [p.query.project]}"

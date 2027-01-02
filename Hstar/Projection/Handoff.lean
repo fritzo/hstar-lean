@@ -92,12 +92,15 @@ theorem from_query (p : FirstOrder.Form 0) (h : (FirstOrder.Key.query p).True) :
 theorem named : Z2VALID (value levelsTerm) :=
   from_query Representation.levels ((FirstOrder.Key.valid _).mpr Representation.levels_true)
 
-theorem applied (x : Completion) : Separated (app (value levelsTerm) x) := by
+theorem valid_applied {p : Completion} (i : Z2VALID p) (x : Completion) : Separated (app p x) := by
   constructor
-  · exact fun h => z2_outer_nle_top named.1 (h.trans (app_mono le_rfl (le_embed_top _)))
+  · exact fun h => z2_outer_nle_top i.1 (h.trans (app_mono le_rfl (le_embed_top _)))
   intro h
-  exact z2_form_nstrict named.1 (le_antisymm ((app_mono le_rfl (embed_bot_le _)).trans h)
+  exact z2_form_nstrict i.1 (le_antisymm ((app_mono le_rfl (embed_bot_le _)).trans h)
     (embed_bot_le _))
+
+theorem applied (x : Completion) : Separated (app (value levelsTerm) x) :=
+  valid_applied named x
 
 theorem bounds : Separated (value levelsTerm) := (applied (value .k)).before
 

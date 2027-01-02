@@ -104,43 +104,86 @@ def accepts (a p x : M.A) := M.e x a ∧
   ((∃ y, M.e y a ∧ TrueAt M (M.app p y)) → TrueAt M (M.app p x))
 
 def pool (a p : M.A) := M.set (accepts M a p)
-def pick (a p : M.A) := M.app (selector M a) (pool M a p)
-def choice (a : M.A) := M.lam (arr M a M.prop) (pick M a)
+def Covers (c a : M.A) :=
+  ∀ {d}, (∀ x, M.e x d → M.e x a) → InhabitedSet M d → M.e (M.app c d) d
+
+def pickWith (c a p : M.A) := M.app c (pool M a p)
+def choiceWith (c a : M.A) := M.lam (arr M a M.prop) (pickWith M c a)
+
+def pick (a : M.A) := pickWith M (selector M a) a
+def choice (a : M.A) := choiceWith M (selector M a) a
 
 private def candidates : Test 3 :=
   (Exp.mem (.var 0) (.var 2)).conj
     ((Test.ex ((Exp.mem (.var 0) (.var 3)).conj
       (Exp.mem .nil (.app (.var 2) (.var 0))))).imp (Exp.mem .nil (.app (.var 1) (.var 0))))
 
-theorem pick_named (a : M.A) : M.ok (Graph (pick M a)) := by
+theorem pickWith_named (c a : M.A) : M.ok (Graph (pickWith M c a)) := by
   let u : Exp 3 := .app (.var 2) (candidates.collect.ren Fin.castSucc)
-  have h := u.named M (push a (push (selector M a) Fin.elim0))
+  have h := u.named M (push a (push c Fin.elim0))
   apply transport h
   intro p x
   simp only [u,Exp.app,Exp.aliasOf,Exp.ren,Test.collect_run]
   rfl
 
-theorem pick_spec {a : M.A} (h : InhabitedSet M a) (p : M.A) :
-    accepts M a p (pick M a p) := by
+theorem pool_mem (a p x : M.A) : M.e x (pool M a p) ↔ accepts M a p x := by
   have k : M.ok (fun x _ => accepts M a p x) := candidates.named M (push p (push a Fin.elim0))
-  have e := M.set_mem (M.cuts k (fun _ i => i.1))
-  apply (e _).mp
-  apply selects M (a := a) (fun x i => ((e x).mp i).1)
+  exact M.set_mem (M.cuts k (fun _ i => i.1)) x
+
+theorem pool_nonempty {a : M.A} (h : InhabitedSet M a) (p : M.A) : InhabitedSet M (pool M a p) := by
+  have e := pool_mem M a p
   by_cases j : ∃ y, M.e y a ∧ TrueAt M (M.app p y)
   · obtain ⟨x,i,t⟩ := j
     exact ⟨x,(e x).mpr ⟨i,fun _ => t⟩⟩
   obtain ⟨x,i⟩ := h
   exact ⟨x,(e x).mpr ⟨i,fun a => (j a).elim⟩⟩
 
+theorem pickWith_spec {c a : M.A} (cov : Covers M c a) (h : InhabitedSet M a) (p : M.A) :
+    accepts M a p (pickWith M c a p) := by
+  apply (pool_mem M a p _).mp
+  exact cov (fun x i => ((pool_mem M a p x).mp i).1) (pool_nonempty M h p)
+
+theorem choiceWith_mem {c a : M.A} (cov : Covers M c a) (h : InhabitedSet M a) :
+    M.e (choiceWith M c a) (arr M (arr M a M.prop) a) :=
+  lambda M (pickWith_named M c a) fun p _ => (pickWith_spec M cov h p).1
+
+theorem selectWith_ax {c a p x : M.A} (cov : Covers M c a) (j : M.e p (arr M a M.prop))
+    (i : M.e x a) (h : TrueAt M (M.app p x)) :
+    TrueAt M (M.app p (M.app (choiceWith M c a) p)) := by
+  rw [choiceWith,M.beta (pickWith_named M c a) j]
+  exact (pickWith_spec M cov ⟨x,i⟩ p).2 ⟨x,i,h⟩
+
+theorem pick_named (a : M.A) : M.ok (Graph (pick M a)) := pickWith_named M _ _
+
+theorem pick_spec {a : M.A} (h : InhabitedSet M a) (p : M.A) :
+    accepts M a p (pick M a p) := pickWith_spec M (selects M) h p
+
 theorem choice_mem {a : M.A} (h : InhabitedSet M a) :
-    M.e (choice M a) (arr M (arr M a M.prop) a) :=
-  lambda M (pick_named M a) fun p _ => (pick_spec M h p).1
+    M.e (choice M a) (arr M (arr M a M.prop) a) := choiceWith_mem M (selects M) h
 
 theorem select_ax {a p x : M.A} (j : M.e p (arr M a M.prop))
     (i : M.e x a) (h : TrueAt M (M.app p x)) :
-    TrueAt M (M.app p (M.app (choice M a) p)) := by
-  rw [choice,M.beta (pick_named M a) j]
-  exact (pick_spec M ⟨x,i⟩ p).2 ⟨x,i,h⟩
+    TrueAt M (M.app p (M.app (choice M a) p)) := selectWith_ax M (selects M) j i h
+
+/-- One internal graph agrees with the global choice at any finite family of types. -/
+theorem common (l : List M.A) : ∃ c, ∀ a ∈ l, InhabitedSet M a →
+    Covers M c a ∧ choiceWith M c a = choice M a := by
+  have bound : ∃ b, ∀ a ∈ l, ∀ x, M.e x a → M.e x b := by
+    induction l with
+    | nil => exact ⟨M.nil,by simp⟩
+    | cons a l ih =>
+      obtain ⟨b,h⟩ := ih
+      obtain ⟨u,j⟩ := M.zfc.union (M.pair a b)
+      refine ⟨u,fun d i x k => (j x).mpr ?_⟩
+      rcases List.mem_cons.mp i with rfl | i
+      · exact ⟨_,(M.pair_mem ..).mpr (.inl rfl),k⟩
+      exact ⟨_,(M.pair_mem ..).mpr (.inr rfl),h d i x k⟩
+  obtain ⟨b,h⟩ := bound
+  refine ⟨selector M b,fun a i j => ⟨fun k => selects M (fun x u => h a i x (k x u)),?_⟩⟩
+  apply congrArg (M.lam _)
+  funext p
+  have k (x) (u : M.e x (pool M a p)) := ((pool_mem M a p x).mp u).1
+  exact coherent M (fun x u => h a i x (k x u)) k (pool_nonempty M j p)
 
 theorem infinity : ∃ f, M.e f (arr M M.nat M.nat) ∧
     (∀ x, M.e x M.nat → ∀ y, M.e y M.nat → M.app f x = M.app f y → x = y) ∧
@@ -183,7 +226,7 @@ theorem typedef {a p x : M.A} (i : M.e x a) (h : TrueAt M (M.app p x)) :
     change M.app (choice M d) (test y) = z ↔ _
     have u : M.e (test y) (arr M d M.prop) :=
       lambda M (named y) (fun _ _ => M.proof_type _)
-    rw [choice,M.beta (pick_named M d) u]
+    rw [choice,choiceWith,M.beta (pickWith_named M _ d) u]
     rfl
   have into (y : M.A) : M.e (back y) d := (pick_spec M ne (test y)).1
   have fix (y : M.A) (j : M.e y d) : back y = y := by

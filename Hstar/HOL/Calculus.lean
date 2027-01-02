@@ -23,7 +23,18 @@ inductive Ty where
   deriving DecidableEq
 
 abbrev Context (n : ℕ) := Fin n → Ty
-abbrev Val (M : Model) := ℕ → M.A
+/-- Type substitution changes carriers and preserves the choice graphs. -/
+structure Val (M : Model) where
+  carrier : ℕ → M.A
+  graph : M.A → M.A
+  covers : ∀ a, Covers M (graph a) a
+
+def standard (M : Model) (σ : ℕ → M.A) : Val M := ⟨σ, Sets.selector M, fun _ => selects M⟩
+
+instance : CoeFun (Val M) (fun _ => ℕ → M.A) := ⟨Val.carrier⟩
+
+def Val.choice (ρ : Val M) (a : M.A) := choiceWith M (ρ.graph a) a
+
 def Good (ρ : Val M) := ∀ i, InhabitedSet M (ρ i)
 
 namespace Ty
@@ -48,9 +59,12 @@ theorem inhabited (a : Ty) {ρ : Val M} (h : Good ρ) : InhabitedSet M (a.denote
     obtain ⟨y,i⟩ := j
     exact ⟨_,lambda M (f := fun _ => y) (M.sets.point y) (fun _ _ => i)⟩
 
+def instantiate (σ : ℕ → Ty) (ρ : Val M) : Val M :=
+  ⟨fun i => (σ i).denote ρ,ρ.graph,ρ.covers⟩
+
 theorem denote_sub (a : Ty) (σ : ℕ → Ty) (ρ : Val M) :
-    (a.sub σ).denote ρ = a.denote (fun i => (σ i).denote ρ) := by
-  induction a <;> simp_all only [sub,denote]
+    (a.sub σ).denote ρ = a.denote (Ty.instantiate σ ρ) := by
+  induction a <;> simp_all only [sub,denote,instantiate]
 end Ty
 
 inductive Tm : ℕ → Type where
@@ -95,7 +109,7 @@ def run : {n : ℕ} → Tm n → Val M → Env M n → M.A
   | _, .app f x, ρ, v => M.app (f.run ρ v) (x.run ρ v)
   | _, .lam a t, ρ, v => M.lam (a.denote ρ) (fun x => t.run ρ (push x v))
   | _, .eq x y, ρ, v => M.proof (x.run ρ v = y.run ρ v)
-  | _, .select a, ρ, _ => Sets.choice M (a.denote ρ)
+  | _, .select a, ρ, _ => ρ.choice (a.denote ρ)
 
 theorem run_ren (t : Tm n) (r : Fin n → Fin m) (ρ : Val M) (v : Env M m) :
     (t.ren r).run ρ v = t.run ρ (v ∘ r) := by
@@ -137,8 +151,9 @@ theorem run_plug (t : Tm (n + 1)) (x : Tm n) (ρ : Val M) (v : Env M n) :
 
 /-- Distinct term slots remain distinct even when their types become equal. -/
 theorem run_types (t : Tm n) (σ : ℕ → Ty) (ρ : Val M) (v : Env M n) :
-    (t.types σ).run ρ v = t.run (fun i => (σ i).denote ρ) v := by
+    (t.types σ).run ρ v = t.run (Ty.instantiate σ ρ) v := by
   induction t <;> simp only [types,run,Ty.denote_sub, *]
+  rfl
 
 /-- Finite parameter slots stand for type carriers and choice graphs. -/
 inductive Slot where
@@ -148,7 +163,7 @@ inductive Slot where
 
 def Slot.read (ρ : Val M) : Slot → M.A
   | .carrier a => a.denote ρ
-  | .epsilon a => Sets.choice M (a.denote ρ)
+  | .epsilon a => ρ.choice (a.denote ρ)
 
 def slots : {n : ℕ} → Tm n → List Slot
   | _, .var _ => []
@@ -288,7 +303,7 @@ theorem mem (t : Typed Γ x a) (h : Good ρ) (g : Fits Γ ρ v) :
   | app _ _ i j => exact apply_mem M (i g) (j g)
   | lam _ i => exact lambda M (Tm.named ..) (fun _ j => i (g.more j))
   | eq => exact M.proof_type _
-  | select => exact choice_mem M (Ty.inhabited _ h)
+  | select => exact choiceWith_mem M (ρ.covers _) (Ty.inhabited _ h)
 
 end Typed
 
@@ -369,14 +384,14 @@ theorem holds_all (i : Typed (push a Γ) p .bool) (h : Good ρ) (g : Fits Γ ρ 
 theorem holds_some (i : Typed (push a Γ) p .bool) (h : Good ρ) (g : Fits Γ ρ v) :
     (someIn a p).Holds ρ v ↔ ∃ z, M.e z (a.denote ρ) ∧ p.Holds ρ (push z v) := by
   have j := (Typed.lam i).mem h g
-  have k := apply_mem M (choice_mem M (a.inhabited h)) j
+  have k := apply_mem M (choiceWith_mem M (ρ.covers _) (a.inhabited h)) j
   have beta {z} (l : M.e z (a.denote ρ)) :
       M.app ((lam a p).run ρ v) z = p.run ρ (push z v) := M.beta (p.named ρ v) l
-  change TrueAt M (M.app ((lam a p).run ρ v) (M.app (choice M (a.denote ρ)) ((lam a p).run ρ v))) ↔ _
+  change TrueAt M (M.app ((lam a p).run ρ v) (M.app (ρ.choice (a.denote ρ)) ((lam a p).run ρ v))) ↔ _
   refine ⟨fun e => ⟨_,k,?_⟩,?_⟩
-  · rwa [beta k] at e
+  · rwa [Val.choice,beta k] at e
   rintro ⟨z,l,e⟩
-  apply select_ax M j l
+  apply selectWith_ax M (ρ.covers _) j l
   rwa [beta l]
 
 theorem not_bot (ρ : Val M) (v : Env M n) : ¬ bot.Holds ρ v := by
@@ -487,7 +502,8 @@ def range (a : Ty) (p : Tm n) : Tm (n+2) :=
   .eq (.lam (a.sub shift) (.app (old p).wk (.var 0)))
     (.lam (a.sub shift) (.eq (.app (.var 2) (.app (.var 1) (.var 0))) (.var 0)))
 
-def expand (ρ : Val M) (d : M.A) : Val M := fun i => Nat.casesOn i d ρ
+def expand (ρ : Val M) (d : M.A) : Val M :=
+  ⟨fun i => Nat.casesOn i d ρ.carrier,ρ.graph,ρ.covers⟩
 
 theorem denote_shift (a : Ty) (ρ : Val M) (d : M.A) :
     (a.sub shift).denote (expand ρ d) = a.denote ρ := a.denote_sub ..
@@ -684,8 +700,8 @@ theorem Derives.valid (d : Derives Γ H p) (h : Good ρ) (g : Fits Γ ρ v)
     rwa [Tm.Holds,Tm.run_inst] at e
   | @instType n Γ H p L σ _ inc i =>
     rw [Tm.Holds,Tm.run_types]
-    apply i (show Good (fun j => (σ j).denote ρ) from fun j => (σ j).inhabited h)
-      (show Fits Γ (fun j => (σ j).denote ρ) v from fun j => by rw [← Ty.denote_sub]; exact g j)
+    apply i (show Good (Ty.instantiate σ ρ) from fun j => (σ j).inhabited h)
+      (show Fits Γ (Ty.instantiate σ ρ) v from fun j => by rw [← Ty.denote_sub]; exact g j)
     intro q l
     have e := k _ (inc (List.mem_map_of_mem (f := fun q => Tm.types q σ) l))
     rwa [Tm.Holds,Tm.run_types] at e
@@ -693,7 +709,7 @@ theorem Derives.valid (d : Derives Γ H p) (h : Good ρ) (g : Fits Γ ρ v)
     apply (Tm.holds_eq ..).mpr
     simp only [Tm.run,Tm.run_wk]
     exact ((arr_mem ..).mp (t.mem h g)).1.symm
-  | selectAx t u _ i => exact select_ax M (t.mem h g) (u.mem h g) (i h g k)
+  | selectAx t u _ i => exact selectWith_ax M (ρ.covers _) (t.mem h g) (u.mem h g) (i h g k)
   | infinityAx => exact Tm.holds_infinity h g
   | @define n Γ H t a q j _ _ i =>
     have e := i h (g.more (j.mem h g)) ((k.wk _).add
@@ -786,7 +802,7 @@ theorem Derives.formula (d : Derives Γ H p) (r : Fin n → Fin m) (c : Tm.Slot 
 theorem consistent : ¬ Derives Fin.elim0 [] (.bot : Tm 0) := by
   intro d
   obtain ⟨_,z,i,_⟩ := (linked_iff concrete).mp linked_true
-  let θ : Val (model i) := fun _ => (model i).prop
+  let θ : Val (model i) := standard _ (fun _ => (model i).prop)
   have h : Good θ := fun _ => ⟨_,(model i).proof_type True⟩
   exact Tm.not_bot θ Fin.elim0 (d.callable i h (fun j => j.elim0) (by intro p e; cases e))
 

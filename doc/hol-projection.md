@@ -1,8 +1,11 @@
 # Higher-order logic in callable sets
 
-The higher-order logic (HOL) source calculus is sound in the shared
-callable set model without nested universes. Its computational layer shares the Lean
-projection's arithmetic, lists and finite trace rules. Two selectors
+Every derivation in the higher-order logic (HOL) calculus transfers
+to a Horn deduction of validity in the 33-clause bundle. The proof uses
+the shared callable set model without nested universes. The translated
+falsehood fails in the observational completion. The computational layer
+shares the Lean projection's arithmetic, lists and finite trace rules.
+Two selectors
 suffice for Boolean extensionality. The diagonal of a product supplies a
 computable type definition. Both examples have local proofs without
 any set-theoretic assumption.
@@ -88,13 +91,49 @@ and a witness `x` with `P x`. It uses the type definition to prove that
 there is a self-map `f` for which `P` equals the predicate `f y = y`
 on arguments `y`.
 
-**Transfer boundary.** `Tm.emit` compiles a term into a membership
-expression. `Derives.formula` proves the resulting formula true when
-the term environment satisfies its context and assumptions and each
-referenced slot denotes its specified carrier or choice graph. Closing
-these parameters in a target sentence and deriving target validity for
-arbitrary source proofs remain open. The local computational replays
-below are independent of this compilation step.
+## From a sequent to a closed validity claim
+
+[Transfer](../Hstar/HOL/Transfer.lean) associates a finite program
+`target Γ H p` to each sequent, independently of its proof.
+`Derives.transfer` takes a derivation of that sequent to
+`Proves bundle (truth (target Γ H p))`. Here `Proves` is Horn
+derivability and `truth` requests validity. `Derives.inherited`
+gives the same deduction in the eight-level bundle.
+
+1. **Bind the parameters.** `Tm.emit` compiles a term into a membership
+   expression. `Closing.params` gathers the distinct type variables of
+   the context, hypotheses and conclusion. `statement` universally binds
+   their carriers, the term variables and one choice graph. The guards
+   require nonempty carriers, well-typed arguments and a graph that
+   selects from every nonempty subset of each type used for choice.
+   The hypotheses and conclusion share these bindings.
+2. **Interpret choice.** A valuation `Val` assigns carriers and selects
+   graphs by carrier. `Closing.valuation` uses the bound graph wherever
+   it covers the carrier and the model selector elsewhere. The latter
+   case can occur inside a proof at types absent from its conclusion.
+   Type substitution preserves this policy. In particular coincident
+   carriers always use the same operator. `Derives.closed` discharges
+   the slot conditions of `Derives.formula` at every guarded assignment.
+3. **Check the guards.** `Sets.common` bounds the finite family of
+   carriers by their union and restricts the global selector to its
+   power set. This internal graph agrees with the original choice
+   operator on each inhabited carrier. Consequently `recover` takes
+   truth of the closed sentence back to truth under every original
+   valuation satisfying the assumptions. This rules out vacuity even
+   for open sequents containing choice.
+4. **Derive validity.** `introduce` uses first-order completeness with
+   the linked premise. The translated assertion requires a callable
+   set witness and the closed sentence in every such witness.
+   `Derives.binary` proves semantic entailment from the model in the
+   five-tag interpretation. `invalid` and `underivable` check the
+   translation of the closed HOL falsehood itself.
+
+`Examples.choice_transfer`, `Examples.fixed_transfer` and
+`Examples.infinity_transfer` cover choice at a function type, a
+polymorphic type definition under a hypothesis, and infinity.
+The theorem gives forward transfer. The converse check concerns
+semantic truth only. Connecting the resulting membership formulas
+to the short computational examples below remains separate work.
 
 ## What can be exported
 
@@ -157,16 +196,38 @@ from formula `p` to formula `q` in the second-order arithmetic layer.
 | Derived, two program variables | Given `f K = g K` and `f F = g F`, equate the two tables | `boolExt` uses pair congruence |
 | Derived, two program variables | Given `r ∘ s = I`, compose the equation under `s` and `r` | `projectTwice` equates the squared projection to the projection |
 
-The [printer](../scripts/projection_rules.lean) selects the computational
-layer with `--hol`. Relative to the five-tag theory its delta has one
-application congruence shortcut, three trace rows, eight separation
-bounds and one order reflection rule. The only named constant added
-is `MACHINE`, the finite trace recorder. There are no new relations.
-The eight bounds exclude equality with either order extreme through
-three arguments by non-order tests. The two state-change presentations
-are alternatives. The [trace audit](lean-projection-handoff.md) describes
-the difference. The Lean delta adds just validity and four separation
-bounds for `LEVELS`, the named eight-level assertion.
+The [printer](../scripts/projection_rules.lean) emits 20 additional
+rows with `--hol --delta`. There are two named constants and no new
+relations. A nullary is a constant with no arguments. `NLESS x y`
+means that `x` is not below `y` in the observational order.
+
+| Rows in the numbered inventory | Meaning | Count |
+| --- | --- | ---: |
+| 13, 29–31, 42–50 | Application congruence shortcut, three trace laws, eight bounds and order reflection for the trace recorder `MACHINE` | 13 |
+| 22, 38–41 | Validity and both extreme exclusions before and after one application of `HOLMODEL` | 5 |
+| 51–52 | Validity of the arithmetic and callable set projections of `HOLMODEL` | 2 |
+
+The [trace audit](lean-projection-handoff.md) compares the two
+state-change presentations. The standalone Lean inventory uses
+`LEVELS` for the eight-level assertion. To extend the HOL inventory,
+only its validity and four bounds are additional.
+
+**Model elimination.** The spelling `HOLMODEL` uses only capital letters
+so the name parses as a constant. Its checked definition `modelTerm`
+packs the unchanged shared premise. The printer omits the expansion.
+`named`, `bounds` and `applied` justify its five basic facts.
+`projectionProofs` derives validity of both components in the same
+33 clauses and `projections` checks their printed readings. In
+`COMP ZHD HOLMODEL` and `COMP ZTL HOLMODEL`, `COMP` denotes composition.
+These closed facts expose both conjuncts without a new conditional
+rule. They leave the conjuncts opaque. The printed facts alone do
+not implement arbitrary reasoning inside the model.
+
+For any formula `q`, `eliminate` equates `Z2SEQ HOLMODEL q` with
+`Z2VALID q`. For arbitrary programs `x` and `y`, `exportEq` reduces
+entailment of their equality formula to actual equality. Both follow
+from the existing entailment and validity rules, so the printer adds
+no duplicate one- or two-variable rule.
 
 ## What the global proofs use
 
@@ -186,10 +247,7 @@ The two checked lists differ at the closed premise.
 
 `sum_replay` and `irrational_replay` use membership descent and export
 the compact guarded equations. `list_replay` uses local trace induction.
-These are target proofs. General proof transfer and local elimination
-rules for a named HOL model remain separate work. The local
-printer omits the global assumption, so its output alone carries no
-claim of arithmetic completeness.
+These are target proofs independent of `Derives.transfer`.
 
 ## Measurements and checks
 
@@ -211,17 +269,18 @@ open conversion once. A dash means no explicit step count.
 
 The addition step count uses its local trace proof. The membership proofs
 use first-order completeness. These measurements give no bound on
-saturation time. The packed shared premise uses 1,721 distinct applications
-and the eight-level version uses 1,889. The [arithmetic measurements](lean-projection-arithmetic.md)
-include the unwrapped formula and the [program costs](lean-projection-handoff.md)
-compare the earlier arithmetic programs.
+saturation time. With the recorder named, the shared formula
+(`shared-term`) has 1,714 distinct applications and its query from
+truth (`shared`) has 1,721. The corresponding eight-level counts
+are 1,882 and 1,889. The [arithmetic measurements](lean-projection-arithmetic.md)
+and [program costs](lean-projection-handoff.md) compare the earlier programs.
 
 Run the following from the repository root. Set `weights` to the base
 grammar file. For simplified costs, pass a second term table with the
 same labels after simplification.
 
 ```sh
-lake build Hstar.HOL.Calculus Hstar.HOL.Retraction Hstar.Projection.Streams Hstar.Projection.Casts
+lake build Hstar.HOL.Transfer Hstar.HOL.Retraction Hstar.Projection.Streams Hstar.Projection.Casts
 lake env leanchecker --verbose Hstar.HOL Hstar.Projection
 lake test
 lake env lean --run scripts/projection_rules.lean --hol
