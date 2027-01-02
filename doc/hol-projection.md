@@ -314,6 +314,70 @@ entailment of their equality formula to actual equality. Both follow
 from the existing entailment and validity rules, so the printer adds
 no duplicate one- or two-variable rule.
 
+## Verification and benchmark handoff
+
+[CompletedHOL](../Hstar/Pomagma/CompletedHOL.lean) proves every printed
+row over arbitrary completed elements. Import `Hstar.Pomagma.CompletedHOL`
+and interpret the names `MACHINE` and `HOLMODEL` by the constants of the
+same name in that namespace. The module also exports `LEVELS` and
+`levels_valid` for the separate eight-universe extension.
+
+After introducing the program variables, `verifyHOLFact` closes the
+unconditional goals. For a conditional row, introduce the premise and
+use `verifyHOLImpl`. Both match with reducible transparency so lookup
+leaves the large model folded. The spellings use `APP f x = f x`,
+`COMP f g x = f (g x)`, `TRAN f g x = f x g` and `SUBS f g x = f x (g x)`.
+The verification run checked 45 generated obligations under a limit of
+20,000 heartbeats per rule, counting common rows in both variants.
+It included the one definition and the eight optional unary facts.
+
+| Output | Use |
+| --- | --- |
+| `hol-closed.theory` | 18 rows with `state_closed`, a sequent using three environment projections |
+| `hol-local.theory` | 18 rows with `state_local`, a two-variable conditional equation |
+| `hol-definitions.theory` | `machine_def` in the shared vocabulary |
+| `hol-unary.theory` | Eight optional facts on the two constants and their applications |
+| `panel.tsv` | Tab-separated prefix terms for ten programs and seven projected goals |
+
+Choose one 18-row file and include the definition in both experiments.
+The other 17 rows coincide, including `state_self` and `output`.
+Keep the unary supplement the same on both sides for a comparison
+of the state rules. No separate observer constant is required.
+
+**Unary facts.** `DETERMINISTIC f` means that a program without join or
+`TOP` bounds `f` from above. `STRICT f` means `f BOT = BOT`, and
+`NSTRICT f` is its negation. The table gives the exact strictness
+boundary. The determinism column gives sufficient hypotheses.
+
+| Program | Determinism | Strictness |
+| --- | --- | --- |
+| `MACHINE` | Unconditional | Non-strict |
+| `MACHINE d`, `MACHINE d f` | All supplied arguments deterministic | Non-strict |
+| `MACHINE d f x` | All supplied arguments deterministic | Strict |
+| `HOLMODEL` | Unconditional | Non-strict |
+| `HOLMODEL x` | Unconditional by `model_constant` | Strict |
+
+The base application rule already propagates determinism.
+`transition_counterexample` and `recorder_counterexample` refute
+unconditional propagation with `TOP` in the respective slots.
+`trace_strict` follows from the pair selector law and stays out of
+the supplement because it has three variables. A closed formula
+ignores its environment even beneath quantifiers. This gives
+`model_det` for arbitrary inputs, and the outer conjunction gives
+`model_strict`.
+
+**Panel.** The columns `skja`, `z2` and `hol` use the base combinators
+with retractions, the second-order formula vocabulary and the HOL
+extension respectively. The latter two abbreviate projections,
+pointwise pairing and equality. Only the last column names the
+recorder. `diag` and `fst` are the diagonal representation and its
+left inverse. `pick` is singleton selection, and `functional` passes
+its table to an observer. The list and stream programs `mapList`
+and `botMap` map the left injection. The composition goal uses the
+left and right injections in sequence. The seven formula rows are
+`bool-ext`, `cancel`, `choice`, `higher`, `lists`, `sums` and `sqrt2`.
+All 51 terms were checked against their original completed denotations.
+
 ## What the global proofs use
 
 The [shared premise](../Hstar/Projection/Representation.lean)
@@ -368,13 +432,15 @@ grammar file. For simplified costs, pass a second term table with the
 same labels after simplification.
 
 ```sh
-lake build Hstar.HOL.Coherence Hstar.Projection.Streams Hstar.Projection.Casts
-lake env leanchecker --verbose Hstar.HOL Hstar.Projection
+lake build Hstar.Pomagma.CompletedHOL Hstar.HOL.Coherence Hstar.Projection.Streams Hstar.Projection.Casts
+lake env leanchecker --verbose Hstar.Pomagma.CompletedHOL Hstar.HOL Hstar.Projection
 lake test
 lake env lean --run scripts/projection_rules.lean --hol
-lake env lean --run scripts/projection_rules.lean --definitions
-lake env lean --run scripts/projection_rules.lean --hol --delta
-lake env lean --run scripts/projection_rules.lean --hol --delta --local
+lake env lean --run scripts/projection_rules.lean --definitions > hol-definitions.theory
+lake env lean --run scripts/projection_rules.lean --hol --delta > hol-closed.theory
+lake env lean --run scripts/projection_rules.lean --hol --delta --local > hol-local.theory
+lake env lean --run scripts/projection_rules.lean --hol --unary > hol-unary.theory
+lake env lean --run scripts/projection_sizes.lean --panel > panel.tsv
 lake env lean --run scripts/projection_sizes.lean
 lake env lean --run scripts/projection_sizes.lean --terms > terms.tsv
 python3 scripts/projection_costs.py "$weights" terms.tsv --breakdown bool-ext cancel choice higher lists sums sqrt2

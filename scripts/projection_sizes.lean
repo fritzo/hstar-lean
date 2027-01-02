@@ -8,7 +8,7 @@ import Hstar.Projection.Polynomial
 import Std.Data.HashMap
 
 /-! Measure exact application sharing before equational merging.
-Run with `lake env lean --run scripts/projection_sizes.lean`. -/
+Run with `lake env lean --run scripts/projection_sizes.lean`. Use --panel for the HOL comparison. -/
 
 open Hstar Hstar.Observation.Completion
 open Reflection.Work Projection
@@ -183,22 +183,37 @@ def mordell : Representation.Identity :=
   let z : Representation.Poly := .succ (.succ (.succ (.succ .y)))
   ⟨false,.succ (.succ (.square .x)),.mul (.square z) z⟩
 
-/-- Spell terms without charging a new constant for the observation machine. -/
-def spell : Term → String
+/-- Fold only exact subtrees. The two logical abbreviations are saturated. -/
+def spellWith (keys : List (Term × String)) (logical : Bool) : Term → String
   | .k => "K"
   | .s => "S"
   | .j => "J"
   | .app f x =>
-    match alphabet.lookup (f.app x) with
+    match keys.lookup (f.app x) with
     | some a => a
     | none =>
-      let fallback := s!"APP {spell f} {spell x}"
+      let arg := spellWith keys logical x
+      let fallback := fun () => s!"APP {spellWith keys logical f} {arg}"
       match f with
       | .app b g =>
         let op := if b == Term.b then "COMP" else if b == Term.s then "SUBS"
           else if b == Term.c then "TRAN" else if b == Term.j then "JOIN" else ""
-        if !op.isEmpty then s!"{op} {spell g} {spell x}" else fallback
-      | _ => fallback
+        let raw := fun () =>
+          if op.isEmpty then fallback () else s!"{op} {spellWith keys logical g} {arg}"
+        if !logical then raw () else
+          match g, x with
+          | .k, .app (.app _ (.app _ a)) c =>
+            if f.app x == Reflection.Flat.Spell.atom a c then
+              s!"APP APP ZEQ {spellWith keys logical a} {spellWith keys logical c}"
+            else raw ()
+          | .app _ a, _ =>
+            if f.app x == Reflection.Formal.push a x then
+              s!"APP APP ZPUSH {spellWith keys logical a} {arg}"
+            else raw ()
+          | _, _ => raw ()
+      | _ => fallback ()
+
+def spell := spellWith alphabet false
 
 /-- Restore the previous fold spelling for a paired comparison. -/
 def restore (f x : Term) :=
@@ -234,9 +249,23 @@ def printTerms : IO Unit := do
     IO.println s!"{label}\t{spell t}"
     if t != previous t then IO.println s!"{label}-old\t{spell (previous t)}"
 
+/-- One row per program or validity goal, in three nested vocabularies. -/
+def printPanel : IO Unit := do
+  let z2 := [(Reflection.Formal.first,"ZHD"),(Reflection.Formal.second,"ZTL")] ++ alphabet
+  let hol := (TraceTest.machine,"MACHINE") :: z2
+  let programs := [("table",HOL.table),("diag",HOL.diag),("fst",HOL.fst),
+    ("pick",HOL.Tests.pick),("functional",HOL.Tests.output .functional .single),
+    ("add",addition),("mul",Compact.product),("sameNat",Compact.same),
+    ("mapList",mapList .inl),("botMap",Streams.botMap .inl)]
+  let goals := ["bool-ext","cancel","sums","lists","choice","sqrt2","higher"]
+  IO.println "name\tskja\tz2\thol"
+  for (label,t) in programs ++ benchmarks.filter (fun b => goals.contains b.1) do
+    IO.println s!"{label}\t{spell t}\t{spellWith z2 true t}\t{spellWith hol true t}"
+
 def main (args : List String) : IO Unit := do
+  if args == ["--panel"] then return ← printPanel
   if args == ["--terms"] then return ← printTerms
-  unless args.isEmpty do throw (IO.userError "expected --terms or no arguments")
+  unless args.isEmpty do throw (IO.userError "expected --panel, --terms or no arguments")
   IO.println s!"rules {theory.length}"
   IO.println "goal steps named-leaves apps extra expanded-leaves apps extra"
   let f := Term.inl

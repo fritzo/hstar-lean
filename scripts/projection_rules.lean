@@ -3,7 +3,8 @@ import Hstar.HOL.Transfer
 /-! Print the linked inventory in prefix order. The delta uses the existing
 five-tag vocabulary. Pass --local for conditional trace rules, --delta for
 only the additional rules, or --definitions for MACHINE. The --hol option
-selects higher-order logic with the shared zero-universe premise. -/
+selects higher-order logic with the shared zero-universe premise.
+Use --hol --unary separately for the optional arity facts. -/
 
 open Hstar Hstar.Observation.Completion
 open Reflection Projection Schema Unified
@@ -148,12 +149,18 @@ def origin (i : Nat) : String :=
   else "shared"
 
 def main (args : List String) : IO Unit := do
+  if args == ["--hol","--unary"] then
+    for fact in ["DETERMINISTIC MACHINE", "DETERMINISTIC HOLMODEL",
+        "DETERMINISTIC APP HOLMODEL x", "NSTRICT MACHINE", "NSTRICT APP MACHINE x",
+        "NSTRICT APP APP MACHINE x y", "NSTRICT HOLMODEL", "STRICT APP HOLMODEL x"] do
+      IO.println fact
+    return
   if args == ["--definitions"] then
     let .app f x := TraceTest.machine | throw (IO.userError "expected an application")
     IO.println s!"EQUAL MACHINE {((term f).apply (term x)).text}"
     return
   unless args.all (["--local","--delta","--hol"].contains ·) do
-    throw (IO.userError "expected --definitions or [--local] [--delta] [--hol]")
+    throw (IO.userError "expected --definitions, --hol --unary or [--local] [--delta] [--hol]")
   let hol := args.contains "--hol"
   let model := if hol then "HOLMODEL" else "LEVELS"
   let clauses := if hol then HOL.draft else Representation.draft
