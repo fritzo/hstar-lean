@@ -107,7 +107,7 @@ def model (h : Witness o z) : Model := ⟨_,_,_,h.selection⟩
 theorem sameNat (h : Witness o z) (r : Link o z d w) : (model h).nat = w :=
   Identity.same_least (model h).zfc (model h).numbers r.least
 
-theorem decodes (h : Witness o z) (r : Link o z d (model h).nat) (l : Arithmetic.Laws o)
+theorem decodes (h : Witness o z) (r : Link o z d (model h).nat)
     (p : Poly) {a b : Exp n} {v : Env (model h) n}
     (i : (model h).e (a.run _ v) (model h).nat) (j : (model h).e (b.run _ v) (model h).nat) :
     let t := (Exp.poly a b p).run _ v
@@ -124,7 +124,7 @@ theorem decodes (h : Witness o z) (r : Link o z d (model h).nat) (l : Arithmetic
   | twice p u =>
     obtain ⟨t,g⟩ := M.add_ok u.1 u.1
     exact ⟨t,by
-      rw [Poly.eval,u.2,(l.one (r.number _ u.1)).2.2.1]
+      rw [Poly.eval,u.2]
       exact (r.plus _ u.1 _ u.1 _ t).mp g⟩
   | square p u =>
     obtain ⟨t,g⟩ := M.mul_ok u.1 u.1
@@ -159,8 +159,8 @@ theorem arithmetic (p : Identity) (proof : Derives numeric (proves (formula p)))
   let env := push b (push a v)
   have context : numeric.Good M env := ⟨⟨k,u⟩,t⟩
   have q := valid proof M env context
-  have m := decodes h r l p.lhs (a := .var 1) (b := .var 0) (v := env) u t
-  have n := decodes h r l p.rhs (a := .var 1) (b := .var 0) (v := env) u t
+  have m := decodes h r p.lhs (a := .var 1) (b := .var 0) (v := env) u t
+  have n := decodes h r p.rhs (a := .var 1) (b := .var 0) (v := env) u t
   change ¬p.bad o (decode o d ((Exp.var 1).run M env)) (decode o d ((Exp.var 0).run M env))
   unfold Identity.bad
   rw [m.2,n.2]

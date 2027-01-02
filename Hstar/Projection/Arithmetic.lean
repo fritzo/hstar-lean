@@ -2,6 +2,7 @@ module
 
 public import Hstar.Projection.Descent
 public import Hstar.Oracle.FirstOrderRequest
+import Hstar.Oracle.CompletedOrder
 
 /-! # Program arithmetic on the observable number domain
 
@@ -119,9 +120,9 @@ theorem val_iff (o : Ops A) (v : Fin k → A) (x : Exp k) :
 def zero (o : Ops A) := o.const .k
 def succ (o : Ops A) := o.ap (o.const .inr)
 def add (o : Ops A) (x : A) := o.ap (o.ap (o.const addition) x)
-def mul (o : Ops A) (x : A) := o.ap (o.ap (o.const multiply) x)
-def twice (o : Ops A) := mul o (succ o (succ o (zero o)))
-def test (o : Ops A) (x : A) := o.ap (o.ap (o.const sameNat) x)
+def mul (o : Ops A) (x : A) := o.ap (o.ap (o.const Compact.product) x)
+def twice (o : Ops A) (x : A) := add o x x
+def test (o : Ops A) (x : A) := o.ap (o.ap (o.const Compact.same) x)
 def no (o : Ops A) := o.ap (o.const .k) (o.const .identity)
 def watch (o : Ops A) (f : A) :=
   o.ap (o.const numbers) (o.ap (o.ap (o.const .b) (o.const numbers)) f)
@@ -140,6 +141,7 @@ def actions : Form 0 :=
     (c .b ◇ v 2 ◇ v 1 ◇ v 0) ≐ (v 2 ◇ (v 1 ◇ v 0)) &&&ₚ
     (c .c ◇ v 2 ◇ v 1 ◇ v 0) ≐ (v 2 ◇ v 0 ◇ v 1) &&&ₚ
     (c .s ◇ v 2 ◇ v 1 ◇ v 0) ≐ (v 2 ◇ v 0 ◇ (v 1 ◇ v 0))))) &&&ₚ
+  .all (.all ((c .w ◇ v 1 ◇ v 0) ≐ (v 1 ◇ v 0 ◇ v 0))) &&&ₚ
   .all (.all (.iff (watch (b 2) (v 1) ≐ watch (b 2) (v 0))
     (each (each ((v 3 ◇ v 1 ◇ v 0) ≐ (v 2 ◇ v 1 ◇ v 0))))))
 
@@ -149,17 +151,18 @@ structure Actions (o : Ops A) : Prop where
   blue : ∀ f g x, o.ap (o.ap (o.ap (o.const .b) f) g) x = o.ap f (o.ap g x)
   flip : ∀ f x y, o.ap (o.ap (o.ap (o.const .c) f) x) y = o.ap (o.ap f y) x
   subst : ∀ f g x, o.ap (o.ap (o.ap (o.const .s) f) g) x = o.ap (o.ap f x) (o.ap g x)
+  copy : ∀ f x, o.ap (o.ap (o.const .w) f) x = o.ap (o.ap f x) x
   exact : ∀ f g, watch o f = watch o g ↔
     ∀ x, Number o x → ∀ y, Number o y → o.ap (o.ap f x) y = o.ap (o.ap g x) y
 
 theorem actions_iff (o : Ops A) : actions.true o ↔ Actions o := by
   simp only [actions,Form.true,Form.holds,Form.holds_iff,each_iff,Exp.run]
-  exact ⟨fun ⟨i,k,j,h⟩ => ⟨i,k,fun f g x => (j f g x).1,fun f g x => (j f g x).2.1,
-    fun f g x => (j f g x).2.2,h⟩,fun a => ⟨a.ident,a.const,
-      fun f g x => ⟨a.blue f g x,a.flip f g x,a.subst f g x⟩,a.exact⟩⟩
+  exact ⟨fun ⟨i,k,j,w,h⟩ => ⟨i,k,fun f g x => (j f g x).1,fun f g x => (j f g x).2.1,
+    fun f g x => (j f g x).2.2,w,h⟩,fun a => ⟨a.ident,a.const,
+      fun f g x => ⟨a.blue f g x,a.flip f g x,a.subst f g x⟩,a.copy,a.exact⟩⟩
 
 theorem actions_true : actions.true concrete := by
-  refine (actions_iff _).mpr ⟨vi,vk,vb,vc,vs,fun f g => ?_⟩
+  refine (actions_iff _).mpr ⟨vi,vk,vb,vc,vs,copy_apply,fun f g => ?_⟩
   change app (value numbers) (comp (value numbers) f) = app (value numbers) (comp (value numbers) g) ↔ _
   rw [Descent.square_iff]
   simp only [number_iff]
@@ -176,7 +179,7 @@ def unary : Form 1 :=
   let d := twice (b 1)
   valNum (s x) &&&ₚ
   .neg (s x ≐ zero (b 1)) &&&ₚ
-  (d x ≐ add (b 1) x x) &&&ₚ
+  (mul (b 1) (s (s (zero (b 1)))) x ≐ d x) &&&ₚ
   (d (s x) ≐ s (s (d x))) &&&ₚ
   .ex (.meet (num 0) (.either (v 1 ≐ twice (b 2) (v 0))
     (v 1 ≐ succ (b 2) (twice (b 2) (v 0)))))
@@ -204,7 +207,7 @@ def arithmetic : Form 0 :=
     mul (b 3) (v 2) (mul (b 3) (v 1) (v 0)))))
 
 def Unary (o : Ops A) (x : A) :=
-  Number o (succ o x) ∧ succ o x ≠ zero o ∧ twice o x = add o x x ∧
+  Number o (succ o x) ∧ succ o x ≠ zero o ∧ mul o (succ o (succ o (zero o))) x = twice o x ∧
   twice o (succ o x) = succ o (succ o (twice o x)) ∧
   ∃ y, Number o y ∧ (x = twice o y ∨ x = succ o (twice o y))
 
@@ -236,17 +239,17 @@ theorem arithmetic_iff (o : Ops A) : arithmetic.true o ↔ Laws o := by
 theorem num_at (n : ℕ) : Number concrete (numeral n) := (number_iff _).mpr ⟨n,rfl⟩
 theorem succ_at_num (n : ℕ) : succ concrete (numeral n) = numeral (n + 1) := succ_at n
 theorem add_num (m n : ℕ) : add concrete (numeral m) (numeral n) = numeral (m + n) := read_add m n
-theorem mul_num (m n : ℕ) : mul concrete (numeral m) (numeral n) = numeral (m * n) := read_mul m n
+theorem mul_num (m n : ℕ) : mul concrete (numeral m) (numeral n) = numeral (m * n) := Compact.read_product m n
 theorem twice_num (n : ℕ) : twice concrete (numeral n) = numeral (2 * n) := by
-  rw [twice,show zero concrete = numeral 0 from rfl,succ_at_num,succ_at_num,mul_num]
+  rw [twice,add_num,two_mul]
 
 theorem arithmetic_true : arithmetic.true concrete := by
   apply (arithmetic_iff _).mpr
   refine ⟨num_at 0,?_,?_,?_⟩
   · intro x i
     obtain ⟨n,rfl⟩ := (number_iff _).mp i
-    simp only [Unary,succ_at_num,twice_num,add_num,show zero concrete = numeral 0 from rfl]
-    refine ⟨num_at _,fun h => Nat.succ_ne_zero n (num_inj h),congrArg numeral (by omega),
+    simp only [Unary,succ_at_num,twice_num,mul_num,show zero concrete = numeral 0 from rfl]
+    refine ⟨num_at _,fun h => Nat.succ_ne_zero n (num_inj h),trivial,
       congrArg numeral (by omega),numeral (n/2),num_at _,?_⟩
     rw [twice_num,succ_at_num]
     rcases Nat.mod_two_eq_zero_or_one n with a | a
@@ -256,6 +259,10 @@ theorem arithmetic_true : arithmetic.true concrete := by
     obtain ⟨m,rfl⟩ := (number_iff _).mp i
     obtain ⟨n,rfl⟩ := (number_iff _).mp j
     simp only [Binary,show zero concrete = numeral 0 from rfl,succ_at_num,twice_num,add_num,mul_num]
+    have readTest : test concrete (numeral m) (numeral n) =
+        if m = n then value .k else value (.app .k .identity) := by
+      change app (app (value Compact.same) _) _ = _
+      rw [Compact.same_eq,read_same]
     refine ⟨num_at _,num_at _,⟨congrArg numeral (Nat.zero_add _),rfl,congrArg numeral (Nat.succ_add ..)⟩,
       congrArg numeral (Nat.mul_comm ..),
       congrArg numeral (Nat.succ_mul ..),rfl,congrArg numeral (Nat.mul_add ..),?_,?_,?_,?_⟩
@@ -264,9 +271,9 @@ theorem arithmetic_true : arithmetic.true concrete := by
       have := num_inj h
       omega
     · intro h
-      exact (read_same m n).trans (ite_eq_left (num_inj h))
+      exact readTest.trans (ite_eq_left (num_inj h))
     intro h
-    have a := read_same m n
+    have a := readTest
     rw [ite_eq_right (fun i => h (congrArg numeral i)),DataTerms.value_app] at a
     exact a
   intro x y z i j l
@@ -284,7 +291,7 @@ theorem next (i : Number o x) : Number o (succ o x) := (l.one i).1
 theorem plus (i : Number o x) (j : Number o y) : Number o (add o x y) := (l.two i j).1
 theorem times (i : Number o x) (j : Number o y) : Number o (mul o x y) := (l.two i j).2.1
 theorem double (i : Number o x) : Number o (twice o x) :=
-  l.times (l.next (l.next l.nil)) i
+  l.plus i i
 theorem commute (i : Number o x) (j : Number o y) :
     mul o x y = mul o y x := (l.two i j).2.2.2.1
 theorem cancel (i : Number o x) (j : Number o y) :
@@ -296,8 +303,8 @@ theorem check (i : Number o x) (j : Number o y) :
   (l.two i j).2.2.2.2.2.2.2.2.2
 
 theorem evenTimes (i : Number o x) (j : Number o y) :
-    mul o (twice o x) y = twice o (mul o x y) :=
-  l.assoc (l.next (l.next l.nil)) i j
+    mul o (twice o x) y = twice o (mul o x y) := by
+  rw [← (l.one i).2.2.1,← (l.one (l.times i j)).2.2.1,l.assoc (l.next (l.next l.nil)) i j]
 
 theorem oddTimes (i : Number o x) (j : Number o y) :
     mul o (succ o (twice o x)) (succ o (twice o y)) =
@@ -340,7 +347,7 @@ theorem descend (i : Number o x) (j : Number o y) (h : Bad o x y) :
   obtain ⟨u,p,rfl|rfl⟩ := (l.one i).2.2.2.2
   · obtain ⟨w,q,rfl|rfl⟩ := (l.one j).2.2.2.2
     · exact (l.mixed p q h).elim
-    exact ⟨u,w,p,q,congrArg (succ o) (l.one q).2.2.1,(l.halve p q).mp h⟩
+    exact ⟨u,w,p,q,rfl,(l.halve p q).mp h⟩
   exact (l.odd_ne p (l.times (l.next j) (l.next j)) h).elim
 
 end Laws
@@ -386,15 +393,15 @@ local infixl:70 " ⋄ " => Tree.ap
 def comp (f g : Tree) := name .b ⋄ f ⋄ g
 def pre (f : Tree) := name .c ⋄ name .b ⋄ f
 
-def sq := name .s ⋄ name multiply ⋄ name .identity
-def double := name multiply ⋄ (name .inr ⋄ (name .inr ⋄ name .k))
+def sq := name .w ⋄ name Compact.product
+def double := name .w ⋄ name addition
 def rhs := double.comp (sq.comp (name .inr))
-def checker := rhs.pre.comp ((name sameNat).comp sq)
+def checker := rhs.pre.comp ((name Compact.same).comp sq)
 def reject := name .k ⋄ (name .k ⋄ (name .k ⋄ name .identity))
 
 theorem check_at {o : Ops A} (a : Actions o) (x y : A) :
     atPair o checker x y = test o (mul o x x) (twice o (mul o (succ o y) (succ o y))) := by
-  simp only [atPair,checker,rhs,comp,pre,double,sq,run,a.blue,a.flip,a.subst,a.ident]
+  simp only [atPair,checker,rhs,comp,pre,double,sq,run,a.blue,a.flip,a.copy]
   rfl
 
 theorem reject_at {o : Ops A} (a : Actions o) (x y : A) :
@@ -516,9 +523,14 @@ theorem grid_at {o : Ops A} (h : Actions o) (f a t : Tree) (x y : A) :
     atPair o (grid f a t) x y = atPair o f (o.ap (a.run o) x) (o.ap (t.run o) y) := by
   simp only [atPair,grid,comp,pre,run,h.blue,h.flip]
 
+theorem double_at {o : Ops A} (h : Actions o) (x : A) :
+    o.ap (double.run o) x = twice o x := by
+  simp only [double,run,h.copy]
+  rfl
+
 theorem odd_at {o : Ops A} (h : Actions o) (x : A) :
     o.ap (odd.run o) x = succ o (twice o x) := by
-  simp only [odd,comp,run,h.blue]
+  simp only [odd,comp,double,run,h.blue,h.copy]
   rfl
 
 end Tree
@@ -546,7 +558,7 @@ theorem cases_proved :
     obtain ⟨a,l,_⟩ := (basic_iff o).mp h
     apply (a.exact ..).mpr
     intro x i y j
-    rw [← atPair,← atPair,Tree.grid_at a,Tree.grid_at a,Tree.check_at a,Tree.reject_at a]
+    rw [← atPair,← atPair,Tree.grid_at a,Tree.grid_at a,Tree.double_at a,Tree.double_at a,Tree.check_at a,Tree.reject_at a]
     have t := l.double i
     have r := l.next (l.double j)
     exact (l.check (l.times t t) (l.double (l.times r r))).2 (l.mixed i j)
@@ -556,7 +568,7 @@ theorem cases_proved :
   obtain ⟨a,l,_⟩ := (basic_iff o).mp h
   apply (a.exact ..).mpr
   intro x i y j
-  rw [← atPair,← atPair,Tree.grid_at a,Tree.odd_at a,Tree.check_at a,Tree.check_at a]
+  rw [← atPair,← atPair,Tree.grid_at a,Tree.double_at a,Tree.odd_at a,Tree.check_at a,Tree.check_at a]
   have t := l.double i
   have r := l.next (l.next (l.double j))
   have m := l.check (l.times t t) (l.double (l.times r r))

@@ -135,7 +135,7 @@ theorem irrational_iff :
     apply bool_fixed
     rw [read_same]
     split <;> simp
-  rw [irrational,Projection.irrational,on_numbers,on_numbers]
+  rw [irrational,Projection.irrational,Compact.agrees,originalIrrational,on_numbers,on_numbers]
   simp only [pre,value_comp,value_app,comp_apply,vc,vb,sq_at,read_square,
     twice_at,read_double,k]
 

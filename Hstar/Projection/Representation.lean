@@ -369,8 +369,22 @@ theorem clause_iff (o : Ops A) (z l : A) :
 
 end Lists
 
+/-- Both decoders share the membership relation selected by the outer binder. -/
+def links : Form 1 := link ⋏ₚ Lists.clause.ex
+
+/-- Callable sets with Selection and Mixing. No stage or universe premise. -/
+def linked : Form 0 := Arithmetic.basic ⋏ₚ (conditions laws ⋏ₚ links).ex
+
+theorem linked_iff (o : Ops A) : linked.true o ↔ Arithmetic.basic.true o ∧
+    ∃ z, Witness o z ∧ (∃ d w, Link o z d w) ∧ ∃ l, Lists.Link o z l := by
+  rw [linked,Form.true,Form.holds,Form.holds_ex]
+  refine and_congr Iff.rfl (exists_congr fun z => ?_)
+  change (conditions laws ⋏ₚ links).holds o (single z) ↔ _
+  rw [links,Form.holds,Form.holds,conditions_iff,Form.holds_ex,link_iff]
+  exact and_congr Iff.rfl (and_congr Iff.rfl (exists_congr fun _ => Lists.clause_iff ..))
+
 def levels : Form 0 :=
-  Arithmetic.basic ⋏ₚ ((Scales.acceptsAt 7) ⋏ₚ Recursion.stages.ex ⋏ₚ link ⋏ₚ Lists.clause.ex).ex
+  Arithmetic.basic ⋏ₚ ((Scales.acceptsAt 7) ⋏ₚ Recursion.stages.ex ⋏ₚ links).ex
 
 theorem levels_iff (o : Ops A) : levels.true o ↔ Arithmetic.basic.true o ∧
     ∃ z, Witness o z ∧ holds (edge o z) (chain 8) ∧ (∃ t, Stages o z t) ∧
@@ -390,9 +404,30 @@ theorem levels_true : levels.true concrete := by
   exact (levels_iff _).mpr ⟨basic_true,z,m,(k _).mpr ((Hierarchy.ground _).mpr chain_eight),
     Recursion.realize m a,realize m a wf,Lists.realize m a wf⟩
 
+theorem forget_levels (o : Ops A) (h : levels.true o) : linked.true o := by
+  obtain ⟨j,z,m,_,_,r⟩ := (levels_iff o).mp h
+  exact (linked_iff o).mpr ⟨j,z,m,r⟩
+
+theorem linked_true : linked.true concrete := forget_levels _ levels_true
+
 abbrev bundle := Arithmetic.theory levels
 
 theorem sound : Certified bundle := Arithmetic.certified levels_true
+
+theorem derive_linked : Proves bundle (claim linked) :=
+  FirstOrder.derive (Arithmetic.core_in levels) (Arithmetic.fact levels) fun o => forget_levels o
+
+theorem local_in (p : Form 0) : Projection.theory ⊆ Arithmetic.theory p := by
+  intro t i
+  rcases List.mem_append.mp i with j | j
+  · rcases List.mem_append.mp j with h | h
+    · apply Arithmetic.core_in
+      obtain ⟨r,m,rfl⟩ := List.mem_map.mp h
+      apply List.mem_map_of_mem
+      exact (List.mem_append.mp m).elim (List.mem_append_left _)
+        (fun u => List.mem_append_right _ (.tail _ (List.mem_append_left _ u)))
+    exact List.mem_append_left _ (List.mem_append_right _ (List.mem_append_left _ h))
+  exact List.mem_append_left _ (List.mem_append_right _ (List.mem_append_right _ j))
 
 theorem extends_levels (o : Ops A) (i : levels.true o) : Unified.premise.true o := by
   obtain ⟨_,z,m,g,t,_⟩ := (levels_iff o).mp i
@@ -404,20 +439,33 @@ theorem extends_levels (o : Ops A) (i : levels.true o) : Unified.premise.true o 
 
 
 open Schema in
-def draft : List Clause :=
-  let closed : Clause := ⟨[],.proof (.const (Formal.push Flat.Spell.top (Key.term levels)))⟩
+def draftFor (p : Form 0) : List Clause :=
+  let closed : Clause := ⟨[],.proof (.const (Formal.push Flat.Spell.top (Key.term p)))⟩
   Unified.basis ++ [closed] ++ (literals ++ traces) ++ Unified.exchange
 
-theorem exact_rules : draft.map Schema.Clause.family = bundle := by
-  rw [draft,List.map_append,List.map_append,List.map_append,Unified.exact_basis]
+theorem exact_for (p : Form 0) :
+    (draftFor p).map Schema.Clause.family = Arithmetic.theory p := by
+  rw [draftFor,List.map_append,List.map_append,List.map_append,Unified.exact_basis]
   rfl
 
-theorem allowed : draft.length = 33 ∧ draft.all Schema.Clause.allowed = true := by decide
+theorem allowed_for (p : Form 0) : (draftFor p).length = 33 ∧
+    (draftFor p).all Schema.Clause.allowed = true := by
+  exact ⟨rfl,rfl⟩
 
-theorem holds_all (σ : ℕ → Completion) : draft.Forall (Schema.Clause.holds σ) := by
+theorem holds_for {p : Form 0} (h₀ : p.true concrete) (σ : ℕ → Completion) :
+    (draftFor p).Forall (Schema.Clause.holds σ) := by
   have h := Unified.sound σ
   rw [Unified.draft,List.forall_append,List.forall_append,List.forall_append] at h
-  rw [draft,List.forall_append,List.forall_append,List.forall_append]
-  exact ⟨⟨⟨h.1.1.1,fun _ => (Key.valid levels).mpr levels_true⟩,h.1.2⟩,h.2⟩
+  rw [draftFor,List.forall_append,List.forall_append,List.forall_append]
+  exact ⟨⟨⟨h.1.1.1,fun _ => (Key.valid p).mpr h₀⟩,h.1.2⟩,h.2⟩
+
+def draft := draftFor levels
+
+theorem exact_rules : draft.map Schema.Clause.family = bundle := exact_for levels
+
+theorem allowed : draft.length = 33 ∧ draft.all Schema.Clause.allowed = true := allowed_for levels
+
+theorem holds_all (σ : ℕ → Completion) : draft.Forall (Schema.Clause.holds σ) :=
+  holds_for levels_true σ
 
 end Hstar.Observation.Completion.Projection.Representation

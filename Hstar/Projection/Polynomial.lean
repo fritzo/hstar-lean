@@ -80,7 +80,7 @@ def plan : Poly → Plan
   | square p => .after Tree.sq p.plan
   | twice p => .after Tree.double p.plan
   | add p q => .combine (name addition) p.plan q.plan
-  | mul p q => .combine (name multiply) p.plan q.plan
+  | mul p q => .combine (name Compact.product) p.plan q.plan
 
 def eval (o : Ops A) (u w : A) : Poly → A
   | x => u
@@ -94,9 +94,9 @@ def eval (o : Ops A) (u w : A) : Poly → A
 
 theorem run (a : Actions o) (p : Poly) (u w : A) :
     atPair o p.plan.tree u w = p.eval o u w := by
-  induction p <;> simp only [plan,Plan.unary a,Plan.binary a, *,eval] <;> try rfl
+  induction p <;> simp only [plan,Plan.unary a,Plan.binary a,Tree.double_at a, *,eval] <;> try rfl
   all_goals
-    simp only [atPair,Plan.tree,Tree.sq,Tree.comp,Tree.run,a.ident,a.const,a.blue,a.subst]
+    simp only [atPair,Plan.tree,Tree.sq,Tree.comp,Tree.run,a.ident,a.const,a.blue,a.copy]
   all_goals rfl
 
 theorem closed (l : Laws o) (p : Poly) {u w : A} (i : Number o u) (j : Number o w) :
@@ -169,7 +169,7 @@ theorem graph_iff (r : Link o z d w) (l : Laws o) (p : Poly)
     first
     | exact (r.step _ jx _ ht).trans (by rw [hx])
     | exact (r.times _ jx _ jx _ ht).trans (by rw [hx])
-    | exact (r.plus _ jx _ jx _ ht).trans (by rw [hx,(l.one (r.number x jx)).2.2.1])
+    | exact (r.plus _ jx _ jx _ ht).trans (by rw [hx]; rfl)
   | add p q ih gh | mul p q ih gh =>
     rw [graph,eval]
     simp only [someIn,Formula.trueAt,Fin.cases_succ,Fin.cases_zero,hb]
@@ -253,25 +253,37 @@ def query (p : Identity) : Query :=
   let f := p.lhs.plan
   let g := p.rhs.plan
   if p.equal then ⟨overNumbers,f.tree.term,g.tree.term⟩
-  else ⟨overNumbers,(Plan.combine (name sameNat) f g).tree.term,Tree.reject.term⟩
+  else ⟨overNumbers,(Plan.combine (name Compact.same) f g).tree.term,Tree.reject.term⟩
 
 /-- Keep the model and its decoder in scope when asserting a membership sentence. -/
 def assertion (p : Sentence) : Form 0 :=
-  Arithmetic.basic.meet ((Scales.acceptsAt 7).meet
+  Arithmetic.basic.meet ((conditions laws).meet
     (link.meet (compile (.ofFormula p)))).ex
 
 theorem assertion_iff (o : Ops A) (p : Sentence) :
     (assertion p).true o ↔ Arithmetic.basic.true o ∧
-      ∃ z, Witness o z ∧ holds (edge o z) (chain 8) ∧
+      ∃ z, Witness o z ∧
         (∃ d w, Link o z d w) ∧ holds (edge o z) p := by
   rw [assertion,Form.true,Form.holds,Form.holds_ex]
   refine and_congr Iff.rfl (exists_congr fun z => ?_)
-  change ((Scales.acceptsAt 7).meet (link.meet (compile (.ofFormula p)))).holds o (Indexed.single z) ↔ _
-  rw [Form.holds,Form.holds,Scales.accepts_iff,link_iff,compile_closed,
-    Indexed.Rule.ofFormula_iff,and_assoc]
+  change ((conditions laws).meet (link.meet (compile (.ofFormula p)))).holds o (Indexed.single z) ↔ _
+  rw [Form.holds,Form.holds,conditions_iff,link_iff,compile_closed,
+    Indexed.Rule.ofFormula_iff]
   rfl
 
-def Internal (p : Sentence) := Proves bundle (claim (assertion p))
+def InternalAt (b : Form 0) (p : Sentence) := Proves (Arithmetic.theory b) (claim (assertion p))
+
+abbrev Internal := InternalAt levels
+
+variable {base : Form 0}
+
+theorem introduceLinked (d : Proves (Arithmetic.theory base) (claim linked)) (p : Sentence)
+    (h : ∀ {B : Type} [Nonempty B] (o : Ops B), Laws o →
+      ∀ z d w, Witness o z → Link o z d w → holds (edge o z) p) : InternalAt base p := by
+  apply FirstOrder.derive (Arithmetic.core_in base) d
+  intro B _ o i
+  obtain ⟨j,z,m,⟨u,w,r⟩,_⟩ := (linked_iff o).mp i
+  exact (assertion_iff ..).mpr ⟨j,z,m,⟨u,w,r⟩,h o ((basic_iff o).mp j).2.1 z u w m r⟩
 
 theorem introduce (p : Sentence) (h : ∀ {B : Type} [Nonempty B] (o : Ops B), Laws o →
     ∀ z d w, Witness o z → holds (edge o z) (chain 8) → Link o z d w → holds (edge o z) p) :
@@ -279,25 +291,25 @@ theorem introduce (p : Sentence) (h : ∀ {B : Type} [Nonempty B] (o : Ops B), L
   apply FirstOrder.derive (Arithmetic.core_in levels) (Arithmetic.fact levels)
   intro B _ o i
   obtain ⟨j,z,m,g,_,⟨d,w,r⟩,_⟩ := (levels_iff o).mp i
-  exact (assertion_iff ..).mpr ⟨j,z,m,g,⟨d,w,r⟩,h o ((basic_iff o).mp j).2.1 z d w m g r⟩
+  exact (assertion_iff ..).mpr ⟨j,z,m,⟨d,w,r⟩,h o ((basic_iff o).mp j).2.1 z d w m g r⟩
 
-theorem infer {p q : Sentence} (d : Internal p)
-    (h : ∀ {B : Type} (e : Rel B), ZFC e → holds e p → holds e q) : Internal q := by
-  apply FirstOrder.derive (Arithmetic.core_in levels) d
+theorem infer {p q : Sentence} (d : InternalAt base p)
+    (h : ∀ {B : Type} (e : Rel B), ZFC e → holds e p → holds e q) : InternalAt base q := by
+  apply FirstOrder.derive (Arithmetic.core_in base) d
   intro B _ o i
-  obtain ⟨j,z,m,g,r,t⟩ := (assertion_iff ..).mp i
-  exact (assertion_iff ..).mpr ⟨j,z,m,g,r,h _ m.universeOf.zfc t⟩
+  obtain ⟨j,z,m,r,t⟩ := (assertion_iff ..).mp i
+  exact (assertion_iff ..).mpr ⟨j,z,m,r,h _ m.universeOf.zfc t⟩
 
-theorem lower {p : Sentence} (d : Internal p) (f g : Tree)
+theorem lower {p : Sentence} (d : InternalAt base p) (f g : Tree)
     (h : ∀ {B : Type} [Nonempty B] (o : Ops B), (assertion p).true o →
-      watch o (f.run o) = watch o (g.run o)) : Projects levels ⟨overNumbers,f.term,g.term⟩ := by
-  have k := Tree.reflect (Arithmetic.core_in levels) d f.watch g.watch (fun o i => h o i)
+      watch o (f.run o) = watch o (g.run o)) : Projects base ⟨overNumbers,f.term,g.term⟩ := by
+  have k := Tree.reflect (Arithmetic.core_in base) d f.watch g.watch (fun o i => h o i)
   exact ⟨publish k,k⟩
 
-theorem project (p : Identity) (proof : Internal p.sentence) : Projects levels p.query := by
+theorem project (p : Identity) (proof : InternalAt base p.sentence) : Projects base p.query := by
   have ok {B : Type} (o : Ops B) (i : (assertion p.sentence).true o) :
       Actions o ∧ Laws o ∧ ∀ x, Number o x → ∀ y, Number o y → ¬p.bad o x y := by
-    obtain ⟨j,z,m,_,⟨d,w,r⟩,t⟩ := (assertion_iff ..).mp i
+    obtain ⟨j,z,m,⟨d,w,r⟩,t⟩ := (assertion_iff ..).mp i
     obtain ⟨a,l,_⟩ := (basic_iff o).mp j
     exact ⟨a,l,(p.sentence_iff m r l).mp t⟩
   unfold query
@@ -311,7 +323,7 @@ theorem project (p : Identity) (proof : Internal p.sentence) : Projects levels p
     rw [← atPair,← atPair,Poly.run a,Poly.run a]
     simpa only [bad,e,ite_true,not_not] using k x j y g
   rename_i e
-  apply lower proof (Plan.combine (name sameNat) p.lhs.plan p.rhs.plan).tree Tree.reject
+  apply lower proof (Plan.combine (name Compact.same) p.lhs.plan p.rhs.plan).tree Tree.reject
   intro B _ o i
   obtain ⟨a,l,k⟩ := ok o i
   apply (a.exact ..).mpr
@@ -366,14 +378,16 @@ theorem foundation (p : Identity) (e : Rel A) (h : ZFC e) (k : holds e p.decreas
   obtain ⟨a,c,d,f⟩ := (p.decreases_iff e).mp k u i x r t
   exact n a ((b a).mpr ⟨c,f⟩) d
 
-theorem eliminate (p : Identity) (h : Internal p.decreases) : Internal p.sentence :=
+theorem eliminate {base : Form 0} (p : Identity) (h : InternalAt base p.decreases) :
+    InternalAt base p.sentence :=
   infer h (fun e => p.foundation e)
 
 end Identity
 
-theorem descent_step : Identity.Internal rootTwo.decreases := by
-  apply Identity.introduce
-  intro B _ o l z d w m _ r
+theorem descent_from {base : Form 0} (fact : Proves (Arithmetic.theory base) (claim linked)) :
+    Identity.InternalAt base rootTwo.decreases := by
+  apply Identity.introduceLinked fact
+  intro B _ o l z d w m r
   apply (rootTwo.decreases_iff _).mpr
   intro u i y j k
   cases Identity.same_least m.universeOf.zfc i r.least
@@ -383,6 +397,8 @@ theorem descent_step : Identity.Internal rootTwo.decreases := by
   obtain ⟨q,v,rfl⟩ := r.onto _ t
   exact ⟨q,v,r.lt q v y j ⟨_,t,e⟩,(rootTwo.counter_iff r l q v).mpr ⟨p,f,h⟩⟩
 
+theorem descent_step : Identity.Internal rootTwo.decreases := descent_from derive_linked
+
 theorem internal_root : Identity.Internal rootTwo.sentence :=
   rootTwo.eliminate descent_step
 
@@ -391,9 +407,10 @@ theorem irrational_replay : Projects levels irrational :=
 
 /-- Addition commutativity uses the same membership descent as irrationality.
 The elementary premise contains only the zero and successor equations for addition. -/
-theorem sum_step : Identity.Internal commutes.decreases := by
-  apply Identity.introduce
-  intro B _ o l z d w m _ r
+theorem sum_from {base : Form 0} (fact : Proves (Arithmetic.theory base) (claim linked)) :
+    Identity.InternalAt base commutes.decreases := by
+  apply Identity.introduceLinked fact
+  intro B _ o l z d w m r
   apply (commutes.decreases_iff _).mpr
   intro u i y j k
   cases Identity.same_least m.universeOf.zfc i r.least
@@ -409,6 +426,8 @@ theorem sum_step : Identity.Internal commutes.decreases := by
   have c := r.number q f
   rw [← (r.step q f y j).mp h,(l.two a c).2.2.2.2.2.1,(l.two c a).2.2.1.2.2] at b
   exact b (congrArg (Arithmetic.succ o) e)
+
+theorem sum_step : Identity.Internal commutes.decreases := sum_from derive_linked
 
 theorem internal_sum : Identity.Internal commutes.sentence := commutes.eliminate sum_step
 

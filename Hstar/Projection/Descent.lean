@@ -29,7 +29,7 @@ local notation "E" => Expr ℕ
 local notation "v" => Expr.var (α := ℕ)
 local notation "c" => Expr.const (α := ℕ)
 
-def twice := multiply ▹ two
+def twice := Compact.twice
 def odd := Term.inr ◆ twice
 
 /-- Compare two rows on a rectangular subdomain. -/
@@ -70,8 +70,7 @@ theorem coordinates (σ : ℕ → Completion) (f : E) :
       atPoint (interpret σ f) (2*m) (2*n)) ∧
     (∀ m n, atPoint (comp (value (pre odd)) (comp (interpret σ f) (value twice))) m n =
       atPoint (interpret σ f) (2*m) (2*n+1)) := by
-  have a (m : ℕ) : value twice •ₐ numeral m = numeral (2*m) := by
-    rw [twice,value_app,read_two,read_mul]
+  have a (m : ℕ) : value twice •ₐ numeral m = numeral (2*m) := Compact.read_twice m
   have b (m : ℕ) : value odd •ₐ numeral m = numeral (2*m+1) := by
     rw [odd,value_comp,comp_apply,a,succ_at]
   exact ⟨(compare σ _ _ f _ id b (fun _ => vi _)).2,
@@ -118,9 +117,9 @@ def inputs : ℕ → Term
 theorem read_test (m n : ℕ) :
     atPoint (value (inputs 0)) m n =
       if m*m = 2*((n+1)*(n+1)) then value K else value (K ▹ I) := by
-  change value (pre doubleSquare ◆ sameNat ◆ square) •ₐ numeral m •ₐ numeral n = _
-  rw [value_comp,value_comp,comp_apply,comp_apply,read_square,pre,value_app,value_app,
-    vc,vb,read_double,read_same]
+  change value (pre Compact.doubled ◆ Compact.same ◆ Compact.diagonal) •ₐ numeral m •ₐ numeral n = _
+  rw [value_comp,value_comp,comp_apply,comp_apply,Compact.read_diagonal,pre,value_app,value_app,
+    vc,vb,Compact.read_doubled,Compact.same_eq,read_same]
 
 theorem constant (m n : ℕ) : atPoint (value (inputs 1)) m n = value (K ▹ I) := by
   change value (K ▹ (K ▹ (K ▹ I))) •ₐ _ •ₐ _ = _

@@ -231,17 +231,7 @@ def normalize (p : Side) :
 
 def query (p q : Side) : Query := ⟨overLists,output f g p,output f g q⟩
 
-theorem local_in : Projection.theory ⊆ Representation.bundle := by
-  intro t i
-  rcases List.mem_append.mp i with j | j
-  · rcases List.mem_append.mp j with h | h
-    · apply Arithmetic.core_in
-      obtain ⟨r,m,rfl⟩ := List.mem_map.mp h
-      apply List.mem_map_of_mem
-      exact (List.mem_append.mp m).elim (List.mem_append_left _)
-        (fun u => List.mem_append_right _ (.tail _ (List.mem_append_left _ u)))
-    exact List.mem_append_left _ (List.mem_append_right _ (List.mem_append_left _ h))
-  exact List.mem_append_left _ (List.mem_append_right _ (List.mem_append_right _ j))
+theorem local_in : Projection.theory ⊆ Representation.bundle := Representation.local_in levels
 
 theorem project {p q : Side} (d : Derives context (goal p q)) :
     Arithmetic.Projects levels (query f g p q) := by

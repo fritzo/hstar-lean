@@ -797,26 +797,25 @@ info: @Hstar.Observation.Completion.Projection.CIC.decodes : ∀ {n : ℕ} {A : 
   (h : Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Witness o z),
   Hstar.Observation.Completion.Projection.Representation.Link o z d
       (Hstar.Observation.Completion.Projection.CIC.model h).nat →
-    Hstar.Observation.Completion.Projection.Arithmetic.Laws o →
-      ∀ (p : Hstar.Observation.Completion.Projection.Representation.Poly)
-        {a b : Hstar.Observation.Completion.Projection.CIC.Exp n}
-        {v : Hstar.Observation.Completion.Projection.CIC.Env (Hstar.Observation.Completion.Projection.CIC.model h) n},
+    ∀ (p : Hstar.Observation.Completion.Projection.Representation.Poly)
+      {a b : Hstar.Observation.Completion.Projection.CIC.Exp n}
+      {v : Hstar.Observation.Completion.Projection.CIC.Env (Hstar.Observation.Completion.Projection.CIC.model h) n},
+      (Hstar.Observation.Completion.Projection.CIC.model h).e
+          (a.run (Hstar.Observation.Completion.Projection.CIC.model h) v)
+          (Hstar.Observation.Completion.Projection.CIC.model h).nat →
         (Hstar.Observation.Completion.Projection.CIC.model h).e
-            (a.run (Hstar.Observation.Completion.Projection.CIC.model h) v)
+            (b.run (Hstar.Observation.Completion.Projection.CIC.model h) v)
             (Hstar.Observation.Completion.Projection.CIC.model h).nat →
-          (Hstar.Observation.Completion.Projection.CIC.model h).e
-              (b.run (Hstar.Observation.Completion.Projection.CIC.model h) v)
-              (Hstar.Observation.Completion.Projection.CIC.model h).nat →
-            have t := (a.poly b p).run (Hstar.Observation.Completion.Projection.CIC.model h) v;
-            (Hstar.Observation.Completion.Projection.CIC.model h).e t
-                (Hstar.Observation.Completion.Projection.CIC.model h).nat ∧
-              Hstar.Observation.Completion.Projection.Representation.Poly.eval o
-                  (Hstar.Observation.Completion.Projection.Representation.decode o d
-                    (a.run (Hstar.Observation.Completion.Projection.CIC.model h) v))
-                  (Hstar.Observation.Completion.Projection.Representation.decode o d
-                    (b.run (Hstar.Observation.Completion.Projection.CIC.model h) v))
-                  p =
-                Hstar.Observation.Completion.Projection.Representation.decode o d t
+          have t := (a.poly b p).run (Hstar.Observation.Completion.Projection.CIC.model h) v;
+          (Hstar.Observation.Completion.Projection.CIC.model h).e t
+              (Hstar.Observation.Completion.Projection.CIC.model h).nat ∧
+            Hstar.Observation.Completion.Projection.Representation.Poly.eval o
+                (Hstar.Observation.Completion.Projection.Representation.decode o d
+                  (a.run (Hstar.Observation.Completion.Projection.CIC.model h) v))
+                (Hstar.Observation.Completion.Projection.Representation.decode o d
+                  (b.run (Hstar.Observation.Completion.Projection.CIC.model h) v))
+                p =
+              Hstar.Observation.Completion.Projection.Representation.decode o d t
 -/
 #guard_msgs in
 #check @Hstar.Observation.Completion.Projection.CIC.decodes
@@ -2211,6 +2210,21 @@ info: 'Hstar.Observation.Completion.Projection.Representation.allowed' depends o
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Representation.allowed
 /--
+info: Hstar.Observation.Completion.Projection.Representation.derive_linked : Hstar.Observation.Completion.Reflection.Work.Proves
+  Hstar.Observation.Completion.Projection.Representation.bundle
+  (Hstar.Observation.Completion.Reflection.FirstOrder.claim
+    Hstar.Observation.Completion.Projection.Representation.linked)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Representation.derive_linked
+/--
+info: 'Hstar.Observation.Completion.Projection.Representation.derive_linked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Representation.derive_linked
+/--
 info: @Hstar.Observation.Completion.Projection.Representation.extends_levels : ∀ {A : Type}
   (o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A),
   Hstar.Observation.Completion.Projection.Representation.levels.true o →
@@ -2225,6 +2239,21 @@ info: 'Hstar.Observation.Completion.Projection.Representation.extends_levels' de
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Representation.extends_levels
+/--
+info: @Hstar.Observation.Completion.Projection.Representation.forget_levels : ∀ {A : Type}
+  (o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A),
+  Hstar.Observation.Completion.Projection.Representation.levels.true o →
+    Hstar.Observation.Completion.Projection.Representation.linked.true o
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Representation.forget_levels
+/--
+info: 'Hstar.Observation.Completion.Projection.Representation.forget_levels' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Representation.forget_levels
 /--
 info: Hstar.Observation.Completion.Projection.Representation.holds_all : ∀ (σ : ℕ → Hstar.Observation.Completion),
   List.Forall (Hstar.Observation.Completion.Projection.Schema.Clause.holds σ)
@@ -2269,6 +2298,25 @@ info: 'Hstar.Observation.Completion.Projection.Representation.link_iff' depends 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Projection.Representation.link_iff
+/--
+info: @Hstar.Observation.Completion.Projection.Representation.linked_iff : ∀ {A : Type}
+  (o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A),
+  Hstar.Observation.Completion.Projection.Representation.linked.true o ↔
+    Hstar.Observation.Completion.Projection.Arithmetic.basic.true o ∧
+      ∃ z,
+        Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Witness o z ∧
+          (∃ d w, Hstar.Observation.Completion.Projection.Representation.Link o z d w) ∧
+            ∃ l, Hstar.Observation.Completion.Projection.Representation.Lists.Link o z l
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Representation.linked_iff
+/--
+info: 'Hstar.Observation.Completion.Projection.Representation.linked_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Representation.linked_iff
 /--
 info: Hstar.Observation.Completion.Projection.Representation.sound : Hstar.Observation.Completion.Reflection.Work.Certified
   Hstar.Observation.Completion.Projection.Representation.bundle
@@ -2682,7 +2730,7 @@ info: 'Hstar.Observation.Completion.Projection.CIC.transfer' depends on axioms: 
 info: Hstar.Observation.Completion.Projection.Compact.agrees : Hstar.Observation.Completion.Projection.Valid
     (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.Compact.rootTwo.project) ↔
   Hstar.Observation.Completion.Projection.Valid
-    (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.irrational.project)
+    (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Projection.originalIrrational.project)
 -/
 #guard_msgs in
 #check @Hstar.Observation.Completion.Projection.Compact.agrees

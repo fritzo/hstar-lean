@@ -177,15 +177,97 @@ theorem read_double (n : ℕ) :
     value_app,read_two,read_mul]
 
 /-- Enumerate positive denominators as successors, so zero needs no special test. -/
-def irrational : Query :=
+def originalIrrational : Query :=
   ⟨overNumbers,pre doubleSquare ◆ sameNat ◆ square,K ▹ (K ▹ F)⟩
+
+/-! ## Arithmetic programs shared by the two projections -/
+namespace Compact
+
+def same := fold (Term.pair ▹ K ▹ (K ▹ F)) (post (Term.pair ▹ F))
+def sq := Term.w ▹ multiply
+def twice := Term.w ▹ addition
+
+/-- Hold the multiplier fixed and iterate addition of it, starting at zero. -/
+def product := Term.leastFixedPoint ◆ post (Term.pair ▹ K) ◆ Term.b ◆ addition
+
+theorem read_product (n m : ℕ) : value product •ₐ numeral n •ₐ numeral m = numeral (n*m) := by
+  let step := comp (value Term.pair •ₐ value K) (value Term.b •ₐ (value addition •ₐ numeral n))
+  let t := value Term.leastFixedPoint •ₐ step
+  have u (x : Completion) :
+      t •ₐ x = x •ₐ value K •ₐ (value Term.b •ₐ (value addition •ₐ numeral n) •ₐ t) := by
+    conv_lhs => rw [show t = step •ₐ t from UniqueFix.unfold step]
+    unfold step
+    rw [comp_apply]
+    exact Horn.pair_at ..
+  simp only [product,post,value_comp,value_app,comp_apply]
+  change t •ₐ numeral m = _
+  induction m with
+  | zero =>
+    rw [u,show numeral 0 = value K from rfl,vk,Nat.mul_zero]
+    rfl
+  | succ m ih =>
+    rw [u,select_succ,vb,ih,read_add,Nat.mul_succ,Nat.add_comm]
+
+def diagonal := Term.w ▹ product
+
+theorem read_diagonal (n : ℕ) : value diagonal •ₐ numeral n = numeral (n*n) := by
+  rw [diagonal,value_app,show value Term.w = embed (Algebra.denote Term.w) by rfl,
+    copy_apply,read_product]
+
+def doubled := twice ◆ diagonal ◆ R
+def rootTwo : Query := ⟨overNumbers,pre doubled ◆ same ◆ diagonal,K ▹ (K ▹ F)⟩
+
+theorem same_eq : value same = value sameNat := by
+  have t : value (Term.pair ▹ K ▹ (K ▹ F)) = value (DataTerms.cases K (K ▹ F)) := by
+    apply ext_app
+    intro x
+    rw [value_app,value_app]
+    change pair _ _ •ₐ x = _
+    rw [Horn.pair_at]
+    simp only [DataTerms.cases,value_comp,value_app,comp_apply,vc,vi]
+  have op : value (Term.pair ▹ F) = value (C ▹ (C ▹ I ▹ F)) := by
+    apply ext_app
+    intro r
+    apply ext_app
+    intro x
+    rw [value_app Term.pair]
+    change pair _ _ •ₐ x = _
+    rw [Horn.pair_at]
+    simp only [value_app,vc,vi]
+  unfold same sameNat fold post
+  rw [value_app,value_app,value_comp,value_comp,value_app,t,value_app Term.pair,
+    value_app Term.b,op,value_app Term.b]
+
+theorem square_eq : value sq = value square := by
+  apply ext_app
+  intro x
+  rw [sq,square,value_app,value_app,value_app,vs,vi]
+  exact copy_apply _ _
+
+theorem read_twice (n : ℕ) :
+    value twice •ₐ numeral n = numeral (2*n) := by
+  rw [twice,value_app,show value Term.w = embed (Algebra.denote Term.w) by rfl,
+    copy_apply,read_add,two_mul]
+
+theorem read_doubled (n : ℕ) :
+    value doubled •ₐ numeral n = numeral (2*((n+1)*(n+1))) := by
+  rw [doubled,value_comp,value_comp,comp_apply,comp_apply,succ_at,read_diagonal,read_twice]
+
+theorem agrees : Valid (value rootTwo.project) ↔ Valid (value originalIrrational.project) := by
+  rw [rootTwo,originalIrrational,on_numbers,on_numbers]
+  refine forall_congr' fun m => forall_congr' fun n => ?_
+  simp only [pre,value_comp,value_app,comp_apply,vc,vb,read_diagonal,read_square,same_eq,read_double,read_doubled]
+
+end Compact
+
+def irrational := Compact.rootTwo
 
 theorem irrational_meaning :
     Valid (value irrational.project) ↔ ∀ p q : ℕ, q ≠ 0 → p*p ≠ 2*(q*q) := by
-  rw [irrational,on_numbers]
+  rw [irrational,Compact.agrees,originalIrrational,on_numbers]
   have check (p q : ℕ) :
-      value irrational.lhs •ₐ numeral p •ₐ numeral q =
-        value irrational.rhs •ₐ numeral p •ₐ numeral q ↔ p*p ≠ 2*((q+1)*(q+1)) := by
+      value originalIrrational.lhs •ₐ numeral p •ₐ numeral q =
+        value originalIrrational.rhs •ₐ numeral p •ₐ numeral q ↔ p*p ≠ 2*((q+1)*(q+1)) := by
     change value (pre doubleSquare ◆ sameNat ◆ square) •ₐ _ •ₐ _ =
       value (K ▹ (K ▹ F)) •ₐ _ •ₐ _ ↔ _
     rw [value_comp,value_comp,comp_apply,comp_apply,read_square,pre,value_app,value_app,
@@ -366,89 +448,5 @@ theorem vector_result (p : Realizer a b f) (hb : Function.Injective b)
 theorem sum_result (x y : ℕ) : x + y = y + x :=
   let p := binaryNat (· + ·) addition read_add
   p.conclude p.flip (fun _ _ => num_inj) sums_replay (x,y)
-
-/-! ## Local alternatives for the arithmetic cost comparison
-
-These equations leave the named actions in the membership interpretation
-unchanged. Doubling by addition is justified only on numeral inputs.
--/
-namespace Compact
-
-def same := fold (Term.pair ▹ K ▹ (K ▹ F)) (post (Term.pair ▹ F))
-def sq := Term.w ▹ multiply
-def twice := Term.w ▹ addition
-
-/-- Hold the multiplier fixed and iterate addition of it, starting at zero. -/
-def product := Term.leastFixedPoint ◆ post (Term.pair ▹ K) ◆ Term.b ◆ addition
-
-theorem read_product (n m : ℕ) : value product •ₐ numeral n •ₐ numeral m = numeral (n*m) := by
-  let step := comp (value Term.pair •ₐ value K) (value Term.b •ₐ (value addition •ₐ numeral n))
-  let t := value Term.leastFixedPoint •ₐ step
-  have u (x : Completion) :
-      t •ₐ x = x •ₐ value K •ₐ (value Term.b •ₐ (value addition •ₐ numeral n) •ₐ t) := by
-    conv_lhs => rw [show t = step •ₐ t from UniqueFix.unfold step]
-    unfold step
-    rw [comp_apply]
-    exact Horn.pair_at ..
-  simp only [product,post,value_comp,value_app,comp_apply]
-  change t •ₐ numeral m = _
-  induction m with
-  | zero =>
-    rw [u,show numeral 0 = value K from rfl,vk,Nat.mul_zero]
-    rfl
-  | succ m ih =>
-    rw [u,select_succ,vb,ih,read_add,Nat.mul_succ,Nat.add_comm]
-
-def diagonal := Term.w ▹ product
-
-theorem read_diagonal (n : ℕ) : value diagonal •ₐ numeral n = numeral (n*n) := by
-  rw [diagonal,value_app,show value Term.w = embed (Algebra.denote Term.w) by rfl,
-    copy_apply,read_product]
-
-def doubled := twice ◆ diagonal ◆ R
-def rootTwo : Query := ⟨overNumbers,pre doubled ◆ same ◆ diagonal,K ▹ (K ▹ F)⟩
-
-theorem same_eq : value same = value sameNat := by
-  have t : value (Term.pair ▹ K ▹ (K ▹ F)) = value (DataTerms.cases K (K ▹ F)) := by
-    apply ext_app
-    intro x
-    rw [value_app,value_app]
-    change pair _ _ •ₐ x = _
-    rw [Horn.pair_at]
-    simp only [DataTerms.cases,value_comp,value_app,comp_apply,vc,vi]
-  have op : value (Term.pair ▹ F) = value (C ▹ (C ▹ I ▹ F)) := by
-    apply ext_app
-    intro r
-    apply ext_app
-    intro x
-    rw [value_app Term.pair]
-    change pair _ _ •ₐ x = _
-    rw [Horn.pair_at]
-    simp only [value_app,vc,vi]
-  unfold same sameNat fold post
-  rw [value_app,value_app,value_comp,value_comp,value_app,t,value_app Term.pair,
-    value_app Term.b,op,value_app Term.b]
-
-theorem square_eq : value sq = value square := by
-  apply ext_app
-  intro x
-  rw [sq,square,value_app,value_app,value_app,vs,vi]
-  exact copy_apply _ _
-
-theorem read_twice (n : ℕ) :
-    value twice •ₐ numeral n = numeral (2*n) := by
-  rw [twice,value_app,show value Term.w = embed (Algebra.denote Term.w) by rfl,
-    copy_apply,read_add,two_mul]
-
-theorem read_doubled (n : ℕ) :
-    value doubled •ₐ numeral n = numeral (2*((n+1)*(n+1))) := by
-  rw [doubled,value_comp,value_comp,comp_apply,comp_apply,succ_at,read_diagonal,read_twice]
-
-theorem agrees : Valid (value rootTwo.project) ↔ Valid (value irrational.project) := by
-  rw [rootTwo,irrational,on_numbers,on_numbers]
-  refine forall_congr' fun m => forall_congr' fun n => ?_
-  simp only [pre,value_comp,value_app,comp_apply,vc,vb,read_diagonal,read_square,same_eq,read_double,read_doubled]
-
-end Compact
 
 end Hstar.Observation.Completion.Projection
