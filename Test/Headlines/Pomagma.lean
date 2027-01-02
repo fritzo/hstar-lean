@@ -899,6 +899,32 @@ info: 'Hstar.Pomagma.Completed.aComm_comp_of_attained' depends on axioms: [prope
 /-! ## Hstar.Pomagma.CompletedHOL -/
 
 /--
+info: Hstar.Pomagma.CompletedHOL.guard_boundary : ∀ (x y e a b c d f g h i j : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Projection.Unified.Separated
+    ((((((((((((Hstar.Pomagma.CompletedHOL.ZGUARD.app x).app y).app e).app a).app b).app c).app d).app f).app g).app
+              h).app
+          i).app
+      j)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedHOL.guard_boundary
+/--
+info: 'Hstar.Pomagma.CompletedHOL.guard_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedHOL.guard_boundary
+/--
+info: Hstar.Pomagma.CompletedHOL.holmodel_def : Hstar.Pomagma.CompletedHOL.HOLMODEL =
+  Hstar.Pomagma.CompletedHOL.read Hstar.Observation.Completion.HOL.Presentation.Code.sentence
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedHOL.holmodel_def
+/--
+info: 'Hstar.Pomagma.CompletedHOL.holmodel_def' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedHOL.holmodel_def
+/--
 info: Hstar.Pomagma.CompletedHOL.holmodel_det : Hstar.Pomagma.Completed.Deterministic Hstar.Pomagma.CompletedHOL.HOLMODEL
 -/
 #guard_msgs in
@@ -918,6 +944,17 @@ info: 'Hstar.Pomagma.CompletedHOL.holmodel_valid' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms Hstar.Pomagma.CompletedHOL.holmodel_valid
+/--
+info: Hstar.Pomagma.CompletedHOL.iff_boundary : ∀ (x y e : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Projection.Unified.Separated (((Hstar.Pomagma.CompletedHOL.ZIFF.app x).app y).app e)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedHOL.iff_boundary
+/--
+info: 'Hstar.Pomagma.CompletedHOL.iff_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedHOL.iff_boundary
 /--
 info: Hstar.Pomagma.CompletedHOL.machine_det : Hstar.Pomagma.Completed.Deterministic Hstar.Pomagma.CompletedHOL.MACHINE
 -/
@@ -939,6 +976,18 @@ info: 'Hstar.Pomagma.CompletedHOL.model_constant' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms Hstar.Pomagma.CompletedHOL.model_constant
+/--
+info: Hstar.Pomagma.CompletedHOL.numeric_iff : ∀ (e : Hstar.Observation.Completion),
+  Hstar.Pomagma.CompletedWorkZ2Ext.Holds Hstar.Pomagma.CompletedHOL.numeric e ↔
+    ∃ i, e = Hstar.Observation.Completion.Cut.numeral i
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedHOL.numeric_iff
+/--
+info: 'Hstar.Pomagma.CompletedHOL.numeric_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedHOL.numeric_iff
 /--
 info: Hstar.Pomagma.CompletedHOL.output : ∀ (x y : Hstar.Observation.Completion),
   ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b)).app
@@ -965,6 +1014,18 @@ info: 'Hstar.Pomagma.CompletedHOL.output' depends on axioms: [propext, Classical
 -/
 #guard_msgs in
 #print axioms Hstar.Pomagma.CompletedHOL.output
+/--
+info: Hstar.Pomagma.CompletedHOL.range_project : ∀ (r s : Hstar.Observation.Completion),
+  r.comp s = Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    (s.comp r).comp (s.comp r) = s.comp r
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedHOL.range_project
+/--
+info: 'Hstar.Pomagma.CompletedHOL.range_project' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedHOL.range_project
 /--
 info: Hstar.Pomagma.CompletedHOL.state_closed : have r :=
   (Hstar.Pomagma.CompletedWorkZ2.ZHD.comp Hstar.Pomagma.CompletedWorkZ2.ZTL).comp Hstar.Pomagma.CompletedWorkZ2.ZTL;
@@ -1000,6 +1061,125 @@ info: 'Hstar.Pomagma.CompletedHOL.state_closed' depends on axioms: [propext, Cla
 -/
 #guard_msgs in
 #print axioms Hstar.Pomagma.CompletedHOL.state_closed
+/--
+info: Hstar.Pomagma.CompletedHOL.state_free : ∀ (d e : Hstar.Observation.Completion),
+  Hstar.Pomagma.CompletedWorkZ2Ext.Z2SEQ
+    ((Hstar.Pomagma.CompletedWorkZ2.ZEQ.app
+          (((Hstar.Observation.Completion.embed
+                    ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b))).app
+                d).comp
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b)))).app
+      (((Hstar.Observation.Completion.embed
+                ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b))).app
+            e).comp
+        (Hstar.Observation.Completion.embed
+          ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)))))
+    ((Hstar.Pomagma.CompletedWorkZ2.ZEQ.app
+          (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b)).app
+                (Hstar.Pomagma.CompletedHOL.MACHINE.app d)).comp
+            (Hstar.Observation.Completion.embed
+              ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b))))).app
+      (((Hstar.Observation.Completion.embed
+                ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b))).app
+            (Hstar.Pomagma.CompletedHOL.MACHINE.app e)).comp
+        (Hstar.Observation.Completion.embed
+          ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)))))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedHOL.state_free
+/--
+info: 'Hstar.Pomagma.CompletedHOL.state_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedHOL.state_free
+/--
+info: Hstar.Pomagma.CompletedHOL.strong : Hstar.Pomagma.CompletedWorkZ2Ext.Z2SEQ
+  (Hstar.Pomagma.CompletedWorkZ2.ZALL.app
+    ((Hstar.Pomagma.CompletedWorkZ2.ZIMP.app
+          ((Hstar.Pomagma.CompletedWorkZ2.ZPUSH.app
+                (Hstar.Pomagma.CompletedHOL.numeric.comp Hstar.Pomagma.CompletedWorkZ2.ZHD)).app
+            (Hstar.Pomagma.CompletedWorkZ2.ZALL.app Hstar.Pomagma.CompletedHOL.smaller))).app
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr)).comp
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app
+              Hstar.Pomagma.CompletedWorkZ2.ZTL).app
+          Hstar.Pomagma.CompletedWorkZ2.ZHD))))
+  (Hstar.Pomagma.CompletedWorkZ2.ZALL.app
+    ((Hstar.Pomagma.CompletedWorkZ2.ZIMP.app
+          (Hstar.Pomagma.CompletedHOL.numeric.comp Hstar.Pomagma.CompletedWorkZ2.ZHD)).app
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr)).comp
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app
+              Hstar.Pomagma.CompletedWorkZ2.ZTL).app
+          Hstar.Pomagma.CompletedWorkZ2.ZHD))))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedHOL.strong
+/--
+info: 'Hstar.Pomagma.CompletedHOL.strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedHOL.strong
+/--
+info: Hstar.Pomagma.CompletedHOL.table_cast : ∀ (f g : Hstar.Observation.Completion),
+  ((Hstar.Pomagma.CompletedWorkZ2.ZPUSH.app Hstar.Pomagma.CompletedWorkZ2.ZHD).app
+            Hstar.Pomagma.CompletedWorkZ2.ZTL).app
+        f =
+      ((Hstar.Pomagma.CompletedWorkZ2.ZPUSH.app Hstar.Pomagma.CompletedWorkZ2.ZHD).app
+            Hstar.Pomagma.CompletedWorkZ2.ZTL).app
+        g →
+    f.app (Hstar.Observation.Completion.embed ⊥) = g.app (Hstar.Observation.Completion.embed ⊥) →
+      f.app (Hstar.Observation.Completion.embed TOP) = g.app (Hstar.Observation.Completion.embed TOP) →
+        f.comp (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.boolCast) =
+          g.comp (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.boolCast)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedHOL.table_cast
+/--
+info: 'Hstar.Pomagma.CompletedHOL.table_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedHOL.table_cast
+/--
+info: Hstar.Pomagma.CompletedHOL.zero_sequent : ∀ (d f : Hstar.Observation.Completion),
+  Hstar.Pomagma.CompletedWorkZ2Ext.Z2SEQ
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr)).comp
+        (f.comp Hstar.Pomagma.CompletedWorkZ2.ZTL))
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr)).comp
+        (f.comp
+          (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app
+                (d.comp Hstar.Pomagma.CompletedWorkZ2.ZHD)).app
+            Hstar.Pomagma.CompletedWorkZ2.ZTL))) →
+    Hstar.Pomagma.CompletedWorkZ2Ext.Z2SEQ
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr)).comp f)
+      ((Hstar.Pomagma.CompletedWorkZ2.ZEQ.app ((Hstar.Pomagma.CompletedHOL.MACHINE.app d).app f)).app
+        ((Hstar.Pomagma.CompletedHOL.MACHINE.app d).app (Hstar.Observation.Completion.embed ⊥)))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedHOL.zero_sequent
+/--
+info: 'Hstar.Pomagma.CompletedHOL.zero_sequent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedHOL.zero_sequent
+/--
+info: Hstar.Pomagma.CompletedHOL.zguard_det : Hstar.Pomagma.Completed.Deterministic Hstar.Pomagma.CompletedHOL.ZGUARD
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedHOL.zguard_det
+/--
+info: 'Hstar.Pomagma.CompletedHOL.zguard_det' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedHOL.zguard_det
+/--
+info: Hstar.Pomagma.CompletedHOL.ziff_det : Hstar.Pomagma.Completed.Deterministic Hstar.Pomagma.CompletedHOL.ZIFF
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedHOL.ziff_det
+/--
+info: 'Hstar.Pomagma.CompletedHOL.ziff_det' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedHOL.ziff_det
 
 /-! ## Hstar.Pomagma.CompletedHuffmanGame -/
 

@@ -227,10 +227,10 @@ open Reflection.FirstOrder (concrete)
 open DataTerms (value)
 open Hstar.Pomagma.CompletedWorkZ2Ext
 
-def modelTerm := FirstOrder.Key.term linked
+def modelTerm := FirstOrder.Key.term base
 
 theorem named : Z2VALID (value modelTerm) :=
-  Handoff.from_query linked ((FirstOrder.Key.valid _).mpr linked_true)
+  Handoff.from_query base ((FirstOrder.Key.valid _).mpr base_true)
 
 theorem applied (x : Completion) : Unified.Separated (app (value modelTerm) x) :=
   Handoff.valid_applied named x
@@ -249,55 +249,18 @@ def target (Γ : Context n) (H : List (Tm n)) (p : Tm n) :=
   FirstOrder.Key.term (FirstOrder.Applying.conclusion (statement Γ H p))
 
 theorem introduce {q : FirstOrder.Form 0}
-    (h : ∀ {A : Type} [Nonempty A] (o : FirstOrder.Ops A), linked.true o → q.true o) :
+    (h : ∀ {A : Type} [Nonempty A] (o : FirstOrder.Ops A), base.true o → q.true o) :
     Proves bundle (truth (FirstOrder.Key.term q)) := by
-  have t := (FirstOrder.Key.derive_iff (Arithmetic.core_in linked) q).mpr
-    (FirstOrder.derive (Arithmetic.core_in linked) (Arithmetic.fact linked) h)
+  have t := (FirstOrder.Key.derive_iff (Arithmetic.core_in base) q).mpr
+    (FirstOrder.derive (Arithmetic.core_in base) (Arithmetic.fact base) h)
   have k : Unified.exchange.map Schema.Clause.family ⊆ bundle := fun _ m => List.mem_append_right _ m
   apply Proves.fire (k (.head _)) (fun _ => FirstOrder.Key.term q)
   exact fun _ i => (List.mem_singleton.mp i).symm ▸ t
 
-open scoped Algebra in
-private theorem projectMeet {p q : FirstOrder.Form 0}
-    (h : ∀ {A : Type} [Nonempty A] (o : FirstOrder.Ops A),
-      linked.true o → (p.meet q).true o) :
-    Proves bundle (truth (Work.lhs (FirstOrder.Key.term (p.meet q)))) ∧
-    Proves bundle (truth (Work.rhs (FirstOrder.Key.term (p.meet q)))) := by
-  have a := introduce (q := p) (fun o i => (h o i).1)
-  have b := introduce (q := q) (fun o i => (h o i).2)
-  refine ⟨.yes a (.symm ?_),.yes b (.symm ?_)⟩ <;>
-    apply equations (Arithmetic.core_in linked) <;> apply Delta.red.beta <;>
-    apply Audit.open_base.ext <;> intro x
-  · rw [Work.lhs,Audit.compose]
-    change Algebra.denote Formal.first ⬝ (Algebra.denote FirstOrder.Key.pair ⬝
-      Algebra.denote (FirstOrder.Key.term p) ⬝ Algebra.denote (FirstOrder.Key.term q) ⬝ x) = _
-    rw [FirstOrder.Key.pair_at,Audit.pushed,Audit.fst_at]
-  rw [Work.rhs,Audit.compose]
-  change Algebra.denote Formal.second ⬝ (Algebra.denote FirstOrder.Key.pair ⬝
-    Algebra.denote (FirstOrder.Key.term p) ⬝ Algebra.denote (FirstOrder.Key.term q) ⬝ x) = _
-  rw [FirstOrder.Key.pair_at,Audit.pushed,Audit.snd_at]
-
-/-- The two closed projections are consequences in the original bundle. -/
-theorem projectionProofs :
-    Proves bundle (truth (Work.lhs modelTerm)) ∧ Proves bundle (truth (Work.rhs modelTerm)) :=
-  projectMeet fun _ i => i
-
-open Hstar.Pomagma.CompletedWorkZ2 (ZHD ZTL)
-
-theorem projections :
-    Z2VALID (comp ZHD (value modelTerm)) ∧ Z2VALID (comp ZTL (value modelTerm)) := by
-  have i := flat_valid_to_ext ((Projection.validity _).mp (projectionProofs.1.sound certified))
-  have j := flat_valid_to_ext ((Projection.validity _).mp (projectionProofs.2.sound certified))
-  rw [Work.lhs,DataTerms.value_comp,Formal.first,DataTerms.value_app] at i
-  rw [Work.rhs,DataTerms.value_comp,Formal.second,DataTerms.value_app] at j
-  exact ⟨i,j⟩
-
 theorem Derives.transfer (d : Derives Γ H p) : Proves bundle (truth (target Γ H p)) := by
   apply introduce
   intro A _ o i
-  obtain ⟨_,z,j,_⟩ := (linked_iff o).mp i
-  exact (FirstOrder.Applying.conclusion_iff o _).mpr
-    ⟨(FirstOrder.Applying.premise_iff o).mpr ⟨z,j⟩,fun _ w => d.closed (model w)⟩
+  exact (FirstOrder.Applying.conclusion_iff o _).mpr ⟨i,fun _ w => d.closed (model w)⟩
 
 theorem Derives.inherited (d : Derives Γ H p) :
     Proves Representation.bundle (truth (target Γ H p)) := inheritProof d.transfer

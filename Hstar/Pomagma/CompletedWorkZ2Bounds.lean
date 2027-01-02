@@ -61,7 +61,7 @@ private theorem cb_app_app (f g : Completion) : app (app CB f) g = comp g f := b
 
 private theorem top_ne_bot : TOP ≠ BOT := fun h => not_top_le_bot (le_of_eq h)
 
-private theorem pair_at (x y f : Completion) : app (app (app PAIR x) y) f = app (app f x) y := by
+theorem pair_at (x y f : Completion) : app (app (app PAIR x) y) f = app (app f x) y := by
   approximate_completion
   exact Behavior.pair_apply _ _ _
 
@@ -113,7 +113,7 @@ private theorem zunc_at (p e x : Completion) :
   rw [ZUNC, Completion.comp_apply, tran_apply, tran_apply, Completion.comp_apply,
     b_app_app, Completion.comp_apply, b_app_app, Completion.comp_apply]
 
-private theorem zpush_at (x y e : Completion) :
+theorem zpush_at (x y e : Completion) :
     app (app (app ZPUSH x) y) e = app (app PAIR (app x e)) (app y e) := by
   rw [zpush_apply, subs_apply, Completion.comp_apply]
 
@@ -129,12 +129,12 @@ private theorem zneg_at (p e a b x : Completion) :
     app (app (app (app (app ZNEG p) e) a) b) x = app p e := by
   rw [zneg_apply, zdeny_at, Completion.comp_apply, ztl_pair]
 
-private theorem zimp_at (p q e a b x : Completion) :
+theorem zimp_at (p q e a b x : Completion) :
     app (app (app (app (app (app ZIMP p) q) e) a) b) x =
       app (app PAIR (app p e)) (app (app ZNEG q) e) := by
   rw [zimp_apply, zneg_at, subs_apply, Completion.comp_apply]
 
-private theorem zall_at (p e a1 b1 x1 a2 b2 x2 : Completion) :
+theorem zall_at (p e a1 b1 x1 a2 b2 x2 : Completion) :
     app (app (app (app (app (app (app (app ZALL p) e) a1) b1) x1) a2) b2) x2 =
       app p (app (app PAIR x1) e) := by
   rw [zall_apply, zdeny_at, zneg_at]
@@ -586,12 +586,12 @@ theorem nclosure_comp_zpost (x : Completion) : app V (comp ZPOST x) ≠ comp ZPO
 
 /-! ## Determinism and pairwise separations for Z* nullaries -/
 
-private theorem det_comp {f g : Completion} (hf : Deterministic f) (hg : Deterministic g) :
+theorem det_comp {f g : Completion} (hf : Deterministic f) (hg : Deterministic g) :
     Deterministic (comp f g) :=
   deterministic_app (deterministic_app (deterministic_of_isNormal (isNormal_of_isNormalOp isNormalOp_b)) hf) hg
 
-private theorem det_b : Deterministic B := deterministic_of_isNormal (isNormal_of_isNormalOp isNormalOp_b)
-private theorem det_c : Deterministic C := deterministic_of_isNormal (isNormal_of_isNormalOp isNormalOp_c)
+theorem det_b : Deterministic B := deterministic_of_isNormal (isNormal_of_isNormalOp isNormalOp_b)
+theorem det_c : Deterministic C := deterministic_of_isNormal (isNormal_of_isNormalOp isNormalOp_c)
 private theorem det_i : Deterministic I := deterministic_of_isNormal (isNormal_of_isNormalOp isNormalOp_identity)
 private theorem det_f : Deterministic F := by
   have hf : F = app K I := by
@@ -599,7 +599,7 @@ private theorem det_f : Deterministic F := by
     rfl
   rw [hf]
   exact deterministic_app deterministic_k det_i
-private theorem det_ci : Deterministic CI := deterministic_of_isNormal (isNormal_of_isNormalOp isNormalOp_box)
+theorem det_ci : Deterministic CI := deterministic_of_isNormal (isNormal_of_isNormalOp isNormalOp_box)
 private theorem det_cb : Deterministic CB := deterministic_of_isNormal (isNormal_of_isNormalOp isNormalOp_cb)
 private theorem det_pair : Deterministic PAIR := deterministic_of_isNormal (isNormal_of_isNormalOp isNormalOp_pair)
 
@@ -615,23 +615,23 @@ private theorem det_y : Deterministic Y := by
   have hw := det_comp (deterministic_app deterministic_s det_i) (deterministic_app det_w det_i)
   exact deterministic_app hw hw
 
-private theorem det_zhd : Deterministic ZHD := deterministic_app det_ci deterministic_k
-private theorem det_ztl : Deterministic ZTL := deterministic_app det_ci det_f
+theorem det_zhd : Deterministic ZHD := deterministic_app det_ci deterministic_k
+theorem det_ztl : Deterministic ZTL := deterministic_app det_ci det_f
 private theorem det_zunc : Deterministic ZUNC :=
   det_comp det_c (deterministic_app (deterministic_app det_c (det_comp det_b det_b)) det_pair)
-private theorem det_zpush : Deterministic ZPUSH :=
+theorem det_zpush : Deterministic ZPUSH :=
   det_comp deterministic_s (deterministic_app det_b det_pair)
-private theorem det_zeq : Deterministic ZEQ :=
+theorem det_zeq : Deterministic ZEQ :=
   det_comp (deterministic_app det_b (deterministic_app det_b deterministic_k)) det_zpush
 private theorem det_zdeny : Deterministic ZDENY :=
   det_comp (deterministic_app det_b deterministic_k)
     (det_comp (deterministic_app det_b deterministic_k) det_zunc)
 private theorem det_zneg : Deterministic ZNEG :=
   det_comp det_zdeny (deterministic_app det_cb det_ztl)
-private theorem det_zimp : Deterministic ZIMP :=
+theorem det_zimp : Deterministic ZIMP :=
   det_comp (deterministic_app det_b det_zneg)
     (det_comp (deterministic_app det_cb det_zneg) det_zpush)
-private theorem det_zall : Deterministic ZALL := det_comp det_zdeny det_zneg
+theorem det_zall : Deterministic ZALL := det_comp det_zdeny det_zneg
 private theorem det_zzero : Deterministic ZZERO :=
   deterministic_app
     (deterministic_app det_zeq

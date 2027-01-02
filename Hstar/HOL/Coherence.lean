@@ -1,7 +1,7 @@
 module
 
 public import Hstar.HOL.Retraction
-public import Hstar.HOL.Transfer
+public import Hstar.HOL.Presentation
 public import Hstar.Projection.ListTransfer
 
 /-! # Short observations of simple type theory
@@ -22,12 +22,13 @@ variable {n : ℕ} {Γ : Context n} {H : List (Tm n)} {p : Tm n}
 theorem unpack (t : Proves bundle (truth (target Γ H p))) :
     Proves bundle (FirstOrder.claim (FirstOrder.Applying.conclusion (statement Γ H p))) := by
   have k : Unified.exchange.map Schema.Clause.family ⊆ bundle := fun _ m => List.mem_append_right _ m
-  apply (FirstOrder.Key.derive_iff (Arithmetic.core_in linked) _).mp
+  apply (FirstOrder.Key.derive_iff (Arithmetic.core_in base) _).mp
   apply Proves.fire (k (.tail _ (.head _))) (fun _ => target Γ H p)
   exact fun _ i => (List.mem_singleton.mp i).symm ▸ t
 
-theorem combine {a b : FirstOrder.Form 0} (i : Proves bundle (FirstOrder.claim a))
-    (j : Proves bundle (FirstOrder.claim b)) : Proves bundle (FirstOrder.claim (a.meet b)) := by
+theorem combine {a b : FirstOrder.Form 0} (i : Proves (Arithmetic.theory linked) (FirstOrder.claim a))
+    (j : Proves (Arithmetic.theory linked) (FirstOrder.claim b)) :
+    Proves (Arithmetic.theory linked) (FirstOrder.claim (a.meet b)) := by
   have k := Arithmetic.core_in linked
   apply (FirstOrder.claim_read k _).mpr
   exact (Work.reads k).logic.pair ((FirstOrder.claim_read k _).mp i)
@@ -320,7 +321,7 @@ membership sequent and its proof of progress are both used in the deduction. -/
 theorem project (a : Identity) (t : Proves bundle (Work.truth (target ctx (premises a) (goal a))))
     (step : Identity.InternalAt linked a.decreases) : Arithmetic.Projects linked a.query := by
   apply a.project
-  apply FirstOrder.derive (Arithmetic.core_in linked) (combine (unpack t) step)
+  apply FirstOrder.derive (Arithmetic.core_in linked) (combine (withLinks (unpack t)) step)
   intro A _ o k
   obtain ⟨_,u⟩ := (FirstOrder.Applying.conclusion_iff _ _).mp k.1
   obtain ⟨basic,z,h,⟨d,w,r⟩,dec⟩ := (Identity.assertion_iff ..).mp k.2
@@ -950,8 +951,29 @@ theorem Derives.project {q : Projection.Query} (d : Derives Γ H p) (c : Compile
 
 /-- Both the short formula and its guarded native equation are Horn conclusions. -/
 theorem Derives.exportShort {q : Projection.Query} (d : Derives Γ H p) (c : Compiles Γ H p q) :
-    Proves bundle (Work.truth (target Γ H p)) ∧ Proves bundle (Work.truth q.project) ∧
-      Proves bundle (.eq (q.inputs.close q.lhs) (q.inputs.close q.rhs)) :=
+    Proves bundle (Work.truth (target Γ H p)) ∧ Arithmetic.Projects linked q :=
   ⟨d.transfer,d.project c⟩
+
+namespace Presentation
+
+/-- Both parts of a computational answer in the five-tag theory. -/
+def Answer (q : Projection.Query) :=
+  Proves ConcreteHOL (Work.truth q.project) ∧
+    Proves ConcreteHOL (.eq (q.inputs.close q.lhs) (q.inputs.close q.rhs))
+
+theorem answer {q : Projection.Query} (h : Eqn (q.inputs.close q.lhs) (q.inputs.close q.rhs)) :
+    Answer q :=
+  ⟨simulation (Signed.lift (local_in base) h.valid.proves),
+    simulation (Signed.lift (local_in base) h.proves)⟩
+
+/-- These six computational proofs are independent of the numeral link.
+The seventh example, descent for the square root of two, uses that link. -/
+theorem localAnswers (f g : Term) :
+    Answer boolGoal ∧ Answer cancelGoal ∧ Answer sums ∧ Answer (maps f g) ∧
+      Answer Tests.choiceGoal ∧ Answer Tests.higherGoal :=
+  ⟨answer boolExample,answer cancelExample,answer addComm,answer (mapComp f g),
+    answer Tests.pickEq,answer (Tests.pickEq.arg .box)⟩
+
+end Presentation
 
 end Hstar.Observation.Completion.HOL

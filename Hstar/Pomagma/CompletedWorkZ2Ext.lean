@@ -547,11 +547,11 @@ private theorem decodes_dot_iff :
     DecodesExt (app (comp p q) e) P ↔ DecodesExt (app p (app q e)) P := by
   rw [Completion.comp_apply]
 
-private theorem holds_dot (p q e : Completion) :
+theorem holds_dot (p q e : Completion) :
     Holds (comp p q) e ↔ Holds p (app q e) := by
   simp only [Holds, Completion.comp_apply]
 
-private theorem form_pull (h : Z2FORM p) (q : Completion) : Z2FORM (comp p q) :=
+theorem form_pull (h : Z2FORM p) (q : Completion) : Z2FORM (comp p q) :=
   fun e => let ⟨P, d⟩ := h (app q e); ⟨P, decodes_dot_iff.mpr d⟩
 
 private theorem decodes_atom (p q e : Completion) :
@@ -561,10 +561,10 @@ private theorem decodes_atom (p q e : Completion) :
   rw [Basis.push_at]
   exact .atom _ _
 
-private theorem form_atom (p q : Completion) : Z2FORM (comp K SUBS(comp PAIR p, q)) :=
+theorem form_atom (p q : Completion) : Z2FORM (comp K SUBS(comp PAIR p, q)) :=
   fun e => ⟨_, decodes_atom p q e⟩
 
-private theorem holds_atom (p q e : Completion) :
+theorem holds_atom (p q e : Completion) :
     Holds (comp K SUBS(comp PAIR p, q)) e ↔ app p e = app q e :=
   (decodes_atom p q e).holds
 
@@ -576,7 +576,7 @@ private theorem decodes_zero (f e : Completion) :
 private theorem form_zero (f : Completion) : Z2FORM (comp INR f) :=
   fun e => ⟨_, decodes_zero f e⟩
 
-private theorem holds_zero (f e : Completion) :
+theorem holds_zero (f e : Completion) :
     Holds (comp INR f) e ↔ app f e = BOT :=
   (decodes_zero f e).holds
 
@@ -608,7 +608,7 @@ private theorem decodes_push_iff :
   rw [Basis.push_at]
   exact ⟨DecodesExt.of_pair, by rintro ⟨_, _, i, j, rfl⟩; exact .meet i j⟩
 
-private theorem form_push_iff : Z2FORM SUBS(comp PAIR p, q) ↔ Z2FORM p ∧ Z2FORM q := by
+theorem form_push_iff : Z2FORM SUBS(comp PAIR p, q) ↔ Z2FORM p ∧ Z2FORM q := by
   constructor
   · intro h
     have both (e : Completion) : (∃ P, DecodesExt (app p e) P) ∧ (∃ Q, DecodesExt (app q e) Q) := by
@@ -621,7 +621,7 @@ private theorem form_push_iff : Z2FORM SUBS(comp PAIR p, q) ↔ Z2FORM p ∧ Z2F
     obtain ⟨Q, dq⟩ := hq e
     exact ⟨P ∧ Q, decodes_push_iff.mpr ⟨P, Q, dp, dq, rfl⟩⟩
 
-private theorem holds_push (p q e : Completion) :
+theorem holds_push (p q e : Completion) :
     Holds SUBS(comp PAIR p, q) e ↔ Holds p e ∧ Holds q e := by
   constructor
   · rintro ⟨_, d, h⟩
@@ -711,21 +711,21 @@ private theorem holds_neg (h : Z2FORM p) (e : Completion) :
   simp only [holds_dot, ztl_eq, Basis.tl_pair]
   exact ⟨fun k => k e, fun k _ => k⟩
 
-private theorem form_all (h : Z2FORM p) : Z2FORM (app ZALL p) := by
+theorem form_all (h : Z2FORM p) : Z2FORM (app ZALL p) := by
   rw [zall_apply]
   exact form_deny_iff.mpr fun x e => (form_neg_iff.mpr h) (pair x e)
 
-private theorem holds_all (h : Z2FORM p) (e : Completion) :
+theorem holds_all (h : Z2FORM p) (e : Completion) :
     Holds (app ZALL p) e ↔ ∀ x, Holds p (pair x e) := by
   rw [zall_apply, holds_deny (by rw [← zall_apply]; exact form_all h)]
   refine forall_congr' fun x => ?_
   rw [holds_neg h, not_not]
 
-private theorem form_imp (hp : Z2FORM p) (hq : Z2FORM q) : Z2FORM (app (app ZIMP p) q) := by
+theorem form_imp (hp : Z2FORM p) (hq : Z2FORM q) : Z2FORM (app (app ZIMP p) q) := by
   rw [zimp_apply]
   exact form_neg_iff.mpr (form_push_iff.mpr ⟨hp, form_neg_iff.mpr hq⟩)
 
-private theorem holds_imp (hp : Z2FORM p) (hq : Z2FORM q) (e : Completion) :
+theorem holds_imp (hp : Z2FORM p) (hq : Z2FORM q) (e : Completion) :
     Holds (app (app ZIMP p) q) e ↔ (Holds p e → Holds q e) := by
   rw [zimp_apply, holds_neg (form_push_iff.mpr ⟨hp, form_neg_iff.mpr hq⟩),
     holds_push, holds_neg hq]

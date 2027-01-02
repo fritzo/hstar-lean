@@ -25,31 +25,47 @@ local notation "K" => Term.k
 local notation "I" => Term.identity
 local notation "F" => (K ▹ I)
 
-abbrev bundle := Arithmetic.theory linked
-def draft := draftFor linked
+abbrev base := FirstOrder.Applying.premise
+
+theorem forgetLinks {A : Type} (o : FirstOrder.Ops A) (i : linked.true o) : base.true o := by
+  obtain ⟨_,z,m,_⟩ := (linked_iff o).mp i
+  exact (FirstOrder.Applying.premise_iff o).mpr ⟨z,m⟩
+
+theorem base_true : base.true FirstOrder.concrete := forgetLinks _ linked_true
+
+abbrev bundle := Arithmetic.theory base
+def draft := draftFor base
 
 theorem inventory : draft.map Schema.Clause.family = bundle ∧
     draft.length = 33 ∧ draft.all Schema.Clause.allowed = true :=
-  ⟨exact_for linked,allowed_for linked⟩
+  ⟨exact_for base,allowed_for base⟩
 
-theorem certified : Certified bundle := Arithmetic.certified linked_true
+theorem certified : Certified bundle := Arithmetic.certified base_true
 
 theorem no_false : ¬ Proves bundle (truth Work.absurd) := false_underivable certified
 
 theorem sound (σ : ℕ → Completion) : draft.Forall (Handoff.accepts σ) := by
-  simpa only [draft,List.forall_iff_forall_mem,Handoff.equivalent] using holds_for linked_true σ
+  simpa only [draft,List.forall_iff_forall_mem,Handoff.equivalent] using holds_for base_true σ
 
 /-- Every signed deduction also works with the eight-level premise. -/
-theorem inheritProof {p : Claim} (d : Proves bundle p) : Proves Representation.bundle p := by
+theorem extendTo {p : Claim} {u : FirstOrder.Form 0}
+    (h : Proves (Arithmetic.theory u) (FirstOrder.claim base))
+    (d : Proves bundle p) : Proves (Arithmetic.theory u) p := by
   apply Signed.replay _ d
-  refine ((Signed.Handles.append (Signed.native (Arithmetic.core_in levels)) ?_).append
+  refine ((Signed.Handles.append (Signed.native (Arithmetic.core_in u)) ?_).append
     (Signed.native (fun _ i => List.mem_append_left _ (List.mem_append_right _ i)))).append
       (Signed.native (fun _ i => List.mem_append_right _ i))
   intro c m σ l a e _
   obtain rfl := List.mem_singleton.mp m
   cases e with
-  | forward => exact (FirstOrder.Key.derive_iff (Arithmetic.core_in levels) linked).mpr derive_linked
+  | forward => exact (FirstOrder.Key.derive_iff (Arithmetic.core_in u) base).mpr h
   | reverse _ _ i => cases i
+
+theorem withLinks {p : Claim} (d : Proves bundle p) : Proves (Arithmetic.theory linked) p :=
+  extendTo (FirstOrder.derive (Arithmetic.core_in linked) (Arithmetic.fact linked) forgetLinks) d
+
+theorem inheritProof {p : Claim} (d : Proves bundle p) : Proves Representation.bundle p :=
+  extendTo (FirstOrder.derive (Arithmetic.core_in levels) derive_linked forgetLinks) d
 
 theorem irrational_replay : Arithmetic.Projects linked irrational :=
   rootTwo.project (rootTwo.eliminate (descent_from (Arithmetic.fact linked)))
