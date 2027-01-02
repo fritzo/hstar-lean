@@ -159,9 +159,55 @@ as soft search objectives rather than rigid requirements:
 
 We initially avoid scoring candidates solely by how many textbook axioms they
 reproduce, which biases search back toward familiar encodings. Instead we
-evaluate every candidate across four complementary lenses.
+evaluate every candidate across five complementary lenses: intrinsic universal
+properties, a three-level strength criterion, explicit background-theory
+accounting, model-theoretic ceilings, and finite-budget proof economy.
 
-### 1. Intrinsic universal-property checklist
+### 1. Three-level strength criterion and initial targets
+
+Distinguish three levels of proof-theoretic success:
+
+| Level | What it establishes |
+| --- | --- |
+| Semantic expressiveness | A judgment characterizes well-foundedness or another difficult property in `Completion`. |
+| Individual proof strength | The calculus proves termination or well-foundedness of a particular challenging construction. |
+| Uniform proof-theoretic lower bound | The calculus faithfully interprets a specified strong proof system, or proves a corresponding family of transfinite induction principles. |
+
+The third level is our primary mathematical success criterion. Two concrete
+initial reference targets set the bar high enough to force genuinely infinitary
+induction while leaving wide freedom in the choice of logic:
+
+- **`ATR_0` / Feferman-Schutte ordinal `Gamma_0`:** either a faithful
+  interpretation of arithmetical transfinite recursion, or a direct native
+  construction of transfinite induction along a transparent family of ordinal
+  notations cofinal in `Gamma_0`.
+- **`ID_1` / Bachmann-Howard ordinal:** non-iterated positive inductive
+  definitions, where the existing `interpretID1` interface in
+  [PositiveInductive.lean](../Hstar/Oracle/PositiveInductive.lean) provides a
+  convenient comparison point.
+
+Classical logic is not required up front: a native constructive, substructural,
+or unfamiliar logic reaching `Gamma_0` or Bachmann-Howard strength is equally
+successful, with classical interpretations treated as a possible later layer.
+
+### 2. Permitted background theory and strength accounting
+
+Whenever we claim a strength bound for a newly discovered rule set, record
+explicitly which background standard it inherits:
+
+| Standard | Permitted background |
+| --- | --- |
+| **Minimal** | Combinatory computation, join, order, congruence, and extensionality |
+| **Native** | Additionally, established program laws for `A`, `V`, `Y`, types, observers, and related constructions |
+| **Logical** | Additionally, an existing calculus of sequents, substitution, quantification, and classical reasoning |
+
+Our target standard is **Native**, using **Logical** as an intermediate
+research instrument and stripping inherited logical machinery down to **Native**
+(or **Minimal**) once a candidate succeeds. Every inherited principle that
+contributes proof-theoretic strength must be accounted for separately so that
+background strength is never misattributed to a small added rule.
+
+### 3. Intrinsic universal-property checklist
 
 For every proposed combinator, relation, or rule schema, test:
 
@@ -176,11 +222,11 @@ For every proposed combinator, relation, or rule schema, test:
 | Generation vs. fixed points | Does it separate inductively generated objects from arbitrary fixed points? |
 | Coincidence | Do independent order-theoretic, algebraic, and operational views coincide? |
 
-### 2. Model-theoretic strength ceilings
+### 4. Model-theoretic strength ceilings and diagnostic litmus ladder
 
-To detect quickly whether a candidate Horn system is too weak to cross a given
-proof-theoretic barrier, test whether its rules remain sound in restricted
-submodels of `Completion`:
+To detect quickly whether a candidate Horn system is capped below a target
+ordinal, test whether its rules remain sound in restricted submodels of
+`Completion`:
 
 - **Finite / algebraic approximations:** separates non-trivial inductive
   principles from pure equational/lattice laws.
@@ -191,20 +237,20 @@ submodels of `Completion`:
   detects whether a system is capped below `Pi^1_1-CA_0` or `Z_2`, analogous to
   the countermodel separations in [separation-deletion.md](separation-deletion.md).
 
-### 3. Concrete `SKJ` strength litmus ladder
-
-Maintain a small, fixed ladder of pure `SKJ` target statements spanning
-increasing proof-theoretic tiers, so different candidate foundations can be
-compared apples-to-apples on actual program conclusions:
+In parallel, maintain a small **diagnostic litmus ladder** of pure `SKJ` target
+statements spanning increasing proof-theoretic tiers (treating individual
+examples as diagnostics rather than substitutes for a uniform lower bound):
 
 - **Tier 0 (Elementary / equational):** recursive list/arithmetic identities,
   `Y (DIV ∘ f) = DIV (Y f)`, irrationality of `sqrt(2)` as a zero-test.
-- **Tier 1 (`PA` / `epsilon_0`):** operational Ackermann totality
-  ([proof-discovery-and-strength.md](proof-discovery-and-strength.md)),
-  Goodstein/Hydra termination equations, `UniqueFix` for `epsilon_0` orderings.
+- **Tier 1 (`PA` / `epsilon_0`):** operational Ackermann totality (provable in
+  `PA`, [proof-discovery-and-strength.md](proof-discovery-and-strength.md)),
+  and — strictly beyond `PA` — general Goodstein/Hydra termination equations
+  and `UniqueFix` for `epsilon_0` orderings.
 - **Tier 2 (`WKL_0` / `ACA_0` / `ATR_0`):** Cantor-space compactness / Konig's
   lemma on binary `SKJ` trees, arithmetical comprehension zero-sets,
-  comparability of computable well-orders.
+  comparability of computable well-orders, and transfinite induction toward
+  `Gamma_0`.
 - **Tier 3 (`ID_1` / `Pi^1_1-CA_0`):** well-foundedness of countably branching
   trees, disjunctive/existential positive inductive definitions (overcoming the
   `D ∧ Box_R` obstruction in [PositiveInductive.lean](../Hstar/Oracle/PositiveInductive.lean)),
@@ -213,9 +259,10 @@ compared apples-to-apples on actual program conclusions:
   Horn saturator (`Y F_T ≤ G`), Borel determinacy instances, and higher-order
   totality / universe principles.
 
-### 4. Finite-budget proof economy
+### 5. Finite-budget proof economy
 
-Whenever a candidate survives semantic soundness and strength checks, measure:
+Whenever a candidate survives semantic soundness and strength checks, measure
+proof economy separately from asymptotic strength:
 
 - Rule count, free-variable count, and extra nullary/relation count;
 - Proof steps, predicate/subterm width, and extra classes `W_{D0}` on the
@@ -276,25 +323,27 @@ extensionality.
      `SKJ` term `t` gets an executable quotation `q_t` satisfying
      `q_t (T f) = f t` for all `f ∈ Completion`, `eval a = a (T I)` recovers
      `t`, and pure density yields the order embedding `T f ≤ T g <=> f ≤ g`.
-4. **Sharp separation (`T ⊨ I` vs. `T ⊬ I`):**
-   - *Conjecture to check in Lean:* `T` has **no** left inverse `L ∈ Completion`
-     satisfying `L ∘ T = I`. Sketch via `A`'s fresh-name machine
-     ([main.tex](../papers/acombinator/main.tex), Section 4.3): with two
+4. **Open left-inverse question (`T ⊨ I` vs. `T ⊬ I`) and restricted recoverability:**
+   - *Open question to settle in Lean:* Does `T` admit a left inverse
+     `L ∈ Completion` satisfying `L ∘ T = I`? Both outcomes are informative: a
+     left inverse would yield an unexpected form of executable quotation, while
+     a no-go proof cleanly separates uniform recoverability (`⊢`) from semantic
+     determination (`⊨`).
+   - *Candidate obstruction to test:* Using `A`'s fresh-name machine
+     ([main.tex](../papers/acombinator/main.tex), Section 4.3) with two
      independent generic pairs `(r, s)` and `(r', s')`, every argument passed
-     to `s` inside `T s` is a closed pure term built from `G` and `APP` (never
-     containing `s'`, since `k` only wraps outside `T`). For any pure `L_0 ≤ L`,
-     `r' (r (L_0 (T s) (s' I)))` is bounded by `I` yet cannot produce an
-     `s'`-headed payload, forcing it to `BOT`, so joining over `L_0 ≤ L` gives
-     `BOT ≠ I`.
-   - *Strategic takeaway:* Uniform recoverability `⊢` is purely continuous and
-     constructive (`R ⊢ T` via `Y`), whereas semantic determination `⊨` crosses
-     into non-factorizable reflection (`T f ≤ T g |- f ≤ g`). Studying the
-     exact boundary between `⊢` and `⊨` — and coupling `⊢` with `Determines`
-     (Path 5) — isolates where genuine strength enters.
+     to `s` inside `T s` appears to be a closed pure term built from `G` and
+     `APP` (never containing `s'`, since `k` wraps outside `T`), suggesting
+     `r' (r (L_0 (T s) (s' I))) = BOT` for every pure `L_0 ≤ L` bounded by `I`,
+     which would force `L ∘ T ≠ I`.
+   - *Intermediate recoverability:* Also investigate recoverability restricted
+     to structured classes of observers (e.g., additive observers, Scott
+     closures, or observer type codes) and how it couples with `Determines`
+     (Path 5).
 
 **First milestone:** Formalize `T`, `literal`/`apply`/`eval`, `T f ≤ T g <=> f ≤ g`,
-the exact `h ∘ R = T` trace theorem, and the no-left-inverse theorem for `T` in
-`hstar-lean`.
+the exact `h ∘ R = T` trace theorem, and settle the left-inverse question for
+`T` in `hstar-lean`.
 
 ---
 
@@ -310,29 +359,33 @@ and Brouwer ordinals) into single finite experiments, generalizing
 - In [ChurchInduction.lean](../Hstar/Oracle/ChurchInduction.lean), the raw
   Church numeral cast `N = ∀X. (X → X) → X → X` satisfies
   `N c I BOT = BOT <=> c ≤ V <=> ∀f x, f x ≤ x => c f x ≤ x`.
-- Consider the branching W-type cast
-  `W_I = ∀X. ((I → X) → X) → X`, i.e.,
-  `W_I c g = A (λr s. r (c (λu. s (g (r ∘ u)))))`.
+- Include a nullary leaf constructor from the outset (a signature with only an
+  infinitely branching constructor has an empty well-founded part). Consider
+  the Brouwer-tree / branching W-type cast
+  `W_I = ∀X. ((I → X) → X) → X → X` (and optionally a unary successor as in
+  `∀X. ((I → X) → X) → (X → X) → X → X`), where
+  `W_I c g z = A (λr s. r (c (λu. s (g (r ∘ u))) (s z)))`.
   Even though the unquantified payload `I` occurs negatively, `W_I` is still a
   join-preserving closure (`thm:alltypes` in [main.tex](../papers/acombinator/main.tex)).
-- For a countable enumerator `E` (e.g. over Scott numerals), if `u n ≤ s BOT`
-  for every `n`, then `r (u n) ≤ BOT` for every `n`, so `E (r ∘ u) = BOT` and
-  `s (E (r ∘ u)) = s BOT`. Thus `s BOT` is preserved even across countably
-  infinite branching.
+- For a countable enumerator `E` (e.g. over Scott numerals) and `z = BOT`, if
+  `u n ≤ s BOT` for every `n`, then `r (u n) ≤ BOT` for every `n`, so
+  `E (r ∘ u) = BOT` and `s (E (r ∘ u)) = s BOT`. Thus `s BOT` is preserved even
+  across countably infinite branching.
 - **Open questions to resolve:**
-  1. What is the exact semantic characterization of `W_I c E = BOT` (and
-     guarded variants where `I` is replaced by a numeral or code closure)?
-  2. Does `W_I` (or a finite-rank polymorphic family such as
-     `∀X. ((Nat → X) → X) → (X → X) → X → X`) capture infinitary accessibility
-     or disjunctive/existential positive inductive definitions — addressing the
-     `D ∧ Box_R` branching obstruction proved in
-     [PositiveInductive.lean](../Hstar/Oracle/PositiveInductive.lean)?
+  1. What is the exact semantic characterization of `W_I c E BOT = BOT` (and
+     guarded variants where `I` is replaced by a numeral or code closure), and
+     how do we distinguish genuine well-founded trees from invariant-preserving
+     partial or infinite trees?
+  2. Does `W_I` capture infinitary accessibility or disjunctive/existential
+     positive inductive definitions — addressing the `D ∧ Box_R` branching
+     obstruction proved in [PositiveInductive.lean](../Hstar/Oracle/PositiveInductive.lean)?
   3. What finite readback / tree-repair theorem replaces `TreeRepair.lean` when
      the payload occurs negatively?
 
-**First milestone:** Test `W_I c E = BOT` on concrete finite, infinite, and
-ill-typed trees, characterize its kernel in Lean (or exhibit an exact
-counterexample showing what negative `I` leaks and how guarding `I` repairs it).
+**First milestone:** Test `W_I c E BOT = BOT` on concrete finite, well-founded
+infinitely branching, infinite non-well-founded, and ill-typed trees;
+characterize its kernel in Lean (or exhibit an exact counterexample showing
+what negative `I` leaks and how guarding `I` repairs it).
 
 ---
 
@@ -340,7 +393,8 @@ counterexample showing what negative `I` leaks and how guarding `I` repairs it).
 
 **Summary:** Generalize `A` (`r ∘ s ≤ I`) and `D` (`h x = BOT`) into a
 systematic search over small 2- and 3-variable relational diagrams `Phi` to
-find new definable combinators and crisp completed binders.
+find new definable combinators and crisp completed binders, separating
+computational definability from logical strength.
 
 **Core idea:** For any Horn condition `Phi(x1, ..., xk)` over `Completion`, the
 correlated tuple supremum
@@ -352,31 +406,44 @@ across components, and automatically satisfies the same 3-clause Horn shape as
 `A` (introduction from `Phi`, naturality in callbacks, and elimination whenever
 `Phi` bounds a join-preserving expression).
 
+**Maximal-representative reduction technique:** When admissible tuples admit a
+maximal representative indexed by simpler parameters, `C_Phi` can collapse
+directly to an existing correlated binder. For example, for any `x, y`, the
+greatest `f` mapping `x` below `y` is the step residual `λu. y ⊔ N(x) u`,
+expressible directly from `D`.
+
 **High-priority specific candidates:**
 
-1. **Fixed-point annihilator binder `D_Y`:**
+1. **Fixed-point annihilator binder `D_Y` (candidate pure-`SKJ` solution via `D`):**
    ```text
    D_Y = ⨆ { ⟨h, f⟩ | h ∘ f ≤ h  ∧  h BOT = BOT } = ⨆_f ⟨N (Y f), f⟩.
    ```
-   Because `{ h | h ∘ f ≤ h ∧ h BOT = BOT }` is closed under arbitrary joins
-   with greatest element `N (Y f)`, `D_Y` binds every transition `f` with the
-   annihilator of its least fixed point `Y f`. Testing `D_Y (λh f. h (c f BOT)) = BOT`
-   directly checks `∀f, c f BOT ≤ Y f` (`Church.test_Y`).
-   - *Key question:* Is `D_Y` pure-`SKJ` definable (via `A`, `V`, `Y`), or
-     strictly completed?
+   Put `F_x y = x ⊔ N(x) y`. Then `F_x` is the greatest program mapping `x`
+   below itself, its Kleene chain stabilizes at step 1 (`F_x BOT = x`,
+   `F_x x = x`, so `Y F_x = x`), and every `f` satisfies `f ≤ F_{Y f}`. This
+   yields the candidate pure-`SKJ` identity (to verify in Lean):
+   ```text
+   D_Y = ⨆_x ⟨N x, F_x⟩ = D (λh x. ⟨h, λy. x ⊔ h y⟩).
+   ```
+   Testing `D_Y (λh f. h (c f BOT)) = BOT` directly checks `∀f, c f BOT ≤ Y f`
+   (`Church.test_Y`).
 2. **Boolean-center quantifier `B_P`:**
    From [MaskBoolean.lean](../Hstar/Oracle/MaskBoolean.lean), `p ⊔ q = U ∧ p ∘ q = E`
    characterizes exact subsets of `Nat` and their complements. Define:
    ```text
    B_P = ⨆ { ⟨p, q⟩ | p ⊔ q = U  ∧  p ∘ q = E }.
    ```
-   `B_P` gives monotone positive access to both `n ∈ X` and `n ∉ X`
-   simultaneously without a non-monotone complement operation, and
-   `B_P f = BOT <=> ∀X ⊆ Nat, f X X^c = BOT` is exact for zero-tests.
-   - *Key question:* Because Cantor space `2^Nat` is compact and finite/cofinite
-     complements are dense, is `B_P` **pure-`SKJ` definable** (giving a 3-clause
-     native combinator for Cantor-space compactness / `WKL_0`)? And what does
-     its non-compact Baire-space (`Nat^Nat`) cousin give?
+   Unlike `D_Y`, distinct complementary pairs `(p, q)` form an antichain
+   (raising `p` lowers `q`), so maximal-representative reduction cannot
+   collapse `B_P` to `D`. `B_P` gives monotone positive access to both `n ∈ X`
+   and `n ∉ X`, and `B_P f = BOT <=> ∀X ⊆ Nat, f X X^c = BOT` is exact for
+   zero-tests.
+   - *Key questions (separating computability from proof strength):* First,
+     because Cantor space `2^Nat` is compact and finite/cofinite complements
+     are dense, is `B_P` pure-`SKJ` definable? Second, even if a finite
+     enumerator realizes `B_P`, what Horn rules are required to derive the
+     corresponding compactness principle (`WKL_0`) *inside* the proof calculus?
+     And what does its non-compact Baire-space (`Nat^Nat`) cousin give?
 3. **Systematic small-diagram enumeration:**
    Write an exploratory script (in the spirit of
    [single_generator.py](../scripts/single_generator.py) and
@@ -384,12 +451,14 @@ across components, and automatically satisfies the same 3-clause Horn shape as
    3-variable conditions `Phi` over `{APP, COMP, JOIN, I, BOT, TOP, V, Y, DIV}`
    (commuting pairs `f ∘ g = g ∘ f`, exact `typedef` retracts
    `r ∘ s = I ∧ s ∘ r ∘ s ∘ r = s ∘ r`, simulations `h ∘ f ≤ g ∘ h ∧ h BOT = BOT`,
-   triple invariants `h (f x) ≤ h x`), filtering out trivial collapses to `TOP`
-   or `BOT`, and classifying survivors into: (a) reduces to `A`/`D`, (b) new
-   pure-`SKJ` combinator, (c) strictly completed `Pi^1_1`/higher-order binder.
+   triple invariants `h (f x) ≤ h x`), applying maximal-representative
+   reduction first to identify collapses to `A`/`D`, pruning trivial collapses
+   to `TOP`/`BOT`, and classifying survivors into new pure-`SKJ` combinators
+   versus strictly completed `Pi^1_1`/higher-order binders.
 
-**First milestone:** Decide pure-`SKJ` definability of `B_P` and `D_Y` in Lean,
-and run an initial census of small 2-variable diagrams `Phi`.
+**First milestone:** Verify `D_Y = D (λh x. ⟨h, λy. x ⊔ h y⟩)` in Lean, decide
+pure-`SKJ` definability (and Horn-calculus compactness) of `B_P`, and run an
+initial census of small 2-variable diagrams `Phi`.
 
 ---
 
@@ -421,14 +490,17 @@ observer algebra without serialized set-theory syntax.
    guarded function/dependent products (avoiding `ObserverSelf` by carrying the
    domain's negative/guard data), and inductive generation (`RuleInduction` /
    `lfpClass`).
-2. **Mahlo reflection directly on observer types:**
+2. **Mahlo reflection directly on observer types (and the representation challenge):**
    In [observer-types.md](observer-types.md), `F : M → M` is a single
    inequality `M ∘ (C B F) ∘ M ≤ M ∘ (C B F)`. A Mahlo reflection principle
    says every `F : M → M` has a non-empty sub-universe `U_0 ∈ M` (`M ≤ U_0`,
    `(C I U_0) ∘ M ≤ C I U_0`, `U_0 BOT ≠ TOP`) already closed under `F`.
-   Countable models embed into `Completion` by Lowenheim-Skolem, potentially
-   reaching `KPM` / `ZFC`-scale strength in a handful of observer inequalities
-   instead of hundreds of de Bruijn applications.
+   *Central mathematical challenge:* Existence of a countable elementary
+   submodel externally (by Lowenheim-Skolem) does **not** automatically supply
+   an observer code `M` or `U_0` inside `Completion` whose carrier satisfies
+   the required closure and reflection equations. Constructing such an observer
+   code (or identifying the exact obstruction if none exists) is the primary
+   technical target of this path.
 3. **Reflective closure of rule operators (`F G ≤ G`):**
    Study Feferman-style unfolding and autonomous reflection directly on
    combinators `F` representing Horn saturators: what is the smallest Horn
@@ -456,7 +528,8 @@ explicit induction formulas.
    `g x ≤ g (Y f)` (so `ObsUnique f I <=> UniqueFix f`, while allowing auxiliary
    state of `f` to remain ambiguous whenever `g` cannot tell solutions apart).
    Crucially, `{ g | ObsUnique f g }` is upward-closed under recoverability
-   (`g ⊢ g'` preserves `ObsUnique f`), linking Path 1 and Path 5 directly.
+   (`g ⊢ g'` preserves `ObsUnique f`), pointing toward a common algebra of
+   proofs and induction principles linking Path 1 and Path 5.
 2. **Coinductive relation `COIND f x` (`∃y, x ≤ y ∧ y ≤ f y`):**
    Unlike the greatest fixed point operator `ν`, which fails Scott continuity
    as a combinator in `f`, the binary relation `COIND f x` is downward-closed
@@ -481,9 +554,10 @@ on operational Ackermann and mutual-recursion litmus problems against
 
 ### Path 6: Native game determinacy as an infinitary quantifier-swap principle
 
-**Summary:** Explore whether two-player infinite games on `Completion`
-strategies yield `ATR_0` through `ZFC^-` strength from a tiny `PLAY` combinator
-and a single minimax quantifier-swap rule, with no set-theory syntax.
+**Summary:** Retain as a high-risk, high-reward direction whether two-player
+infinite games on `Completion` strategies yield `ATR_0` through `ZFC^-`
+strength from a tiny `PLAY` combinator and a single minimax quantifier-swap
+rule, with no set-theory syntax.
 
 **Core idea:**
 
@@ -503,27 +577,29 @@ and a single minimax quantifier-swap rule, with no set-theory syntax.
 
 **Open design questions:**
 
-1. How should the quantifier swap be packaged as a 0-2 variable Horn rule
+1. **First bottleneck — faithful strategy quantification:** How do we represent
+   quantification over *total, legal* strategies faithfully in `Completion`
+   while keeping the judgments small and free of heavy wrapper overhead?
+2. How should the quantifier swap be packaged as a 0-2 variable Horn rule
    (e.g., via a unary predicate `NO_WIN1 w` / `HAS_WIN2 w`, or via a Skolemized
    winning-strategy witness / game-value operator in `Completion`)?
-2. How cheaply do game-determinacy deductions export back to ordinary `EQUAL`
+3. How cheaply do game-determinacy deductions export back to ordinary `EQUAL`
    and `LESS` facts on pure `SKJ` combinators (e.g., via Lorenzen/Hintikka game
    semantics for arithmetic)?
-3. Can finite-rank determinacy (`Sigma^0_1`, `Sigma^0_2`) be proved sound in
+4. Can finite-rank determinacy (`Sigma^0_1`, `Sigma^0_2`) be proved sound in
    Lean quickly before attempting full Borel determinacy?
 
-**First milestone:** Formalize `PLAY` and open (`Sigma^0_1`) determinacy in
-`Completion`, verify soundness in Lean, and test a concrete arithmetic
-derivation via game strategies.
+**First milestone:** Formalize `PLAY` and a compact total-strategy guard for
+open (`Sigma^0_1`) determinacy in `Completion`, verify soundness in Lean, and
+test a concrete arithmetic derivation via game strategies.
 
 ---
 
-### Path 7: Symmetry, invariance, and optimal literal coding
+### Path 7: Symmetry, invariance, and optimal literal coding (cross-cutting)
 
-**Summary:** Search systematically for rigidity principles generalizing
-[two-probes.md](two-probes.md) and for optimal literal combinator encodings
-that keep whichever logical primitives win in Paths 1-6 cheap during finite
-saturation.
+**Summary:** Run continuously throughout the project to find rigidity
+principles generalizing [two-probes.md](two-probes.md) and simpler, lower-cost
+presentations of whatever Paths 1-6 uncover.
 
 **Core questions:**
 
@@ -562,19 +638,21 @@ heavy encoding.
 
 ### Phase 1: Rapid proof-or-refutation sprints on four flagship conjectures (Days 3-7)
 
-Run four independent, time-boxed sprints to settle the sharpest mathematical
-questions before committing to any single framework:
+Run four independent, time-boxed sprints (adjusting schedule freely as
+mathematical discoveries dictate) to settle the sharpest questions before
+committing to any single framework:
 
-1. **Sprint 1A (Path 1):** Formalize the colleague's trace observer `T`
-   (`h ∘ R = T`), the calculus observer `T_SKJ` (`literal`/`apply`/`eval` and
-   `T f ≤ T g <=> f ≤ g`), and prove `T_SKJ` has no left inverse in
-   `Completion` (`T_SKJ ⊨ I` vs. `T_SKJ ⊬ I`).
-2. **Sprint 1B (Path 3):** Settle whether the Boolean-center binder `B_P` and
-   the fixed-point annihilator binder `D_Y` are pure-`SKJ` definable or strictly
-   completed, and pin down their 3-clause Horn characterizations.
-3. **Sprint 1C (Path 2):** Characterize `W_I c E = BOT` (for
-   `W_I = ∀X. ((I → X) → X) → X`) in Lean, testing whether it lifts
-   `Church.induction_iff` to infinitary branching.
+1. **Sprint 1A (Path 1):** Formalize the trace observer `T` (`h ∘ R = T`), the
+   calculus observer `T_SKJ` (`literal`/`apply`/`eval` and
+   `T f ≤ T g <=> f ≤ g`), settle the left-inverse question for `T_SKJ`, and
+   map restricted classes of recoverability.
+2. **Sprint 1B (Path 3):** Verify `D_Y = D (λh x. ⟨h, λy. x ⊔ h y⟩)` in Lean,
+   settle whether the Boolean-center binder `B_P` is pure-`SKJ` definable, and
+   separate its computability from what Horn rules derive `WKL_0` compactness.
+3. **Sprint 1C (Path 2):** Characterize `W_I c E BOT = BOT` (for the
+   leaf-bearing `W_I = ∀X. ((I → X) → X) → X → X`) in Lean, testing whether it
+   lifts `Church.induction_iff` to infinitary branching and separates
+   well-founded trees from partial or infinite ones.
 4. **Sprint 1D (Path 5):** Formalize `ObsUnique f g` and `COIND f x`, check
    their closure under recoverability `⊢`, and test whether they compress
    Ackermann or mutual-recursion proofs.
