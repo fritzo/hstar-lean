@@ -2,10 +2,12 @@
 
 One fixed representation of arithmetic now exports proofs of universal
 two-variable polynomial equations and disequations. Addition commutativity
-and irrationality of the square root of two produce the original programs,
-with 22 and 55 distinct applications respectively. Both yield logical
+and irrationality of the square root of two use the shared compact programs,
+with 22 and 49 distinct applications respectively. Both yield logical
 validity (`LVALID`) and native equality (`EQUAL`) of the guarded programs.
 
+The [higher-order logic layer](hol-projection.md) derives the same two
+statements from a shared premise without nested universes.
 The [dependent calculus](lean-projection-calculus.md) now derives addition
 commutativity by induction and uses this same export.
 
@@ -38,7 +40,7 @@ language also supplies zero, addition and multiplication. The translator
 keeps unary programs separate until both arguments are needed. It compiles
 disequality by comparing the Boolean equality test to the false selector.
 
-For an identity `p`, the three entry points all produce
+For the eight-level premise and identity `p`, these three entry points produce
 `Arithmetic.Projects levels p.query`.
 
 | Theorem in `Representation.Identity` | Input |
@@ -64,6 +66,15 @@ program actions, elementary arithmetic and two decoders. `extends_levels`
 recovers the earlier universe assertion. This strengthening matters because
 `Unified.sum_independent` permits independent interpretations of program
 names in the earlier signature.
+
+`linked` uses the same two decoders with just the callable set laws
+and elementary arithmetic. `forget_levels` removes the eight levels and
+recursion stages while retaining the witness. `Identity.InternalAt`
+indexes the proof by its premise. The assertion being proved keeps the
+decoder and membership witness and can discard the universe chain.
+The arithmetic actions now include duplication, `W f x = f x x`. Square
+duplicates the argument to iterative multiplication and doubling duplicates
+it to addition. The equation with multiplication by two requires a numeral.
 
 * `Arithmetic.Number` tests whether every pair of programs agreeing under
   the numerical trace agrees at the proposed input. `number_iff` identifies
@@ -139,19 +150,20 @@ merging. They measure neither probabilistic code length nor proof depth.
 | Formula or program | Named leaves | Distinct applications |
 | --- | ---: | ---: |
 | Earlier universe premise | 13,388 | 656 |
-| Elementary actions and arithmetic | 5,721 | 364 |
+| Elementary actions and arithmetic | 5,705 | 380 |
 | Least successful argument principle alone | 1,951 | 129 |
-| Combined local premise | 7,664 | 414 |
-| Linked premise in the packed sequent | 71,986 | 1,874 |
-| Linked formula named by `LEVELS` | 71,974 | 1,867 |
-| Linked assertion of irrationality | 110,200 | 2,297 |
+| Combined local premise | 7,648 | 430 |
+| Shared premise in the packed sequent | 66,730 | 1,721 |
+| Eight-level premise in the packed sequent | 71,972 | 1,889 |
+| Linked formula named by `LEVELS` | 71,960 | 1,882 |
+| Linked assertion of irrationality | 106,271 | 2,197 |
 | Projected addition commutativity | 42 | 22 |
-| Projected irrationality | 98 | 55 |
+| Projected irrationality | 86 | 49 |
 
 Run the checks from the repository root.
 
 ```sh
-lake build Hstar.Projection.Polynomial Hstar.Projection.Casts Hstar.Projection.Streams
+lake build Hstar.HOL.Retraction Hstar.Projection.Casts Hstar.Projection.Streams
 lake env lean --run scripts/projection_sizes.lean
 lake env leanchecker --verbose Hstar.Projection
 lake test

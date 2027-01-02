@@ -147,7 +147,7 @@ Run the following commands from the repository root. The
 [headline checks](../Test/Headlines/Projection.lean) pin statements and axioms.
 
 ```sh
-lake build Hstar.Projection.Casts Hstar.Projection.Streams Hstar.Projection.Polynomial
+lake build Hstar.HOL.Retraction Hstar.Projection.Casts Hstar.Projection.Streams
 lake env lean --run scripts/projection_sizes.lean
 lake env leanchecker --verbose Hstar.Projection
 lake test

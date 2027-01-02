@@ -2,7 +2,8 @@ import Hstar.Projection.Handoff
 
 /-! Print the linked inventory in prefix order. The delta uses the existing
 five-tag vocabulary. Pass --local for conditional trace rules, --delta for
-only the additional rules, or --definitions for MACHINE. LEVELS is an abstract parameter. -/
+only the additional rules, or --definitions for MACHINE. The --hol option
+selects the local layer of higher-order logic, omitting the level premise and bounds. -/
 
 open Hstar Hstar.Observation.Completion
 open Reflection Projection Schema Unified
@@ -149,10 +150,11 @@ def main (args : List String) : IO Unit := do
     let .app f x := TraceTest.machine | throw (IO.userError "expected an application")
     IO.println s!"EQUAL MACHINE {((term f).apply (term x)).text}"
     return
-  unless args.all (["--local","--delta"].contains ·) do
-    throw (IO.userError "expected --definitions or [--local] [--delta]")
+  unless args.all (["--local","--delta","--hol"].contains ·) do
+    throw (IO.userError "expected --definitions or [--local] [--delta] [--hol]")
   unless Representation.draft.length == 33 do throw (IO.userError "review changed rule positions")
   let emit (i : Nat) (s : String) : IO Unit := do
+    if args.contains "--hol" && (i == 22 || (38 ≤ i && i ≤ 41)) then return
     if args.contains "--delta" then
       if origin i == "delta" || origin i == "shortcut" then
         IO.println ""

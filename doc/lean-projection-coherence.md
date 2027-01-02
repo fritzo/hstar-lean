@@ -134,7 +134,7 @@ adds the arithmetic and list representation assertions.
 | List composition | 52 / 38 | 16 | 2 | 1 | 4 |
 | Vector lookup after two maps | 48 / 34 | 15 | 2 | 1 | 2 |
 | Addition | 36 / 22 | 61 | 6 | 2 | 11 |
-| Square root of two | 69 / 55 | — | — | — | — |
+| Square root of two | 62 / 49 | — | — | — | — |
 
 Pair roots count distinct arguments of the form `PAIR x y` in the two
 slots of conditional equation steps. Extra applications include their
@@ -158,7 +158,7 @@ Run these checks from the repository root.
 
 ```sh
 lake build Hstar.Projection.Casts Hstar.Projection.Coherence Hstar.Projection.Certificates
-lake build Hstar.Projection.Streams Hstar.Projection.Polynomial
+lake build Hstar.HOL.Retraction Hstar.Projection.Streams
 lake env lean --run scripts/projection_sizes.lean
 lake env leanchecker --verbose Hstar.Projection
 lake test

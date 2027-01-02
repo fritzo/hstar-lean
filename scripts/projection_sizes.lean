@@ -1,3 +1,4 @@
+import Hstar.HOL.Retraction
 import Hstar.Projection.Casts
 import Hstar.Projection.Certificates
 import Hstar.Projection.Coherence
@@ -123,6 +124,7 @@ def representationReport : IO Unit := do
   showForm "basic" Arithmetic.basic
   showForm "minimal" Arithmetic.minimal
   showForm "elementary" Arithmetic.elementary
+  showForm "shared" Representation.linked
   showForm "linked" Representation.levels
   let t := tally (TraceTest.machine :: names) [Reflection.FirstOrder.Key.term Representation.levels]
   IO.println s!"levels-term machine {t.leaves}/{t.nodes.size}"
@@ -211,11 +213,12 @@ def previous : Term → Term
 def benchmarks : List (String × Term) :=
   let f := Term.inl
   let g := Term.inr
-  [("machine",TraceTest.machine),("same",sameNat),("same-pair",Compact.same),
-   ("square",square),("square-w",Compact.sq),("diagonal",Compact.diagonal),("mul-iterate",Compact.product),
-   ("double",multiply ▹ Projection.two),("double-w",Compact.twice),
-   ("sqrt2-compact",Compact.rootTwo.project),
-   ("map",mapList f),("bot-map",Streams.botMap f),("add",addition),("mul",multiply),
+  [("machine",TraceTest.machine),("same-legacy",sameNat),("same",Compact.same),
+   ("square-legacy",square),("square-w",Compact.sq),("square",Compact.diagonal),("mul",Compact.product),
+   ("double-legacy",multiply ▹ Projection.two),("double",Compact.twice),
+   ("sqrt2-legacy",originalIrrational.project),
+   ("bool-ext",HOL.boolGoal.project),("cancel",HOL.cancelGoal.project),("range",HOL.rangeGoal.project),
+   ("map",mapList f),("bot-map",Streams.botMap f),("add",addition),("mul-legacy",multiply),
    ("lists",(maps f g).project),("vectors",(Streams.botMapQuery f g).project),
    ("get-map",(Streams.botMapQuery f .identity).project),("scott-get",(vectors f).project),
    ("sums",sums.project),("sqrt2",irrational.project),("mordell",mordell.query.project),
@@ -246,6 +249,11 @@ def main (args : List String) : IO Unit := do
   report "scott-get" getEq (Cast.vectors f) (some (getMap f).valid)
   report "sums" (add.compare add.flip) Cast.sums (some addComm.valid)
   report "sqrt2" irrational Cast.irrational none
+  let localReport (label : String) (q : Query) (d : Deduction (truth q.project)) := do
+    IO.println s!"{label} {d.steps.length} {sizeReport names q d.steps} {sizeReport [] q d.steps}"
+  localReport "bool-ext" HOL.boolGoal HOL.boolExample.valid
+  localReport "cancel" HOL.cancelGoal HOL.cancelExample.valid
+  localReport "range" HOL.rangeGoal (HOL.projectTwice HOL.cancelExample).valid
 
   IO.println "goal conversions conditional pair-roots pair-extra machine-leaves apps extra"
   traceReport "lists" mapEq (mapComp f g).valid

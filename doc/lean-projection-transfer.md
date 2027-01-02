@@ -102,16 +102,16 @@ on both arguments. Counts use distinct applications with `MACHINE` named.
 
 | Input | Reason | Applications |
 | --- | --- | ---: |
-| `splitLaw.certificate` | For any two programs, agreement in the first two cases and invariance of both programs in the third imply agreement everywhere. The denominator decreases. | 117 |
-| `T(2m+1,n) = F` | An odd square is odd. | 58 |
-| `T(2m,2n) = F` | Cancelling a factor of two would make an odd square even. | 57 |
-| `T(2m,2n+1) = T(m,n)` | Divide both squares by four. | 54 |
+| `splitLaw.certificate` | For any two programs, agreement in the first two cases and invariance of both programs in the third imply agreement everywhere. The denominator decreases. | 108 |
+| `T(2m+1,n) = F` | An odd square is odd. | 52 |
+| `T(2m,2n) = F` | Cancelling a factor of two would make an odd square even. | 51 |
+| `T(2m,2n+1) = T(m,n)` | Divide both squares by four. | 48 |
 
 `sound` proves the descent implication over arbitrary completed programs.
 `parity` checks its premises for this test independently of the earlier
 irrationality proof. `unchanged` discharges the corresponding equation for
 the constant program in the Horn theory. The four obligations and the
-original 55-application goal together use 172 distinct named applications.
+compact 49-application goal together use 168 distinct named applications.
 
 ## Binary presentation
 
@@ -127,7 +127,7 @@ and counts.
 
 ```sh
 lake build Hstar.Projection.Core Hstar.Projection.Descent Hstar.Projection.Handoff Hstar.Projection.Casts
-lake build Hstar.Projection.Streams Hstar.Projection.Polynomial
+lake build Hstar.HOL.Retraction Hstar.Projection.Streams
 lake env lean --run scripts/projection_rules.lean
 lake env lean --run scripts/projection_rules.lean --definitions
 lake env lean --run scripts/projection_sizes.lean

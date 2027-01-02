@@ -6,8 +6,8 @@ One derivation of addition commutativity now gives two Horn proofs.
 (`LVALID`) and native equality (`EQUAL`) of the original guarded programs
 in `Representation.bundle`. The short statement has 22 distinct
 applications when the observation machine is named. The linked premise
-`Representation.levels` uses 1,874 distinct applications in its packed query.
-The 33 Horn rules, constants and relations are unchanged.
+`Representation.levels` uses 1,889 distinct applications in its packed query.
+The 33 clauses share the [compact arithmetic](lean-projection-arithmetic.md) with higher-order logic.
 
 Names below are relative to
 `Hstar.Observation.Completion.Projection.CIC`. The source is a bounded
@@ -88,7 +88,7 @@ machine (`MACHINE`) named. These counts describe statements only.
 | --- | ---: | --- |
 | Addition commutativity | 22 | `Addition.checked` |
 | List map composition | 38 | `Maps.checked` |
-| Irrationality of the square root of two | 55 | Premise of `Examples.sqrtTwo` |
+| Irrationality of the square root of two | 49 | Premise of `Examples.sqrtTwo` |
 
 * [Arithmetic](../Hstar/Projection/Computation.lean) covers two-variable
   polynomial equations and disequations. Addition and multiplication
@@ -96,7 +96,7 @@ machine (`MACHINE`) named. These counts describe statements only.
   same internal graphs used by the decoder compute those terms.
   `decodes` proceeds by induction on the polynomial and `arithmetic`
   invokes the [linked exporter](lean-projection-arithmetic.md).
-  `Examples.sqrtTwo` gives a conditional export to the 55-application
+  `Examples.sqrtTwo` gives a conditional export to the 49-application
   irrationality statement. Its existing proof by membership descent is
   separate from a source derivation.
 * [List equations](../Hstar/Projection/ListTransfer.lean) compare one
@@ -125,6 +125,7 @@ the repository root.
 
 ```sh
 lake build Hstar.Projection.Addition Hstar.Projection.MapProof
+lake build Hstar.HOL.Retraction Hstar.Projection.Casts Hstar.Projection.Streams
 lake env lean --run scripts/projection_sizes.lean
 lake env leanchecker --verbose Hstar.Projection
 lake test

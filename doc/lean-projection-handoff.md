@@ -12,12 +12,14 @@ for the program and equality-tag experiments.
 
 [Handoff](../Hstar/Projection/Handoff.lean) uses the linked assertion
 `Representation.levels` throughout. This assertion combines eight callable
-universes, recursion, numerical representation and the list link. Its
-statement is unchanged. With the trace machine named, shortening
-the shared fold reduces the packed sequent from 1,880 to 1,874 distinct
-applications. The formula named by `LEVELS` alone has 1,867. The remaining
+universes, recursion, numerical representation and the list link.
+With the trace machine named, the shared compact arithmetic changes
+the packed sequent from 1,874 to 1,889 distinct applications. The
+formula named by `LEVELS` alone has 1,882. The remaining
 seven applications package the sequent with its truth antecedent.
 The earlier 656-application premise has no computational links.
+The [higher-order logic layer](hol-projection.md) shares both links
+and omits the universe and recursion-stage assumptions.
 
 The exported definitions contain only `MACHINE`. The printed theory
 treats `LEVELS` as an abstract nullary subject to validity and four
@@ -198,7 +200,8 @@ sample, separately from earlier measurements on larger samples.
 | Scott map | 12 | 12 | 70 | 67.54 | 67.54 |
 | Vector map | 8 | 8 | 67 | 50.27 | 50.27 |
 | Addition program | 6 | 6 | 64 | 39.65 | 39.65 |
-| Multiplication program | 13 | 13 | 70 | 82.84 | 82.84 |
+| Multiplication, previous | 13 | 13 | 70 | 82.84 | 82.84 |
+| Multiplication | 14 | 14 | 72 | 75.21 | 75.21 |
 | List composition, previous fold | 56 | 42 | 115 | 499.57 | 492.12 |
 | List composition | 52 | 38 | 111 | 453.06 | 446.16 |
 | Vector composition | 48 | 34 | 110 | 385.02 | 378.12 |
@@ -207,8 +210,9 @@ sample, separately from earlier measurements on larger samples.
 | Addition commutativity, previous fold | 38 | 24 | 96 | 555.41 | 541.24 |
 | Addition commutativity | 36 | 22 | 94 | 524.40 | 510.60 |
 | Irrationality, previous fold | 75 | 61 | 132 | 954.56 | 931.09 |
-| Irrationality of the square root of two | 69 | 55 | 126 | 846.03 | 823.68 |
-| Mordell equation, statement only | 79 | 66 | 136 | 940.29 | 903.32 |
+| Irrationality, previous arithmetic | 69 | 55 | 126 | 846.03 | 823.68 |
+| Irrationality of the square root of two | 62 | 49 | 120 | 754.58 | 739.72 |
+| Mordell equation, statement only | 74 | 62 | 132 | 896.22 | 866.75 |
 
 Map parameters are the left and right injections. Lookup uses the left
 injection and identity output. The additional universal decidable
@@ -240,27 +244,27 @@ Search with the new names has not been measured.
 | Vector composition | 378.12 | 238.53 | 235.19 | 20.35 | 59.64 | 100.70 | 57.84 |
 | Vector lookup after map | 359.61 | 220.01 | 216.66 | 20.35 | 59.64 | 89.72 | 50.30 |
 | Addition commutativity | 510.60 | 231.31 | 224.50 | 20.35 | 124.76 | 39.68 | 46.52 |
-| Irrationality | 823.68 | 544.62 | 538.05 | 20.35 | 124.76 | 382.83 | 16.68 |
-| Mordell statement | 903.32 | 624.32 | 617.80 | 20.35 | 124.76 | 462.53 | 16.68 |
-| Irrationality, compact candidate | 739.72 | 460.60 | 453.97 | 20.35 | 124.76 | 298.81 | 16.68 |
+| Irrationality, previous arithmetic | 823.68 | 544.62 | 538.05 | 20.35 | 124.76 | 382.83 | 16.68 |
+| Mordell statement | 866.75 | 587.73 | 581.19 | 20.35 | 124.76 | 425.94 | 16.68 |
+| Irrationality, compact | 739.72 | 460.60 | 453.97 | 20.35 | 124.76 | 298.81 | 16.68 |
 
 The last four columns partition the machine-only cost up to rounding.
 Guards include the outer observation applications and the compositions
 introducing any inner observers on both sides. List and vector goals
 contain two machine occurrences each. The arithmetic goals contain four.
 
-### Arithmetic candidates
+### Shared arithmetic
 
 The largest saving is doubling by adding a number to itself.
-[Compact](../Hstar/Projection/Translation.lean) checks these alternatives
-separately from the frozen arithmetic interpretation. Here `W f x = f x x`
+[Compact](../Hstar/Projection/Translation.lean) supplies the programs
+used by both arithmetic interpretations. Here `W f x = f x x`
 duplicates the argument and `F = K I` selects its second argument.
 
-| Operation | Current bits | Candidate bits | Checked change |
+| Operation | Previous bits | New bits | Checked change |
 | --- | ---: | ---: | --- |
 | Numeral equality | 72.65 | 63.82 | Use `PAIR K (K F)` and `PAIR F` as the two selectors |
 | Multiplication | 82.91 | 75.27 | Hold the first operand fixed and iterate addition on the second |
-| Square | 92.72 | 90.30 | Apply `W` to the original multiplication |
+| Square | 92.72 | 90.30 | Control with `W` and the original multiplication |
 | Square | 92.72 | 82.66 | Apply `W` to the alternative multiplication |
 | Double | 102.13 | 47.07 | Apply `W` to addition |
 
@@ -268,9 +272,10 @@ duplicates the argument and `F = K I` selects its second argument.
 for the selector change and the original multiplication with `W`.
 `read_product`, `read_diagonal` and `read_twice` establish the arithmetic
 equations on numerals. `Compact.agrees` proves equivalence of the entire
-guarded irrationality statement. The candidate uses 49 distinct
-applications with the machine named, down from 55. Its existing Horn
-proof still targets the original programs. Replacing arbitrary unguarded programs using
+guarded irrationality statement. The two membership descent proofs
+now target the compact statement directly, using 49 distinct applications
+with the machine named, down from 55. The control `sqrt2-legacy` keeps
+the previous programs. Replacing arbitrary unguarded programs using
 only numeral equations would be unsound.
 
 ### A sixth formula tag
@@ -303,7 +308,7 @@ two 18-row additions.
 
 ```sh
 lake build Hstar.Projection.MapProof Hstar.Projection.Handoff Hstar.Projection.Addition
-lake build Hstar.Projection.Casts Hstar.Projection.Streams Hstar.Projection.Descent Hstar.Projection.Polynomial
+lake build Hstar.HOL.Retraction Hstar.Projection.Casts Hstar.Projection.Streams
 lake env lean --run scripts/projection_rules.lean
 lake env lean --run scripts/projection_rules.lean --definitions > definitions.theory
 lake env lean --run scripts/projection_rules.lean --delta > closed.theory
@@ -313,7 +318,7 @@ lake env lean --run scripts/projection_sizes.lean --terms > terms.tsv
 python3 scripts/projection_costs.py "$weights" terms.tsv
 python3 scripts/projection_costs.py "$weights" terms.tsv --mode expanded
 python3 scripts/projection_costs.py "$weights" terms.tsv --mode observe
-python3 scripts/projection_costs.py "$weights" terms.tsv --breakdown lists vectors get-map sums sqrt2 mordell sqrt2-compact
+python3 scripts/projection_costs.py "$weights" terms.tsv --breakdown lists vectors get-map sums sqrt2 mordell sqrt2-legacy
 lake env leanchecker --verbose Hstar.Projection Hstar.Pomagma.CompletedWorkZ2Ext
 lake test
 ```
