@@ -103,6 +103,14 @@ def traceReport (label : String) (q : Query) (d : Deduction (truth q.project)) :
 
 open Projection.Unified
 
+/-- Only the heterogeneous transport in these two deductions uses a pair
+as the first slot. Count occurrences, including repeats, before sharing. -/
+def transportReport {p : Claim} (label : String) (d : Deduction p) : IO Unit := do
+  let calls := (usage d).2.countP (fun t => pairRoot t.1)
+  -- Presentation.Trace.packed_steps and Presentation.Trace.free.
+  let saved := calls * (31 - 16)
+  IO.println s!"{label} {calls} transports, {d.steps.length} steps, {d.steps.length - saved} after substitution"
+
 def logicalReport : IO Unit := do
   IO.println s!"unified {bundle.length} alternative {alternative.length}"
   IO.println "terms named machine expanded (leaves/distinct applications)"
@@ -296,6 +304,8 @@ def main (args : List String) : IO Unit := do
   traceReport "scott-get" getEq (getMap f).valid
   traceReport "add-zero" ⟨.bind Projection.next .k .result,.c ▹ addition ▹ .k,.identity⟩ addZero.valid
   traceReport "sums" (add.compare add.flip) addComm.valid
+  transportReport "lists" (mapComp f g).valid
+  transportReport "sums" addComm.valid
   logicalReport
   representationReport
   descentReport

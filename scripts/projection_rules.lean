@@ -1,10 +1,11 @@
-import Hstar.HOL.Transfer
+import Hstar.HOL.Presentation
 
 /-! Print the linked inventory in prefix order. The delta uses the existing
 five-tag vocabulary. Pass --local for conditional trace rules, --delta for
-only the additional rules, or --definitions for MACHINE. The --hol option
-selects higher-order logic with the shared zero-universe premise.
-Use --hol --unary separately for the optional arity facts. -/
+only the additional rules, or --definitions for MACHINE. Higher-order logic
+uses --hol --definitions, --hol --unary and --hol --delta. With --small,
+omit the six closed Boolean and numerical sequents. The remaining rules
+still include the entire proof-transfer basis. -/
 
 open Hstar Hstar.Observation.Completion
 open Reflection Projection Schema Unified
@@ -148,23 +149,62 @@ def origin (i : Nat) : String :=
   else if [7,12,17,18,19,20,21].contains i then "derived"
   else "shared"
 
+/-- Standalone observations of the Scott domain. No extra numerical key. -/
+def localHOL : List String :=
+  let n := "TRAN APP MACHINE APP K INR K"
+  let num := s!"APP ZALL APP APP ZIMP APP APP ZEQ COMP {n} ZLEFT COMP {n} ZRIGHT APP APP ZEQ SUBS ZLEFT ZTL SUBS ZRIGHT ZTL"
+  let add := "APP Y COMP APP PAIR I APP B APP B INR"
+  let mul := s!"COMP Y COMP APP B APP PAIR K COMP B {add}"
+  let prior := s!"APP ZALL APP APP ZIMP COMP {num} ZLEFT APP APP ZIMP COMP {num} ZRIGHT APP APP ZIMP APP APP ZEQ COMP ZHD ZTL COMP INR SUBS COMP {add} ZLEFT ZRIGHT COMP INR SUBS COMP ZTL ZTL ZLEFT"
+  let binary := fun op : String =>
+    s!"Z2SEQ APP APP ZPUSH COMP {num} ZHD COMP {num} ZTL COMP {num} SUBS COMP {op} ZHD ZTL"
+  let bool := "APP APP P APP A COMP APP CB SUBS COMP B COMP B CB CB COMP B COMP B B SUBS SUBS I TRAN TRAN I K TOP TRAN TRAN I TOP F"
+  let t := "APP APP ZPUSH ZHD ZTL"
+  let step := "APP APP ZEQ COMP APP CB x B COMP APP CB y CB"
+  let ran := "COMP y x"
+  let cancel := "EQUAL COMP x y I"
+  ["Z2FORM x |- Z2SEQ APP APP ZPUSH APP APP ZEQ ZLEFT ZRIGHT APP ZNEG APP ZNEG COMP x APP APP ZPUSH ZRIGHT ZTL COMP x APP APP ZPUSH ZLEFT ZTL",
+   s!"LESS COMP x y I |- LESS COMP {ran} {ran} {ran}",
+   s!"{cancel} |- EQUAL COMP {ran} {ran} {ran}",
+   "CLOSURE x, Z2SEQ APP APP ZEQ x I APP APP ZEQ y I |- EQUAL COMP y x x",
+   s!"EQUAL APP {t} x APP APP PAIR APP x K APP x F",
+   s!"Z2SEQ APP APP ZPUSH APP APP ZEQ COMP {t} ZHD COMP {t} ZTL APP APP ZPUSH APP APP ZEQ SUBS ZHD BOT SUBS ZTL BOT APP APP ZEQ SUBS ZHD TOP SUBS ZTL TOP APP APP ZEQ COMP APP CB {bool} ZHD COMP APP CB {bool} ZTL",
+   s!"Z2FORM {step} |- Z2SEQ {step} APP APP ZEQ COMP APP B APP MACHINE x CB COMP APP CB APP MACHINE y CB",
+   "Z2SEQ COMP INR COMP y ZTL COMP INR COMP y SUBS COMP x ZHD ZTL |- Z2SEQ COMP INR y APP APP ZEQ APP APP MACHINE x y APP APP MACHINE x BOT",
+   s!"Z2VALID COMP {num} APP K K",s!"Z2SEQ {num} COMP {num} INR",binary add,binary mul,
+   s!"Z2SEQ APP ZALL APP APP ZIMP APP APP ZPUSH COMP {num} ZHD {prior} COMP INR SUBS ZTL ZHD APP ZALL APP APP ZIMP COMP {num} ZHD COMP INR SUBS ZTL ZHD"]
+
 def main (args : List String) : IO Unit := do
   if args == ["--hol","--unary"] then
     for fact in ["DETERMINISTIC MACHINE", "DETERMINISTIC HOLMODEL",
         "DETERMINISTIC APP HOLMODEL x", "NSTRICT MACHINE", "NSTRICT APP MACHINE x",
-        "NSTRICT APP APP MACHINE x y", "NSTRICT HOLMODEL", "STRICT APP HOLMODEL x"] do
+        "NSTRICT APP APP MACHINE x y", "NSTRICT HOLMODEL", "STRICT APP HOLMODEL x",
+        "DETERMINISTIC ZIFF", "DETERMINISTIC ZGUARD"] do
       IO.println fact
+    for name in ["ZIFF","ZGUARD"] do
+      for t in [name,s!"APP {name} x",s!"APP APP {name} x y"] do
+        IO.println s!"NLESS TOP {t}"
+        IO.println s!"NLESS {t} BOT"
+        IO.println s!"NSTRICT {t}"
+      IO.println s!"NLESS TOP APP APP APP {name} x y TOP"
+      IO.println s!"NLESS APP APP APP {name} x y BOT BOT"
     return
-  if args == ["--definitions"] then
+  if args == ["--definitions"] || args == ["--hol","--definitions"] then
     let .app f x := TraceTest.machine | throw (IO.userError "expected an application")
     IO.println s!"EQUAL MACHINE {((term f).apply (term x)).text}"
+    if args.contains "--hol" then
+      IO.println "EQUAL ZIFF SUBS COMP S COMP APP B ZPUSH ZIMP APP C ZIMP"
+      IO.println "EQUAL ZGUARD COMP APP B ZALL COMP ZIMP COMP TRAN ZEQ COMP CI ZHD COMP TRAN S ZHD APP B ZTL"
+      IO.println s!"EQUAL HOLMODEL {HOL.Presentation.Code.sentence.text}"
     return
-  unless args.all (["--local","--delta","--hol"].contains ·) do
+  unless args.all (["--local","--delta","--hol","--small"].contains ·) do
     throw (IO.userError "expected --definitions, --hol --unary or [--local] [--delta] [--hol]")
   let hol := args.contains "--hol"
+  if args.contains "--small" && !hol then throw (IO.userError "--small requires --hol")
   let model := if hol then "HOLMODEL" else "LEVELS"
   let clauses := if hol then HOL.draft else Representation.draft
   unless clauses.length == 33 do throw (IO.userError "review changed rule positions")
+  let last := 34 + (rest model).length
   let emit (i : Nat) (s : String) : IO Unit := do
     if args.contains "--delta" then
       if origin i == "delta" || origin i == "shortcut" then
@@ -180,5 +220,10 @@ def main (args : List String) : IO Unit := do
         | _ => throw (IO.userError "malformed rule")
     else IO.println s!"{i}. [{origin i}] {s}"
   for (r,i) in clauses.zipIdx 1 do
-    emit i (← line model (args.contains "--local") i r)
+    if (!hol || i != 12) && (i != 29 || !hol || args.contains "--local") then
+      emit i (← line model (args.contains "--local") i r)
   for (s,i) in (rest model).zipIdx 34 do emit i s
+  if hol then
+    for (s,j) in localHOL.zipIdx do
+      if !args.contains "--small" || (j != 5 && j < 8) then
+        emit (last + j) s

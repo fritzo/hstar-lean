@@ -1,14 +1,16 @@
 # Higher-order logic in callable sets
 
-Every derivation in the higher-order logic (HOL) calculus transfers
-to a Horn deduction of validity in the 33-clause bundle. The proof uses
-the shared callable set model without nested universes. The translated
-falsehood fails in the observational completion. The computational layer
-shares the Lean projection's arithmetic, lists and finite trace rules.
-The seven short exports use 10–49 named applications. Two selectors
-suffice for Boolean extensionality. The diagonal of a product supplies a
-computable type definition. Both examples have local proofs without
-any set-theoretic assumption.
+Higher-order logic (HOL) and Zermelo–Fraenkel set theory with choice
+(ZFC) transfer to a finite five-tag Horn presentation. The only model
+assumption is validity of an explicit closed existential sentence.
+Its definition uses 211 distinct binary applications, zero nested
+universes and no constant naming a witness. The proof translates
+signed deductions from the 33-clause reference theory.
+
+Six short computational answers also have local proofs. For the seventh,
+irrationality of the square root of two, the proof of the short equation
+uses the stronger internal numeral link. All seven source sequents have
+logical transfer in the smaller theory.
 
 The theorems below live in `Hstar.Observation.Completion.HOL` unless
 qualified. They range over the entire observational completion, including
@@ -122,7 +124,7 @@ gives the same deduction in the eight-level bundle.
    valuation satisfying the assumptions. This rules out vacuity even
    for open sequents containing choice.
 4. **Derive validity.** `introduce` uses first-order completeness with
-   the linked premise. The translated assertion requires a callable
+   the pure callable premise `FirstOrder.Applying.premise`. The translated assertion requires a callable
    set witness and the closed sentence in every such witness.
    `Derives.binary` proves semantic entailment from the model in the
    five-tag interpretation. `invalid` and `underivable` check the
@@ -157,8 +159,11 @@ families below.
 
 In the table, applying `Derives.transfer` to the proof in the second
 column yields the third. `commutes`, `rootTwo`, `sum_from` and
-`descent_from` are in `Projection.Representation`. Every short
-conclusion is unconditional in the shared Horn bundle.
+`descent_from` are in `Projection.Representation`. All seven short
+conclusions hold in the linked bundle. `Presentation.localAnswers`
+proves validity and the guarded equation in the smaller theory for the
+other six, including addition and list composition. `withLinks` embeds
+a deduction from the pure premise into the linked theory.
 
 **Arithmetic.** The source language has individuals and functions.
 The two source proofs are open sequents over comparison, addition,
@@ -261,8 +266,8 @@ cancellation for a type definition (`typedef`). Let `r` abstract and
 
 ## Rule audit
 
-The examples need **zero additional primitive rules** for Boolean values,
-functions or type definitions. The following inventory distinguishes
+The Boolean, function and type definition examples already have proofs
+using the inherited laws. The following inventory distinguishes
 inherited facts from useful derived steps. `Z2SEQ p q` means entailment
 from formula `p` to formula `q` in the second-order arithmetic layer.
 `ZTRUE` is truth, `Z2VALID` is validity and `ZEQ` forms an equality.
@@ -276,172 +281,211 @@ from formula `p` to formula `q` in the second-order arithmetic layer.
 | Derived, two program variables | Given `f K = g K` and `f F = g F`, equate the two tables | `boolExt` uses pair congruence |
 | Derived, two program variables | Given `r ∘ s = I`, compose the equation under `s` and `r` | `projectTwice` equates the squared projection to the projection |
 
-The [printer](../scripts/projection_rules.lean) emits 18 additional
-rows with `--hol --delta`. There are two named constants and no new
-relations. A nullary is a constant with no arguments. `NLESS x y`
-means that `x` is not below `y` in the observational order.
+## An explicit model and a signed simulation
 
-| Rows in the numbered inventory | Meaning | Count |
-| --- | --- | ---: |
-| 13, 29–31, 42–50 | Application congruence shortcut, three trace laws, eight bounds and order reflection for the trace recorder `MACHINE` | 13 |
-| 22, 38–41 | Validity and both extreme exclusions before and after one application of `HOLMODEL` | 5 |
+[Presentation](../Hstar/HOL/Presentation.lean) derives the old premise
+inside the new theory. This is the step that lets the smaller encoding
+carry proof transfer. Semantic agreement alone would leave this open.
 
-The [trace audit](lean-projection-handoff.md) compares the two
-state-change presentations. The standalone Lean inventory uses
-`LEVELS` for the eight-level assertion. To extend the HOL inventory,
-only its validity and four bounds are additional.
+* The three original formula constructors are equality, conjunction
+  and denial of an existential. The other two tags are
+  `COMP INR f` for the zero test `f x = BOT` at environment `x` and
+  `COMP INL p` for negation of `p`. Here `INR` and `INL` are the
+  right and left injections. `ZIMP` and `ZALL` abbreviate implication
+  and universal quantification. `ZIFF` conjoins the two implications.
+  `ZGUARD` builds a universal implication guarded by a membership
+  equation, with its precise arguments given by `zguard_apply`.
+* `Code.exact` checks expansion of the actual compact sentence into
+  `model`. It specializes to the seven callable set laws under one
+  existential binder. `model_conversion` proves sequents in both
+  directions between this sentence and the three-tag premise. The two
+  programs need only be logically equivalent. `Step.sound` interprets
+  these sequents on arbitrary completed environments. `Step.replay`
+  derives them by the existing formation and entailment rules.
+* `recover` uses validity of the new sentence and the forward sequent.
+  `Presentation.simulation` proves
+  `Proves HOL.bundle a → Proves ConcreteHOL a` for **every** signed
+  claim `a`, including reverse inferences. The translation on old
+  conclusions is the identity. `Presentation.hol` and
+  `Presentation.zfc` give direct corollaries for source derivations.
+  `inheritProof` takes the reference deduction into the eight-universe
+  theory by forgetting the stronger witness requirements.
 
-**Model elimination.** The spelling `HOLMODEL` uses only capital letters
-so the name parses as a constant. Its checked definition `modelTerm`
-packs the unchanged shared premise. The printer omits the expansion.
-`named`, `bounds` and `applied` justify its five basic facts.
+`ConcreteHOL` formalizes the sufficient subtheory of the printed rules
+and their inherited basis. Definitions are expanded and a binary sequent
+is represented by a proof of a pointwise pair. `Cover.exact` justifies
+the change of proof rules. The theorem is about finite Horn derivations.
+Parsing, scheduling and finite search are separate tests. In particular
+the signed proof does not require storing a dense negative sequent relation.
 
-**Projection audit.** The printer omits former rows 51–52.
-`projectionProofs` and `projections` still certify validity of
-`COMP ZHD HOLMODEL` and `COMP ZTL HOLMODEL`, the two compositions
-with the pair projections. Without the definition, neither term
-reveals a particular arithmetic operation or membership clause.
-The inherited projection rules that use validity of the first
-component also require the pair to encode a proof. Validity of
-the model supplies no such premise. Generic validity propagation
-can still use either fact, but the two opaque terms have no dedicated
-separation bounds. Neither is needed by the short replays. This is
-a rule dependency audit, with no measured saturation speedup claimed.
+## Local consequences
 
-For any formula `q`, `eliminate` equates `Z2SEQ HOLMODEL q` with
-`Z2VALID q`. For arbitrary programs `x` and `y`, `exportEq` reduces
-entailment of their equality formula to actual equality. Both follow
-from the existing entailment and validity rules, so the printer adds
-no duplicate one- or two-variable rule.
+All the following rows hold independently of the model sentence.
+The new definition supplies logical strength. The local rules can act
+on terms already present without expanding the existential.
 
-## Verification and benchmark handoff
+* **Retractions.** Set `p = s ∘ r`. From `r ∘ s ≤ I`, `retract_le`
+  gives `p ∘ p ≤ p`. With equality, `range_project` gives idempotence.
+  If `a` is a closure and the fixed points of `a` satisfy `f x = x`,
+  `fixed_cast` exports `f ∘ a = a`. The inclusion is a single sequent
+  between equality formulas.
+* **Booleans.** `table_pair` computes the two entries for any function.
+  `four_seq` adds agreement at the two extremes to table equality
+  before exporting equality after the Boolean input cast. The expansion
+  of this cast is checked by `four_eq`. The two-selector counterexample
+  above explains the extra hypotheses.
+* **Traces.** `zero_sequent` propagates any zero test preserved by each
+  transition to equality of its recorded trace with the bottom trace.
+  `state_free` relates two transitions `d` and `e` with the state map
+  supplied by the environment. The 31-token conclusion has a formation
+  guard. Specializing the sequent to a constant state map removes
+  `PAIR d e` and the old closed transport certificate.
+* **Numerals.** `numeric_iff` characterizes a Scott numeral by agreement
+  of every two observers whose numeric traces agree. `numeric_zero`,
+  `numeric_succ`, `numeric_add` and `numeric_mul` give the zero case
+  and closure under successor, addition and multiplication.
+  `smaller_iff` uses the decomposition `n = i + j + 1` for natural
+  numbers `i,j`. The closed sequent `strong` gives strong induction
+  for any zero test on numerals. These five standalone facts require
+  no internal natural numbers in the model sentence. They do not yet
+  give a local replay of the arithmetic descent.
 
-[CompletedHOL](../Hstar/Pomagma/CompletedHOL.lean) proves every printed
-row over arbitrary completed elements. Import `Hstar.Pomagma.CompletedHOL`
-and interpret the names `MACHINE` and `HOLMODEL` by the constants of the
-same name in that namespace. The module also exports `LEVELS` and
-`levels_valid` for the separate eight-universe extension.
+**Proof lengths.** The old transport adds 31 steps per occurrence
+(`Trace.packed_steps`). The new one costs 16 (`Trace.free` and
+`Trace.Cost.replay`). The table counts the substitution at each use
+of transport in the existing proofs. Each combinatory conversion counts
+as one inference. These counts measure proof structure, with no estimate
+of the number of saturation rounds.
 
-After introducing the program variables, `verifyHOLFact` closes the
-unconditional goals. For a conditional row, introduce the premise and
-use `verifyHOLImpl`. Both match with reducible transparency so lookup
-leaves the large model folded. The spellings use `APP f x = f x`,
-`COMP f g x = f (g x)`, `TRAN f g x = f x g` and `SUBS f g x = f x (g x)`.
-The verification run checked 45 generated obligations under a limit of
-20,000 heartbeats per rule, counting common rows in both variants.
-It included the one definition and the eight optional unary facts.
+| Replay | Previous steps | New steps | Transport uses | Distinct transition pairs removed |
+| --- | ---: | ---: | ---: | ---: |
+| List map composition | 103 | 73 | 2 | 1 |
+| Addition commutes | 301 | 241 | 4 | 2 |
 
-| Output | Use |
-| --- | --- |
-| `hol-closed.theory` | 18 rows with `state_closed`, a sequent using three environment projections |
-| `hol-local.theory` | 18 rows with `state_local`, a two-variable conditional equation |
-| `hol-definitions.theory` | `machine_def` in the shared vocabulary |
-| `hol-unary.theory` | Eight optional facts on the two constants and their applications |
-| `panel.tsv` | Tab-separated prefix terms for ten programs and seven projected goals |
+The transition pairs and projections accounted for four and eleven
+distinct applications respectively. The new proof introduces sequent
+terms of its own. For the diagonal projection, `Trace.range` needs one
+step after cancellation, so the two-step cancellation gives idempotence
+in three steps instead of fourteen.
 
-Choose one 18-row file and include the definition in both experiments.
-The other 17 rows coincide, including `state_self` and `output`.
-Keep the unary supplement the same on both sides for a comparison
-of the state rules. No separate observer constant is required.
+## Definition and verification inventory
 
-**Unary facts.** `DETERMINISTIC f` means that a program without join or
-`TOP` bounds `f` from above. `STRICT f` means `f BOT = BOT`, and
-`NSTRICT f` is its negation. The table gives the exact strictness
-boundary. The determinism column gives sufficient hypotheses.
+[CompletedHOL](../Hstar/Pomagma/CompletedHOL.lean) interprets the four
+constants and proves the rows over arbitrary elements of the observational
+completion. Each definition is a finite SKJ program over inherited names
+and earlier definitions. Sizes count distinct binary applications and
+prefix tokens of the right-hand side.
 
-| Program | Determinism | Strictness |
-| --- | --- | --- |
-| `MACHINE` | Unconditional | Non-strict |
-| `MACHINE d`, `MACHINE d f` | All supplied arguments deterministic | Non-strict |
-| `MACHINE d f x` | All supplied arguments deterministic | Strict |
-| `HOLMODEL` | Unconditional | Non-strict |
-| `HOLMODEL x` | Unconditional by `model_constant` | Strict |
+| Constant | Applications | Tokens | Checked equation |
+| --- | ---: | ---: | --- |
+| `MACHINE` | 8 | 17 | `machine_def` |
+| `ZIFF` | 5 | 11 | `ziff_def` |
+| `ZGUARD` | 9 | 19 | `zguard_def` |
+| `HOLMODEL` | 211 | 1,121 | `holmodel_def`, `sentence_def` |
 
-The base application rule already propagates determinism.
-`transition_counterexample` and `recorder_counterexample` refute
-unconditional propagation with `TOP` in the respective slots.
-`trace_strict` follows from the pair selector law and stays out of
-the supplement because it has three variables. A closed formula
-ignores its environment even beneath quantifiers. This gives
-`model_det` for arbitrary inputs, and the outer conjunction gives
-`model_strict`.
+`NLESS x y` excludes `x ≤ y`. `DETERMINISTIC f` says a program
+without join or `TOP` bounds `f` from above. `STRICT f` means
+`f BOT = BOT` and `NSTRICT` is its negation. All four constants are
+deterministic and non-strict. The model ignores its environment
+(`model_constant`), so each one-argument instance is deterministic
+and strict. `MACHINE`, `ZIFF` and `ZGUARD` are non-strict through
+two arguments. Their checked strict boundaries occur at three, three
+and twelve arguments respectively. The printer includes separation at
+both extremes and restricts variable counts to two. Longer boundary
+lemmas stay in Lean. Determinism propagates under application to
+deterministic arguments. `transition_counterexample` and
+`recorder_counterexample` show why it needs a hypothesis.
 
-**Panel.** The columns `skja`, `z2` and `hol` use the base combinators
-with retractions, the second-order formula vocabulary and the HOL
-extension respectively. The latter two abbreviate projections,
-pointwise pairing and equality. Only the last column names the
-recorder. `diag` and `fst` are the diagonal representation and its
-left inverse. `pick` is singleton selection, and `functional` passes
-its table to an observer. The list and stream programs `mapList`
-and `botMap` map the left injection. The composition goal uses the
-left and right injections in sequence. The seven formula rows are
-`bool-ext`, `cancel`, `choice`, `higher`, `lists`, `sums` and `sqrt2`.
-All 51 terms were checked against their original completed denotations.
-
-## What the global proofs use
-
-The [shared premise](../Hstar/Projection/Representation.lean)
-`Projection.Representation.linked` combines elementary program actions
-and arithmetic with a callable model of Zermelo–Fraenkel set theory with
-choice (ZFC), including Selection and Mixing. Both the numeral and list
-decoders refer to the same membership witness. Its formula requires
-zero nested universes and no recursion-stage assertion. The concrete
-realization reuses the stronger model by forgetting these fields.
-
-`inventory` and `sound` check all 33 clauses with this premise in the
-binary interpretation. `no_false` rules out a proof of falsehood.
-`inheritProof` translates any signed deduction into the Lean bundle
-by deriving the shared premise there. This is inclusion of consequences.
-The two checked lists differ at the closed premise.
-
-`sum_replay` and `irrational_replay` use membership descent and export
-the compact guarded equations. `list_replay` uses local trace induction.
-These are target proofs independent of `Derives.transfer`.
-
-## Measurements and checks
-
-The seven short goals use at most 49 distinct named applications. Costs in
-bits use the probabilistic context-free grammar and the same 16,627-class
-simplification sample as the [named costs](lean-projection-handoff.md).
-`MACHINE` has weight 0.0019 before normalization. Counts share identical
-subterms, while costs charge every occurrence. Steps count a checked
-open conversion once. A dash means no explicit step count.
-
-| Goal | Named applications | Expanded applications | Steps | Bits | Simplified bits |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Boolean extensionality | 16 | 54 | 11 | 130.94 | 122.47 |
-| Diagonal cancellation | 10 | 55 | 2 | 52.74 | 18.69 |
-| Projection idempotence | 12 | 57 | 14 | 106.72 | 103.11 |
-| Singleton choice | 15 | 54 | 11 | 128.33 | 124.25 |
-| Predicates on predicates | 17 | 56 | 13 | 144.63 | 140.55 |
-| List map composition | 38 | 111 | 103 | 306.65 | 306.65 |
-| Addition commutativity | 22 | 94 | 301 | 231.31 | 231.31 |
-| Irrationality of the square root of two | 49 | 120 | — | 461.66 | 460.60 |
-
-Step counts use the direct local proofs, including the separate trace
-proof for addition. The membership proofs
-use first-order completeness. These measurements give no bound on
-saturation time. With the recorder named, the shared formula
-(`shared-term`) has 1,714 distinct applications and its query from
-truth (`shared`) has 1,721. The corresponding eight-level counts
-are 1,882 and 1,889. The [arithmetic measurements](lean-projection-arithmetic.md)
-and [program costs](lean-projection-handoff.md) compare the earlier programs.
-
-Run the following from the repository root. Set `weights` to the base
-grammar file. For simplified costs, pass a second term table with the
-same labels after simplification.
+The [printer](../scripts/projection_rules.lean) supplies four equations,
+30 logical and order rows, and 32 supplementary facts. There are no
+new binary operations or relations. After introducing the variables
+use `verifyHOLFact` on unconditional goals and `verifyHOLImpl` after
+introducing the hypotheses of conditional goals. These tactics keep
+the model folded. The prefix notation uses `APP f x = f x`,
+`COMP f g x = f (g x)`, `TRAN f g x = f x g` and
+`SUBS f g x = f x (g x)`.
 
 ```sh
-lake build Hstar.Pomagma.CompletedHOL Hstar.HOL.Coherence Hstar.Projection.Streams Hstar.Projection.Casts
-lake env leanchecker --verbose Hstar.Pomagma.CompletedHOL Hstar.HOL Hstar.Projection
 lake test
-lake env lean --run scripts/projection_rules.lean --hol
-lake env lean --run scripts/projection_rules.lean --definitions > hol-definitions.theory
-lake env lean --run scripts/projection_rules.lean --hol --delta > hol-closed.theory
-lake env lean --run scripts/projection_rules.lean --hol --delta --local > hol-local.theory
+lake env leanchecker Hstar.HOL.Coherence Hstar.HOL.Presentation Hstar.HOL.Transfer \
+  Hstar.HOL.Representation Hstar.Pomagma.CompletedHOL \
+  Hstar.Pomagma.CompletedWorkZ2Bounds Hstar.Pomagma.CompletedWorkZ2Ext
+lake env lean --run scripts/projection_rules.lean --hol --definitions > definitions.theory
+lake env lean --run scripts/projection_rules.lean --hol --delta > hol-delta.theory
 lake env lean --run scripts/projection_rules.lean --hol --unary > hol-unary.theory
 lake env lean --run scripts/projection_sizes.lean --panel > panel.tsv
 lake env lean --run scripts/projection_sizes.lean
-lake env lean --run scripts/projection_sizes.lean --terms > terms.tsv
-python3 scripts/projection_costs.py "$weights" terms.tsv --breakdown bool-ext cancel choice higher lists sums sqrt2
+```
+
+All 66 generated obligations passed at 20,000 heartbeats each. The
+same limit held for 1,322 checks across the larger theory collection
+including compiler assumptions. The combined theory loaded all four
+definitions. Compiled instructions
+grew from 52,491 to 54,948 and their encoding from 198,569 to 207,904
+bytes (4.70%). The initial number of pinned classes rose from 3,864
+to **4,168**. The full version exceeds a 4,096-class budget.
+Appending `--small` to the delta command omits the closed four-point
+sequent and the five numeral facts. It preserves the simulation and
+initializes at **4,084** classes, leaving little search space.
+The two versions have identical instruction sizes.
+
+## Finite simplification experiment
+
+Four of seventeen terms became cheaper under the same probabilistic
+context-free grammar. The arithmetic and list programs did not improve
+in this experiment. The table reports bits, the sum of negative
+base-two logarithms of production probabilities.
+
+The three spellings in the tab-separated panel use the base vocabulary
+with retractions, the five-tag vocabulary and the HOL vocabulary.
+All 51 spellings were checked. In both runs, after initialization we
+supplied only the lower bounds `BOT ≤ t` for the same seventeen HOL
+terms `t`, saturated to a fixed point at capacity 8,192 and simplified.
+No target equalities were supplied. The previous and current runs ended
+at 3,943 and 4,230 classes. This measures seeded simplification. It
+does not measure unseeded discovery.
+
+Two control runs isolated the role of `table_pair`. Removing just this
+equation from the new presentation restored the previous fixed costs
+for all seventeen terms. Adding just this equation to the previous
+presentation reproduced every new fixed cost. Thus the four gains on
+this panel need neither the model definition nor the induction rules.
+Some equal-cost list expressions differed between runs.
+
+The fixed columns use the earlier HOL weights. The last column adds
+weight 0.0019 each for `ZIFF` and `ZGUARD` before normalization.
+
+| Program or goal | Previous fixed | Current fixed | Current normalized |
+| --- | ---: | ---: | ---: |
+| table | 31.12 | 31.12 | 31.15 |
+| diag | 12.53 | 12.53 | 12.55 |
+| fst | 9.05 | 9.05 | 9.06 |
+| pick | 9.05 | 9.05 | 9.06 |
+| functional | 50.27 | 17.16 | 17.18 |
+| add | 40.49 | 40.49 | 40.55 |
+| mul | 76.81 | 76.81 | 76.92 |
+| sameNat | 64.03 | 64.03 | 64.12 |
+| mapList | 68.83 | 68.83 | 68.93 |
+| botMap | 51.11 | 51.11 | 51.17 |
+| bool-ext | 97.91 | 27.62 | 27.65 |
+| cancel | 18.92 | 18.92 | 18.94 |
+| choice | 92.85 | 27.62 | 27.65 |
+| higher | 109.07 | 35.73 | 35.77 |
+| lists | 304.59 | 304.59 | 305.01 |
+| sums | 227.79 | 227.79 | 228.11 |
+| sqrt2 | 460.64 | 460.64 | 461.29 |
+| **Total before rounding** | **1,725.05** | **1,483.09** | **1,485.08** |
+
+For example, the last simplification of the higher-order goal has the
+form `W ZEQ (CI ZRIGHT)`, where `CI x f = f x` and `ZRIGHT` projects
+the second field of the first component. The two compared functions
+have merged. A short representation by itself gives no derivation of
+a validity claim.
+
+To rescore the two simplified term lists, supply the earlier grammar
+as `weights.json`.
+
+```sh
+python3 scripts/projection_costs.py --mode expanded weights.json prior.tsv current.tsv
+python3 scripts/projection_costs.py --mode hol weights.json current.tsv
 ```

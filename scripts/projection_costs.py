@@ -22,7 +22,14 @@ def grammar(path: Path, mode: str) -> dict[str, tuple[int, float]]:
             if key in weights or not math.isfinite(value) or value <= 0:
                 raise ValueError(f"Invalid production {key}")
             weights[key] = degree, value
-    names = {"expanded": (), "machine": ("MACHINE",), "observe": ("MACHINE", "OBSERVE")}
+    names = {
+        "expanded": (),
+        "machine": ("MACHINE",),
+        "observe": ("MACHINE", "OBSERVE"),
+        "hol": ("ZIFF", "ZGUARD"),
+    }
+    if mode == "hol" and not {"MACHINE", "HOLMODEL"} <= weights.keys():
+        raise ValueError("Expected a higher-order logic grammar with MACHINE and HOLMODEL")
     for name in names[mode]:
         if name in weights:
             raise ValueError(f"Expected a base grammar without {name}")
@@ -79,7 +86,7 @@ def table(path, costs, mode):
         if not label or label in result:
             raise ValueError(f"Invalid label {label!r}")
         result[label] = parse(term, costs)
-    if mode == "expanded":
+    if mode in ("expanded", "hol"):
         return result
     machine = result.get("machine", Tree("MACHINE"))
     if "machine" not in result and not any(
@@ -114,9 +121,9 @@ def main() -> None:
     parser.add_argument("simplified", type=Path, nargs="?")
     parser.add_argument(
         "--mode",
-        choices=["expanded", "machine", "observe"],
+        choices=["expanded", "machine", "observe", "hol"],
         default="machine",
-        help="price the base grammar, add MACHINE, or add both MACHINE and OBSERVE",
+        help="expanded keeps the supplied weights, hol adds ZIFF and ZGUARD",
     )
     parser.add_argument(
         "--breakdown",
