@@ -1,6 +1,7 @@
-# Total values and retractions for higher-order logic
+# Higher-order logic in callable sets
 
-The computational layer of higher-order logic (HOL) shares the Lean
+The higher-order logic (HOL) source calculus is sound in the shared
+callable set model without nested universes. Its computational layer shares the Lean
 projection's arithmetic, lists and finite trace rules. Two selectors
 suffice for Boolean extensionality. The diagonal of a product supplies a
 computable type definition. Both examples have local proofs without
@@ -10,6 +11,90 @@ The theorems below live in `Hstar.Observation.Completion.HOL` unless
 qualified. They range over the entire observational completion, including
 elements without a finite program. The program language SKJ uses
 substitution, constant formation and join.
+
+## Source calculus
+
+The [source calculus](../Hstar/HOL/Calculus.lean) is sound in every
+callable set witness. `Derives.typed` proves that each conclusion has
+Boolean type. `Derives.valid` proves the conclusion true at every
+valuation satisfying the hypotheses. `Derives.callable` specializes this
+to the membership witnesses used by the shared premise. `consistent`
+uses the concrete witness to rule out a closed derivation of falsehood.
+
+**Syntax.** In `Derives Γ H p`, the context `Γ` assigns simple types to
+term variables, `H` lists Boolean hypotheses and `p` is the conclusion.
+A term with `n` available variables has type `Tm n` and uses de Bruijn
+indices, with index zero for the newest binder. Type variables have
+their own indices. They range over arbitrary nonempty sets. The other
+types are Booleans, individuals and arrows. Terms use variables,
+application, abstraction, binary equality and the choice constant.
+Abstraction expresses partial application of equality.
+
+**Inference.** The ten HOL Light rules have the following presentations.
+The source derivations are Lean data in a proposition. They introduce
+no new axioms into Lean or rules into the target theory.
+
+| Rule | Checked operation |
+| --- | --- |
+| `REFL`, `TRANS` | Reflexivity on a typed term and transitivity of equality |
+| `MK_COMB` | Congruence for application, including the binary spelling of fully applied equality |
+| `ABS` | Abstract on both sides of an equality while shifting every hypothesis past the fresh binder |
+| `BETA` | Apply an abstraction and substitute its argument without capture |
+| `ASSUME` | Use a typed Boolean hypothesis |
+| `EQ_MP` | Transport truth across equality of Booleans |
+| `DEDUCT_ANTISYM_RULE` | Discharge the two converse assumptions to conclude Boolean equality |
+| `INST` | Substitute typed terms simultaneously in the hypotheses and conclusion |
+| `INST_TYPE` | Substitute simple types throughout the context, hypotheses and conclusion |
+
+Both instantiation rules allow additional hypotheses by list inclusion.
+`Derives.weaken` derives ordinary weakening. Slots preserve variable
+identity when type instantiation makes two types coincide.
+`Tm.run_inst` and `Tm.run_types` prove the substitution laws for all
+scoped terms, including terms under binders.
+
+**Interpretation.** The [model](../Hstar/HOL/Model.lean) uses internal
+sets and function graphs. `Sets.arr_mem` bounds the graphs by a power
+set and applies separation. `Tm.named` proves that every abstraction
+body has a definable graph using finitely many parameters. No assumption
+places all the carriers in a common universe.
+
+* `ETA_AX` uses equality of graphs on their domain. `Sets.bool_cases`
+  identifies the two internal truth values as the subsets of a singleton.
+* `SELECT_AX` infers that a predicate holds at its selected value given a
+  witness. Selection on membership supplies one relation. Restricting it
+  to a carrier's power set gives a graph. `Sets.coherent` proves that
+  two such graphs agree on every common nonempty subset. If a predicate
+  has no witness, choice uses the whole carrier. All choices stay inside
+  the set model.
+* `INFINITY_AX` is a closed term. `Tm.infinity_iff` proves it expresses
+  exactly the existence of an injective self-map of individuals omitting
+  a value. `Sets.infinity` supplies successor on the internal natural
+  numbers, which misses zero.
+
+**Definitions.** Both extensions use local binders. A constant receives
+a fresh term slot and a defining equation. A type definition requires a
+witness for its predicate. It introduces a fresh type slot and two term
+slots with cancellation and range equations. `Extension.realize` proves
+both equations using `Sets.typedef`. The old conclusion is shifted past
+these slots, so the fresh names cannot escape. This presentation covers
+scoped definitions. It has no persistent named signature or library parser.
+
+**Worked derivations.** `Examples.selectUnique` proves that choice from
+a singleton returns its element. `Examples.checked` instantiates the type
+at Boolean functions and the term at identity under a binder.
+`Examples.localIdentity` uses a local definition to exhibit a function
+fixing truth. `Examples.fixedSet_checked` starts from a predicate `P`
+and a witness `x` with `P x`. It uses the type definition to prove that
+there is a self-map `f` for which `P` equals the predicate `f y = y`
+on arguments `y`.
+
+**Transfer boundary.** `Tm.emit` compiles a term into a membership
+expression. `Derives.formula` proves the resulting formula true when
+the term environment satisfies its context and assumptions and each
+referenced slot denotes its specified carrier or choice graph. Closing
+these parameters in a target sentence and deriving target validity for
+arbitrary source proofs remain open. The local computational replays
+below are independent of this compilation step.
 
 ## What can be exported
 
@@ -101,8 +186,8 @@ The two checked lists differ at the closed premise.
 
 `sum_replay` and `irrational_replay` use membership descent and export
 the compact guarded equations. `list_replay` uses local trace induction.
-These are target proofs. The source calculus, choice transfer and
-elimination rules for a named HOL model remain separate work. The local
+These are target proofs. General proof transfer and local elimination
+rules for a named HOL model remain separate work. The local
 printer omits the global assumption, so its output alone carries no
 claim of arithmetic completeness.
 
@@ -136,8 +221,9 @@ grammar file. For simplified costs, pass a second term table with the
 same labels after simplification.
 
 ```sh
-lake build Hstar.HOL.Retraction Hstar.Projection.Streams Hstar.Projection.Casts
+lake build Hstar.HOL.Calculus Hstar.HOL.Retraction Hstar.Projection.Streams Hstar.Projection.Casts
 lake env leanchecker --verbose Hstar.HOL Hstar.Projection
+lake test
 lake env lean --run scripts/projection_rules.lean --hol
 lake env lean --run scripts/projection_rules.lean --definitions
 lake env lean --run scripts/projection_rules.lean --hol --delta
