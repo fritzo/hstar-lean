@@ -3,7 +3,7 @@ import Hstar.HOL.Transfer
 /-! Print the linked inventory in prefix order. The delta uses the existing
 five-tag vocabulary. Pass --local for conditional trace rules, --delta for
 only the additional rules, or --definitions for MACHINE. The --hol option
-selects higher-order logic with the shared zero-universe premise and its projections. -/
+selects higher-order logic with the shared zero-universe premise. -/
 
 open Hstar Hstar.Observation.Completion
 open Reflection Projection Schema Unified
@@ -175,6 +175,3 @@ def main (args : List String) : IO Unit := do
   for (r,i) in clauses.zipIdx 1 do
     emit i (← line model (args.contains "--local") i r)
   for (s,i) in (rest model).zipIdx 34 do emit i s
-  if hol then
-    emit 51 "Z2VALID COMP ZHD HOLMODEL"
-    emit 52 "Z2VALID COMP ZTL HOLMODEL"

@@ -1,4 +1,4 @@
-import Hstar.HOL.Retraction
+import Hstar.HOL.Coherence
 import Hstar.Projection.Casts
 import Hstar.Projection.Certificates
 import Hstar.Projection.Coherence
@@ -221,6 +221,7 @@ def benchmarks : List (String × Term) :=
    ("double-legacy",multiply ▹ Projection.two),("double",Compact.twice),
    ("sqrt2-legacy",originalIrrational.project),
    ("bool-ext",HOL.boolGoal.project),("cancel",HOL.cancelGoal.project),("range",HOL.rangeGoal.project),
+   ("choice",HOL.Tests.choiceGoal.project),("higher",HOL.Tests.higherGoal.project),
    ("map",mapList f),("bot-map",Streams.botMap f),("add",addition),("mul-legacy",multiply),
    ("lists",(maps f g).project),("vectors",(Streams.botMapQuery f g).project),
    ("get-map",(Streams.botMapQuery f .identity).project),("scott-get",(vectors f).project),
@@ -256,6 +257,8 @@ def main (args : List String) : IO Unit := do
     IO.println s!"{label} {d.steps.length} {sizeReport names q d.steps} {sizeReport [] q d.steps}"
   localReport "bool-ext" HOL.boolGoal HOL.boolExample.valid
   localReport "cancel" HOL.cancelGoal HOL.cancelExample.valid
+  localReport "choice" HOL.Tests.choiceGoal HOL.Tests.pickEq.valid
+  localReport "higher" HOL.Tests.higherGoal (HOL.Tests.pickEq.arg .box).valid
   localReport "range" HOL.rangeGoal (HOL.projectTwice HOL.cancelExample).valid
 
   IO.println "goal conversions conditional pair-roots pair-extra machine-leaves apps extra"

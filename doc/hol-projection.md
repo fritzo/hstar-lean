@@ -5,7 +5,7 @@ to a Horn deduction of validity in the 33-clause bundle. The proof uses
 the shared callable set model without nested universes. The translated
 falsehood fails in the observational completion. The computational layer
 shares the Lean projection's arithmetic, lists and finite trace rules.
-Two selectors
+The seven short exports use 10–49 named applications. Two selectors
 suffice for Boolean extensionality. The diagonal of a product supplies a
 computable type definition. Both examples have local proofs without
 any set-theoretic assumption.
@@ -132,8 +132,88 @@ gives the same deduction in the eight-level bundle.
 `Examples.infinity_transfer` cover choice at a function type, a
 polymorphic type definition under a hypothesis, and infinity.
 The theorem gives forward transfer. The converse check concerns
-semantic truth only. Connecting the resulting membership formulas
-to the short computational examples below remains separate work.
+semantic truth only.
+
+## Which source proofs give short equations?
+
+[Coherence](../Hstar/HOL/Coherence.lean) connects three families of
+source sequents to computational queries. `Derives.exportShort` takes
+a derivation and a `Compiles` witness. It returns the packed logical
+deduction, validity of the short formula and native equality of its
+guarded sides. The witness fixes the program parameters, the observation
+boundary and any additional arithmetic obligation. A general HOL
+derivation always has logical transfer. The short compiler covers the
+families below.
+
+| Benchmark | HOL source derivation | Logical transfer | Short export |
+| --- | --- | --- | --- |
+| Boolean extensionality | `Tests.bool_checked` | Closed equality | `Tests.boolean` compares two truth tables |
+| Diagonal subtype | `Tests.typedef_checked` and `Tests.cancel_checked` | Closed fixed-set existence and cancellation | `Tests.typedef_range` identifies the fixed set and `Tests.cancellation` exports the concrete retraction |
+| Addition commutes | `Numbers.checked commutes` | Induction sequent | `Numbers.addition` uses `sum_from` |
+| List map composition | `Fusion.checked` | Polymorphic fold equality | `Fusion.mapMap` for any two programs |
+| Hilbert choice | `Tests.choice_checked` | Closed singleton law on Booleans | `Tests.choice` observes both selected values |
+| Irrationality of the square root of two | `Numbers.checked rootTwo` | Induction sequent | `Numbers.irrationality` uses `descent_from` |
+| Predicates on predicates | `Tests.higher_checked` | Closed extensional equality | `Tests.higherOrder` passes each table to an arbitrary observer |
+
+In the table, applying `Derives.transfer` to the proof in the second
+column yields the third. `commutes`, `rootTwo`, `sum_from` and
+`descent_from` are in `Projection.Representation`. Every short
+conclusion is unconditional in the shared Horn bundle.
+
+**Arithmetic.** The source language has individuals and functions.
+The two source proofs are open sequents over comparison, addition,
+multiplication, successor and zero. For a polynomial assertion about
+two individuals, let `P y` mean that the assertion holds for every first
+argument at the second argument `y`. The irrationality assertion is
+`x² ≠ 2(y+1)²`, so the denominator is positive. The two hypotheses
+are strong induction and progress of `P`. Progress means that if
+`P` holds below `y`, it holds at `y`. The HOL proof specializes
+induction to this predicate. The arithmetic of descent is proved
+separately in the linked set model.
+
+`Numbers.project` combines the **transferred** sequent and the
+membership deduction of descent by conjunction. In every model of
+that conjunction, `Numbers.induction_holds` supplies the induction
+law by foundation. `Numbers.evaluate` interprets the operations
+by internal recursion and proves agreement with the numeral decoder.
+`Numbers.counter` identifies failure of `P` with a decoded
+counterexample. The descent deduction therefore supplies progress.
+`Identity.project` exports the resulting universal assertion to the
+numerical trace. This route uses no assumption of an externally
+well-founded model.
+
+**Lists.** The HOL proof takes a list in its Church representation,
+a function taking a fold step and seed to a result. Mapping precomposes
+the step on its element argument. Two successive maps and one map of
+the composition agree by beta conversion, with arbitrary element
+and result types and two endomorphisms of the element type.
+`Fusion.separate` tests the transferred equality on a singleton.
+For any two words in the endomorphisms, a finite set containing their
+suffixes suffices to distinguish the order of composition. The linked
+list decoder reads these words as Scott lists of two distinct labels.
+Equal words then give an equational replay by trace induction on Scott
+lists. `Fusion.reversed` rules out the reversed order.
+
+**Finite observations.** The Boolean programs represent constant
+truth, reflexivity, singleton selection, identity and diagonal
+cancellation. `Tests.coherent` proves both table entries agree with
+the internal function. Selection on a singleton needs only the test
+at true, since exactly one of the two Booleans satisfies the predicate.
+No unrestricted choice program is supplied. In the higher-order test,
+a predicate `P` accepts Boolean functions. The two functionals apply
+`P` to singleton selection and identity respectively. `Tests.setExt`
+proves equality from agreement at a fresh predicate. `Tests.functional`
+proves agreement with internal evaluation for each predicate represented
+on tables. The short equality itself holds for every completed observer.
+`Tests.negative` separates identity from constant truth by evaluation
+at false.
+
+The diagonal source predicate compares the fields of a Boolean-indexed
+pair. The scoped type definition gives an endomorphism with this
+predicate as its fixed set. `Tests.typedef_range` checks that set
+against the concrete projection on the encoded pairs. It makes no claim
+about the abstract endomorphism away from the diagonal. The separate
+cancellation proof justifies the short equation for the chosen programs.
 
 ## What can be exported
 
@@ -196,7 +276,7 @@ from formula `p` to formula `q` in the second-order arithmetic layer.
 | Derived, two program variables | Given `f K = g K` and `f F = g F`, equate the two tables | `boolExt` uses pair congruence |
 | Derived, two program variables | Given `r ∘ s = I`, compose the equation under `s` and `r` | `projectTwice` equates the squared projection to the projection |
 
-The [printer](../scripts/projection_rules.lean) emits 20 additional
+The [printer](../scripts/projection_rules.lean) emits 18 additional
 rows with `--hol --delta`. There are two named constants and no new
 relations. A nullary is a constant with no arguments. `NLESS x y`
 means that `x` is not below `y` in the observational order.
@@ -205,7 +285,6 @@ means that `x` is not below `y` in the observational order.
 | --- | --- | ---: |
 | 13, 29–31, 42–50 | Application congruence shortcut, three trace laws, eight bounds and order reflection for the trace recorder `MACHINE` | 13 |
 | 22, 38–41 | Validity and both extreme exclusions before and after one application of `HOLMODEL` | 5 |
-| 51–52 | Validity of the arithmetic and callable set projections of `HOLMODEL` | 2 |
 
 The [trace audit](lean-projection-handoff.md) compares the two
 state-change presentations. The standalone Lean inventory uses
@@ -216,12 +295,18 @@ only its validity and four bounds are additional.
 so the name parses as a constant. Its checked definition `modelTerm`
 packs the unchanged shared premise. The printer omits the expansion.
 `named`, `bounds` and `applied` justify its five basic facts.
-`projectionProofs` derives validity of both components in the same
-33 clauses and `projections` checks their printed readings. In
-`COMP ZHD HOLMODEL` and `COMP ZTL HOLMODEL`, `COMP` denotes composition.
-These closed facts expose both conjuncts without a new conditional
-rule. They leave the conjuncts opaque. The printed facts alone do
-not implement arbitrary reasoning inside the model.
+
+**Projection audit.** The printer omits former rows 51–52.
+`projectionProofs` and `projections` still certify validity of
+`COMP ZHD HOLMODEL` and `COMP ZTL HOLMODEL`, the two compositions
+with the pair projections. Without the definition, neither term
+reveals a particular arithmetic operation or membership clause.
+The inherited projection rules that use validity of the first
+component also require the pair to encode a proof. Validity of
+the model supplies no such premise. Generic validity propagation
+can still use either fact, but the two opaque terms have no dedicated
+separation bounds. Neither is needed by the short replays. This is
+a rule dependency audit, with no measured saturation speedup claimed.
 
 For any formula `q`, `eliminate` equates `Z2SEQ HOLMODEL q` with
 `Z2VALID q`. For arbitrary programs `x` and `y`, `exportEq` reduces
@@ -251,7 +336,7 @@ These are target proofs independent of `Derives.transfer`.
 
 ## Measurements and checks
 
-The new examples use at most 16 distinct named applications. Costs in
+The seven short goals use at most 49 distinct named applications. Costs in
 bits use the probabilistic context-free grammar and the same 16,627-class
 simplification sample as the [named costs](lean-projection-handoff.md).
 `MACHINE` has weight 0.0019 before normalization. Counts share identical
@@ -263,11 +348,14 @@ open conversion once. A dash means no explicit step count.
 | Boolean extensionality | 16 | 54 | 11 | 130.94 | 122.47 |
 | Diagonal cancellation | 10 | 55 | 2 | 52.74 | 18.69 |
 | Projection idempotence | 12 | 57 | 14 | 106.72 | 103.11 |
+| Singleton choice | 15 | 54 | 11 | 128.33 | 124.25 |
+| Predicates on predicates | 17 | 56 | 13 | 144.63 | 140.55 |
 | List map composition | 38 | 111 | 103 | 306.65 | 306.65 |
 | Addition commutativity | 22 | 94 | 301 | 231.31 | 231.31 |
 | Irrationality of the square root of two | 49 | 120 | — | 461.66 | 460.60 |
 
-The addition step count uses its local trace proof. The membership proofs
+Step counts use the direct local proofs, including the separate trace
+proof for addition. The membership proofs
 use first-order completeness. These measurements give no bound on
 saturation time. With the recorder named, the shared formula
 (`shared-term`) has 1,714 distinct applications and its query from
@@ -280,7 +368,7 @@ grammar file. For simplified costs, pass a second term table with the
 same labels after simplification.
 
 ```sh
-lake build Hstar.HOL.Transfer Hstar.HOL.Retraction Hstar.Projection.Streams Hstar.Projection.Casts
+lake build Hstar.HOL.Coherence Hstar.Projection.Streams Hstar.Projection.Casts
 lake env leanchecker --verbose Hstar.HOL Hstar.Projection
 lake test
 lake env lean --run scripts/projection_rules.lean --hol
@@ -289,5 +377,5 @@ lake env lean --run scripts/projection_rules.lean --hol --delta
 lake env lean --run scripts/projection_rules.lean --hol --delta --local
 lake env lean --run scripts/projection_sizes.lean
 lake env lean --run scripts/projection_sizes.lean --terms > terms.tsv
-python3 scripts/projection_costs.py "$weights" terms.tsv --breakdown bool-ext cancel range sqrt2
+python3 scripts/projection_costs.py "$weights" terms.tsv --breakdown bool-ext cancel choice higher lists sums sqrt2
 ```

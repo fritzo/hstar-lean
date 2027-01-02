@@ -1,6 +1,7 @@
 module
 
 import Hstar.HOL.Calculus
+import Hstar.HOL.Coherence
 import Hstar.HOL.Model
 import Hstar.HOL.Representation
 import Hstar.HOL.Retraction
@@ -283,6 +284,335 @@ info: 'Hstar.Observation.Completion.HOL.consistent' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.HOL.consistent
+
+/-! ## Hstar.HOL.Coherence -/
+
+/--
+info: @Hstar.Observation.Completion.HOL.Derives.exportShort : ∀ {n : ℕ} {Γ : Hstar.Observation.Completion.HOL.Context n}
+  {H : List (Hstar.Observation.Completion.HOL.Tm n)} {p : Hstar.Observation.Completion.HOL.Tm n}
+  {q : Hstar.Observation.Completion.Projection.Query},
+  Hstar.Observation.Completion.HOL.Derives Γ H p →
+    Hstar.Observation.Completion.HOL.Compiles Γ H p q →
+      Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.HOL.bundle
+          (Hstar.Observation.Completion.Reflection.Work.truth (Hstar.Observation.Completion.HOL.target Γ H p)) ∧
+        Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.HOL.bundle
+            (Hstar.Observation.Completion.Reflection.Work.truth q.project) ∧
+          Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.HOL.bundle
+            (Hstar.Observation.Completion.Reflection.Work.Claim.eq (q.inputs.close q.lhs) (q.inputs.close q.rhs))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Derives.exportShort
+/--
+info: 'Hstar.Observation.Completion.HOL.Derives.exportShort' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Derives.exportShort
+/--
+info: Hstar.Observation.Completion.HOL.Fusion.checked : Hstar.Observation.Completion.HOL.Derives
+  Hstar.Observation.Completion.HOL.Fusion.ctx []
+  (Hstar.Observation.Completion.HOL.Fusion.goal Hstar.Observation.Completion.HOL.Fusion.left
+    Hstar.Observation.Completion.HOL.Fusion.right)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Fusion.checked
+/--
+info: 'Hstar.Observation.Completion.HOL.Fusion.checked' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Fusion.checked
+/--
+info: Hstar.Observation.Completion.HOL.Fusion.mapMap : ∀ (f g : Hstar.Term),
+  Hstar.Observation.Completion.Projection.Arithmetic.Projects
+    Hstar.Observation.Completion.Projection.Representation.linked (Hstar.Observation.Completion.Projection.maps f g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Fusion.mapMap
+/--
+info: 'Hstar.Observation.Completion.HOL.Fusion.mapMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Fusion.mapMap
+/--
+info: Hstar.Observation.Completion.HOL.Fusion.reversed : ¬Hstar.Observation.Completion.HOL.Derives
+    Hstar.Observation.Completion.HOL.Fusion.ctx []
+    (Hstar.Observation.Completion.HOL.Fusion.goal Hstar.Observation.Completion.HOL.Fusion.left
+      (Hstar.Observation.Completion.Projection.CIC.Maps.Side.once [false, true]))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Fusion.reversed
+/--
+info: 'Hstar.Observation.Completion.HOL.Fusion.reversed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Fusion.reversed
+/--
+info: @Hstar.Observation.Completion.HOL.Fusion.separate : ∀ {s t : Hstar.Observation.Completion.Projection.CIC.Maps.Side},
+  Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.HOL.bundle
+      (Hstar.Observation.Completion.Reflection.Work.truth
+        (Hstar.Observation.Completion.HOL.target Hstar.Observation.Completion.HOL.Fusion.ctx []
+          (Hstar.Observation.Completion.HOL.Fusion.goal s t))) →
+    Hstar.Observation.Completion.Projection.CIC.Maps.word s = Hstar.Observation.Completion.Projection.CIC.Maps.word t
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Fusion.separate
+/--
+info: 'Hstar.Observation.Completion.HOL.Fusion.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Fusion.separate
+/--
+info: Hstar.Observation.Completion.HOL.Numbers.addition : Hstar.Observation.Completion.Projection.Arithmetic.Projects
+  Hstar.Observation.Completion.Projection.Representation.linked Hstar.Observation.Completion.Projection.sums
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Numbers.addition
+/--
+info: 'Hstar.Observation.Completion.HOL.Numbers.addition' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Numbers.addition
+/--
+info: Hstar.Observation.Completion.HOL.Numbers.checked : ∀
+  (a : Hstar.Observation.Completion.Projection.Representation.Identity),
+  Hstar.Observation.Completion.HOL.Derives Hstar.Observation.Completion.HOL.Numbers.ctx
+    (Hstar.Observation.Completion.HOL.Numbers.premises a) (Hstar.Observation.Completion.HOL.Numbers.goal a)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Numbers.checked
+/--
+info: 'Hstar.Observation.Completion.HOL.Numbers.checked' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Numbers.checked
+/--
+info: Hstar.Observation.Completion.HOL.Numbers.induction_holds : ∀ (M : Hstar.Observation.Completion.Projection.CIC.Model),
+  Hstar.Observation.Completion.HOL.Numbers.inductionLaw.Holds (Hstar.Observation.Completion.HOL.Numbers.val M)
+    (Hstar.Observation.Completion.HOL.Numbers.env M)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Numbers.induction_holds
+/--
+info: 'Hstar.Observation.Completion.HOL.Numbers.induction_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Numbers.induction_holds
+/--
+info: Hstar.Observation.Completion.HOL.Numbers.irrationality : Hstar.Observation.Completion.Projection.Arithmetic.Projects
+  Hstar.Observation.Completion.Projection.Representation.linked Hstar.Observation.Completion.Projection.irrational
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Numbers.irrationality
+/--
+info: 'Hstar.Observation.Completion.HOL.Numbers.irrationality' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Numbers.irrationality
+/--
+info: Hstar.Observation.Completion.HOL.Numbers.project : ∀
+  (a : Hstar.Observation.Completion.Projection.Representation.Identity),
+  Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.HOL.bundle
+      (Hstar.Observation.Completion.Reflection.Work.truth
+        (Hstar.Observation.Completion.HOL.target Hstar.Observation.Completion.HOL.Numbers.ctx
+          (Hstar.Observation.Completion.HOL.Numbers.premises a) (Hstar.Observation.Completion.HOL.Numbers.goal a))) →
+    Hstar.Observation.Completion.Projection.Representation.Identity.InternalAt
+        Hstar.Observation.Completion.Projection.Representation.linked a.decreases →
+      Hstar.Observation.Completion.Projection.Arithmetic.Projects
+        Hstar.Observation.Completion.Projection.Representation.linked a.query
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Numbers.project
+/--
+info: 'Hstar.Observation.Completion.HOL.Numbers.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Numbers.project
+/--
+info: Hstar.Observation.Completion.HOL.Tests.bool_checked : Hstar.Observation.Completion.HOL.Derives Fin.elim0 []
+  ((Hstar.Observation.Completion.HOL.Tests.unary Hstar.Observation.Completion.HOL.Tests.Code.always).eq
+    (Hstar.Observation.Completion.HOL.Tests.unary Hstar.Observation.Completion.HOL.Tests.Code.reflexive))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Tests.bool_checked
+/--
+info: 'Hstar.Observation.Completion.HOL.Tests.bool_checked' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Tests.bool_checked
+/--
+info: Hstar.Observation.Completion.HOL.Tests.boolean : Hstar.Observation.Completion.Projection.Arithmetic.Projects
+  Hstar.Observation.Completion.Projection.Representation.linked Hstar.Observation.Completion.HOL.boolGoal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Tests.boolean
+/--
+info: 'Hstar.Observation.Completion.HOL.Tests.boolean' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Tests.boolean
+/--
+info: Hstar.Observation.Completion.HOL.Tests.cancel_checked : Hstar.Observation.Completion.HOL.Derives Fin.elim0 []
+  ((Hstar.Observation.Completion.HOL.Tests.unary Hstar.Observation.Completion.HOL.Tests.Code.cancel).eq
+    (Hstar.Observation.Completion.HOL.Tests.unary Hstar.Observation.Completion.HOL.Tests.Code.ident))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Tests.cancel_checked
+/--
+info: 'Hstar.Observation.Completion.HOL.Tests.cancel_checked' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Tests.cancel_checked
+/--
+info: Hstar.Observation.Completion.HOL.Tests.cancellation : Hstar.Observation.Completion.Projection.Arithmetic.Projects
+  Hstar.Observation.Completion.Projection.Representation.linked Hstar.Observation.Completion.HOL.cancelGoal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Tests.cancellation
+/--
+info: 'Hstar.Observation.Completion.HOL.Tests.cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Tests.cancellation
+/--
+info: Hstar.Observation.Completion.HOL.Tests.choice : Hstar.Observation.Completion.Projection.Arithmetic.Projects
+  Hstar.Observation.Completion.Projection.Representation.linked Hstar.Observation.Completion.HOL.Tests.choiceGoal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Tests.choice
+/--
+info: 'Hstar.Observation.Completion.HOL.Tests.choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Tests.choice
+/--
+info: Hstar.Observation.Completion.HOL.Tests.choice_checked : Hstar.Observation.Completion.HOL.Derives Fin.elim0 []
+  ((Hstar.Observation.Completion.HOL.Tests.unary Hstar.Observation.Completion.HOL.Tests.Code.single).eq
+    (Hstar.Observation.Completion.HOL.Tests.unary Hstar.Observation.Completion.HOL.Tests.Code.ident))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Tests.choice_checked
+/--
+info: 'Hstar.Observation.Completion.HOL.Tests.choice_checked' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Tests.choice_checked
+/--
+info: Hstar.Observation.Completion.HOL.Tests.coherent : ∀ (M : Hstar.Observation.Completion.Projection.CIC.Model)
+  (a : Hstar.Observation.Completion.HOL.Tests.Code),
+  Hstar.Observation.Completion.HOL.Tests.TableFor M
+    ((Hstar.Observation.Completion.HOL.Tests.unary a).run (Hstar.Observation.Completion.HOL.Tests.val M) Fin.elim0)
+    (Hstar.Observation.Completion.DataTerms.value
+      (Hstar.Observation.Completion.HOL.Tests.output Hstar.Observation.Completion.HOL.Tests.Mode.observed a))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Tests.coherent
+/--
+info: 'Hstar.Observation.Completion.HOL.Tests.coherent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Tests.coherent
+/--
+info: @Hstar.Observation.Completion.HOL.Tests.functional : ∀ {M : Hstar.Observation.Completion.Projection.CIC.Model}
+  (a : Hstar.Observation.Completion.HOL.Tests.Code) (P : M.A) (p : Hstar.Observation.Completion),
+  M.e P
+      (Hstar.Observation.Completion.HOL.Ty.denote (Hstar.Observation.Completion.HOL.Tests.val M)
+        Hstar.Observation.Completion.HOL.Tests.predTy) →
+    (∀ (f : M.A),
+        M.e f
+            (Hstar.Observation.Completion.HOL.Ty.denote (Hstar.Observation.Completion.HOL.Tests.val M)
+              Hstar.Observation.Completion.HOL.Tests.pairTy) →
+          ∀ (x : Hstar.Observation.Completion),
+            Hstar.Observation.Completion.HOL.Tests.TableFor M f x →
+              (Hstar.Observation.Completion.HOL.Sets.TrueAt M (M.app P f) ↔
+                p.app x = Hstar.Observation.Completion.DataTerms.value Hstar.Term.k)) →
+      (Hstar.Observation.Completion.HOL.Sets.TrueAt M
+          (M.app
+            ((Hstar.Observation.Completion.HOL.Tests.higher a).run (Hstar.Observation.Completion.HOL.Tests.val M)
+              Fin.elim0)
+            P) ↔
+        (Hstar.Observation.Completion.DataTerms.value
+                (Hstar.Observation.Completion.HOL.Tests.output Hstar.Observation.Completion.HOL.Tests.Mode.functional
+                  a)).app
+            p =
+          Hstar.Observation.Completion.DataTerms.value Hstar.Term.k)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Tests.functional
+/--
+info: 'Hstar.Observation.Completion.HOL.Tests.functional' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Tests.functional
+/--
+info: Hstar.Observation.Completion.HOL.Tests.higherOrder : Hstar.Observation.Completion.Projection.Arithmetic.Projects
+  Hstar.Observation.Completion.Projection.Representation.linked Hstar.Observation.Completion.HOL.Tests.higherGoal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Tests.higherOrder
+/--
+info: 'Hstar.Observation.Completion.HOL.Tests.higherOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Tests.higherOrder
+/--
+info: Hstar.Observation.Completion.HOL.Tests.higher_checked : Hstar.Observation.Completion.HOL.Derives Fin.elim0 []
+  ((Hstar.Observation.Completion.HOL.Tests.higher Hstar.Observation.Completion.HOL.Tests.Code.single).eq
+    (Hstar.Observation.Completion.HOL.Tests.higher Hstar.Observation.Completion.HOL.Tests.Code.ident))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Tests.higher_checked
+/--
+info: 'Hstar.Observation.Completion.HOL.Tests.higher_checked' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Tests.higher_checked
+/--
+info: Hstar.Observation.Completion.HOL.Tests.negative : ¬Hstar.Observation.Completion.HOL.Derives Fin.elim0 []
+    (Hstar.Observation.Completion.HOL.Tests.equation Hstar.Observation.Completion.HOL.Tests.Mode.functional
+      Hstar.Observation.Completion.HOL.Tests.Code.always Hstar.Observation.Completion.HOL.Tests.Code.ident)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Tests.negative
+/--
+info: 'Hstar.Observation.Completion.HOL.Tests.negative' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Tests.negative
+/--
+info: Hstar.Observation.Completion.HOL.Tests.typedef_checked : Hstar.Observation.Completion.HOL.Derives Fin.elim0 []
+  Hstar.Observation.Completion.HOL.Tests.diagonalSet
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Tests.typedef_checked
+/--
+info: 'Hstar.Observation.Completion.HOL.Tests.typedef_checked' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Tests.typedef_checked
+/--
+info: @Hstar.Observation.Completion.HOL.Tests.typedef_range : ∀ {z : Hstar.Observation.Completion}
+  (h :
+    Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Witness
+      Hstar.Observation.Completion.Reflection.FirstOrder.concrete z),
+  have M := Hstar.Observation.Completion.HOL.model h;
+  ∃ r,
+    M.e r
+        (Hstar.Observation.Completion.HOL.Sets.arr M (Hstar.Observation.Completion.HOL.Sets.arr M M.prop M.prop)
+          (Hstar.Observation.Completion.HOL.Sets.arr M M.prop M.prop)) ∧
+      ∀ (f : M.A),
+        M.e f (Hstar.Observation.Completion.HOL.Sets.arr M M.prop M.prop) →
+          (M.app r f = f ↔
+            ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.HOL.diag).comp
+                    (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.HOL.fst)).app
+                (Hstar.Observation.Completion.HOL.Tests.represented M f) =
+              Hstar.Observation.Completion.HOL.Tests.represented M f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HOL.Tests.typedef_range
+/--
+info: 'Hstar.Observation.Completion.HOL.Tests.typedef_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HOL.Tests.typedef_range
 
 /-! ## Hstar.HOL.Model -/
 
